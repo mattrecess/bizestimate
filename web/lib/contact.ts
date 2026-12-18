@@ -1,6 +1,7 @@
 import { sql } from "./db";
 
-export type ContactItem = { value: string; source: string; url?: string | null; owner?: boolean };
+// predicted: the owner's address worked out from the company's own email format (etl/email_patterns.py), not found published.
+export type ContactItem = { value: string; source: string; url?: string | null; owner?: boolean; predicted?: boolean };
 export type Contact = { phones: ContactItem[]; emails: ContactItem[]; hidden?: boolean };
 
 // The business's own published contact details, best first: its website, then its map listing,
@@ -34,6 +35,13 @@ export async function getContact(id: string): Promise<Contact | null> {
   }
   if (b.fmcsa?.email && !emails.some((x) => x.value === b.fmcsa.email)) {
     emails.push({ value: b.fmcsa.email, source: "FMCSA registration", url: b.fmcsa.url, owner: isOwner(b.fmcsa.email) });
+  }
+  // The owner's address predicted from the company's email format, when nothing published is theirs.
+  if (!emails.some((x) => x.owner)) {
+    const [p] = await sql`select email, pattern, evidence from predicted_emails where biz_key = ${b.biz_key}`.catch(() => []);
+    if (p && !emails.some((x) => x.value === p.email)) {
+      emails.push({ value: p.email, source: "Predicted from company email format", owner: true, predicted: true });
+    }
   }
   emails.sort((x, y) => Number(!!y.owner) - Number(!!x.owner));
   return { phones, emails };

@@ -34,7 +34,8 @@ export async function extrasFor(ids: number[], contacts: { phones: boolean } | n
   if (contacts) {
     const c = await sql`
       select b.id, b.phone, to_jsonb(b) ->> 'site_phone' as site_phone, to_jsonb(b) ->> 'site_email' as site_email,
-             (select o.data from owner_contacts o where o.biz_key = b.biz_key and o.found) as owner
+             (select o.data from owner_contacts o where o.biz_key = b.biz_key and o.found) as owner,
+             (select p.email from predicted_emails p where p.biz_key = b.biz_key) as predicted
       from businesses b where b.id in ${sql(ids)}
         and not exists (select 1 from contact_optouts x where x.biz_key = b.biz_key)`.catch(() => [] as never[]);
     for (const r of c) {
@@ -43,8 +44,8 @@ export async function extrasFor(ids: number[], contacts: { phones: boolean } | n
       const owner = r.owner as OwnerContact | null;
       const ownerEmail = owner?.emails?.[0]?.value ?? null;
       const ownerPhone = contacts.phones ? owner?.phones?.[0]?.value ?? null : null;
-      e.email = ownerEmail ?? r.site_email ?? null;
-      e.email_owner = !!ownerEmail;
+      e.email = ownerEmail ?? r.predicted ?? r.site_email ?? null;
+      e.email_owner = !!(ownerEmail ?? r.predicted);
       e.phone = ownerPhone ?? r.site_phone ?? r.phone ?? null;
       e.phone_owner = !!ownerPhone;
     }
