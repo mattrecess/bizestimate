@@ -1,0 +1,4 @@
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+email_patterns: people with an email: 1,099 found published, 6,652 predicted
+email_patterns: 63,660 businesses with a website; email format known for 1,556 company domains; owners' own address already published for 999; predicted 345 owners' emails (first 188, flast 96, first.last 30, firstlast 11, firstl 10)
