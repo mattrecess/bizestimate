@@ -412,12 +412,17 @@ def main():
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lookup.txt")) as f:
         traced = [q.strip().upper() for q in f if q.strip() and not q.startswith("#")]
     seen = {}   # (name tokens, ~100 m cell) -> index in added, to drop duplicate Overture records
+    regions_seen = defaultdict(int)
     for i in range(places.num_rows):
         get = lambda c: cols[c][i] if c in cols else None  # noqa: E731
         name, lat, lon = (get("name") or "").strip(), get("lat"), get("lon")
         zip5 = (get("postcode") or "")[:5]
-        region = (get("region") or "").upper()
-        if region not in STATE_NAMES[state] and not (state == "OK" and zip5[:2] in ("73", "74") and not region):
+        # Overture has written the state as "OK", "Oklahoma" and, from late Nov 2026, the ISO form "US-OK"
+        # (which dropped ~97% of places for three weeks). An Oklahoma ZIP code also counts, whatever the state says.
+        raw_region = (get("region") or "").upper().strip()
+        region = raw_region.removeprefix("US-").removeprefix("US ").strip()
+        regions_seen[raw_region] += 1
+        if region not in STATE_NAMES[state] and not (state == "OK" and zip5[:2] in ("73", "74")):
             continue
         confidence = get("confidence") or 0
         corroborated = confidence >= MIN_CORROBORATED and get("websites") and get("phones")
@@ -492,6 +497,8 @@ def main():
           f"{moved:,} ZIP-placed borrowers moved to their map listing; {grouped:,} map listings folded into "
           f"multi-location companies", flush=True)
     top = sorted(unmapped.items(), key=lambda kv: -kv[1])[:25]
+    print("Places-only: state values in Overture places: " + ", ".join(f"{k or '(blank)'} {n:,}" for k, n in
+          sorted(regions_seen.items(), key=lambda kv: -kv[1])[:6]), flush=True)
     print("Places-only: most common categories not listed: " + ", ".join(f"{c}/{d} {n:,}" for (c, d), n in top), flush=True)
 
 
