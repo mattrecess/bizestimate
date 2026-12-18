@@ -324,6 +324,8 @@ export default function Home() {
 
   return (
     <div className="explorer-page">
+      {/* The page's subject for search engines and screen readers; the map and search say it visually. */}
+      <h1 className="sr-only">SeeBITDA: estimated value, revenue, EBITDA and owners of Oklahoma private businesses</h1>
       <div className="toolbar">
         {/* Suggestions are the top of the list query, so typing costs one request, not two. */}
         <SearchBox value={q} onChange={setQ} onPick={openBusiness} busy={updating && !!q}

@@ -871,3 +871,5 @@ tr.ref-own td { background: #eef4ff; }
 .bp-link-out.flip { transform: rotate(180deg); }
 @media (max-width: 1099px) { .site-preview { display: none; } }
 .explorer { position: relative; }   /* the website preview sits inside the map area, below the toolbar */
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

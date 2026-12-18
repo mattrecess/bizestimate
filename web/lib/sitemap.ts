@@ -1,4 +1,4 @@
-export const PER_SITEMAP = 40_000; // Google's limit is 50k URLs per file
+export const PER_SITEMAP = 25_000; // URLs per child sitemap (Google's limit is 50k)
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
