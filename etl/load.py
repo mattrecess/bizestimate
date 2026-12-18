@@ -281,6 +281,12 @@ def main():
             print(f"Site pages refreshed: {r.read()[:200].decode('utf-8', 'replace')}", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"Site page refresh failed (non-fatal): {e!r}", flush=True)
+    # Then tell Bing which pages changed (etl/indexnow.py), for ChatGPT search and Copilot.
+    try:
+        import indexnow
+        indexnow.main()
+    except Exception as e:  # noqa: BLE001
+        print(f"IndexNow failed (non-fatal): {e!r}", flush=True)
 
 
 if __name__ == "__main__":
