@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Business, Comparable, Headcount, LenderLink, Loan, Location, Prospect, Transaction } from "@/lib/business";
 import { money, moneyRange } from "@/lib/format";
 import ContactCard from "./ContactCard";
+import Bankers from "./Bankers";
 import type { PersonEmail } from "@/lib/contact";
 import { askSignIn } from "@/lib/saved";
 import { ownershipType } from "@/lib/ownership";
@@ -491,7 +492,8 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
               </li>
             ))}
           </ul>
-          <div className="bp-owner-who"><div className="src">From PPP and SBA loan records.</div></div>
+          <div className="bp-owner-who"><div className="src">Banks from PPP and SBA loan records.</div></div>
+          <Bankers id={String(b.id)} name={b.name} city={b.city} />
         </div>
       ) : null}
       <PipelineBox id={String(b.id)} />
