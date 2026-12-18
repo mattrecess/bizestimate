@@ -877,3 +877,5 @@ tr.ref-own td { background: #eef4ff; }
 .search-plain input { flex: 1; height: 40px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 12px; font: inherit; background: var(--panel); color: var(--text); }
 .search-plain-results { padding-left: 20px; display: grid; gap: 12px; }
 .search-plain-results .muted { color: var(--muted); font-size: 13.5px; }
+.top100-admin { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 12px; margin: 12px 0; border-radius: 10px; background: #fff7e6; border: 1px solid #ffe0b3; font-size: 13.5px; }
+.biz-table.top100 a { color: var(--text); font-weight: 650; }
