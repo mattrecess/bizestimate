@@ -63,6 +63,7 @@ def main():
         rows = cur.fetchall()
         # Everything per domain: several listings can share one company domain.
         emails, people, owners, listings = defaultdict(set), defaultdict(set), [], defaultdict(int)
+        biz_people = []   # (biz_key, domain, [full names]) for every business, owner first
         for biz_key, website, owner, site_email, src in rows:
             d = domain_of(website)
             if not d or "." not in d:
@@ -87,6 +88,8 @@ def main():
                     people[d].add(parts)
             if owner:
                 owners.append((biz_key, d, owner))
+            if names:
+                biz_people.append((biz_key, d, list(dict.fromkeys(n for n in names if n))))
 
         # Each domain's format: the one the most different people's published addresses match.
         formats = {}
@@ -114,6 +117,25 @@ def main():
                 continue
             out.append((biz_key, f"{FORMATS[fmt](*parts)}@{d}", fmt, evidence))
 
+        # Everyone we know at each company (owner and leadership): their published address when one matches their
+        # name ("tbricker@" for Tim Bricker), else one predicted from the company's format.
+        person_rows = []
+        for biz_key, d, names in biz_people:
+            chain = listings[d] > MAX_LISTINGS_PER_DOMAIN
+            for n in names:
+                parts = name_parts(n)
+                if not parts:
+                    continue
+                mine = [loc for loc in emails.get(d, ()) if any(make(*parts) == loc for k, make in FORMATS.items() if k not in ("first", "last"))]
+                if mine:
+                    person_rows.append((biz_key, n, f"{sorted(mine)[0]}@{d}", "found"))
+                elif d in formats and not chain:
+                    person_rows.append((biz_key, n, f"{FORMATS[formats[d][0]](*parts)}@{d}", "predicted"))
+        cur.execute("""create table if not exists person_emails (
+            biz_key text not null, name text not null, email text not null, kind text not null,
+            updated_at timestamptz not null default now(), primary key (biz_key, name))""")
+        cur.execute("delete from person_emails")
+        cur.executemany("insert into person_emails (biz_key, name, email, kind) values (%s, %s, %s, %s) on conflict do nothing", person_rows)
         cur.execute("""create table if not exists predicted_emails (
             biz_key text primary key, email text not null, pattern text not null, evidence int not null,
             updated_at timestamptz not null default now())""")
@@ -123,6 +145,8 @@ def main():
         common = defaultdict(int)
         for _, _, fmt, _ in out:
             common[fmt] += 1
+        print(f"email_patterns: people with an email: {sum(r[3] == 'found' for r in person_rows):,} found published, "
+              f"{sum(r[3] == 'predicted' for r in person_rows):,} predicted", flush=True)
         print(f"email_patterns: {len(rows):,} businesses with a website; email format known for {len(formats):,} company domains; "
               f"owners' own address already published for {published:,}; predicted {len(out):,} owners' emails "
               f"({', '.join(f'{k} {v:,}' for k, v in sorted(common.items(), key=lambda kv: -kv[1])[:5])})", flush=True)
