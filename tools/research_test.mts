@@ -1,5 +1,10 @@
-// Steps 1-2 of the owner search on one business, showing Serper's full answer if it fails.
-import { searchOwner } from "../web/lib/owner-search.ts";
-process.env.OWNER_SEARCH_DEBUG = "1";
-const a = await searchOwner("SUPERIOR BUILDING SERVICES, INC", "Tulsa").catch((e) => { console.log("steps 1-2 failed:", String(e)); return null; });
-console.log(`steps 1-2: ${a ? JSON.stringify(a) : "nothing"}`);
+// Try the banker finder (web/lib/bankers.ts) on a couple of banks and cities; names and titles only in the log
+// (bankers' professional listings), emails shown masked.
+import { findBankers } from "../web/lib/bankers.ts";
+for (const [bank, city] of [["BancFirst", "Oklahoma City"], ["Arvest Bank", "Tulsa"]]) {
+  try {
+    const r = await findBankers(bank, city);
+    console.log(`${bank} / ${city}: site ${r.domain ?? "?"}, email format ${r.format ?? "unknown"}, ${r.bankers.length} bankers`);
+    for (const b of r.bankers) console.log(`  ${b.name} | ${b.title} | email ${b.email ? b.email.replace(/^[^@]+/, "***") : "-"}`);
+  } catch (e) { console.log(`${bank}: ERROR ${String(e).slice(0, 300)}`); }
+}
