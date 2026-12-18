@@ -7,14 +7,20 @@ export function GET() {
   const body = `# SeeBITDA
 
 > SeeBITDA shows who owns Oklahoma's private businesses and estimates each one's revenue, EBITDA
-> and business value, from public records. It covers about 180,000 Oklahoma companies.
+> and business value, from public records. It covers about 160,000 Oklahoma companies.
+
+## How to look up a company
+1. Search by name: ${SITE_URL}/search?q=<company name> (plain HTML, no JavaScript needed), e.g. ${SITE_URL}/search?q=minick+materials
+2. Open the matching result: ${SITE_URL}/business/<id>. Its first section and "Common questions" answer who owns the
+   company, its estimated annual revenue, EBITDA, employees, founding year and estimated value.
 
 Each business page answers: who owns it, how much revenue it makes, its EBITDA, how many employees it has,
 when it was founded, what it is worth, and whether it shows signs of an upcoming sale. Figures are estimates
 unless a page says they are reported (SEC, IRS Form 990, bank call reports) or verified.
 
 ## Key pages
-- [Search and map of Oklahoma businesses](${SITE_URL}/): find any business by name, city, industry or NAICS code
+- [Search by name](${SITE_URL}/search): plain search page, ${SITE_URL}/search?q=<name>
+- [Search and map of Oklahoma businesses](${SITE_URL}/): interactive map; find any business by name, city, industry or NAICS code
 - [Business pages](${SITE_URL}/business/1294710): one per company, e.g. ${SITE_URL}/business/<id>; owner, revenue, EBITDA, value, employees, history
 - [Oklahoma industries](${SITE_URL}/oklahoma): market reports per industry and city: what businesses are worth, typical revenue and margins, largest companies, likely sellers
 - [Businesses likely to sell](${SITE_URL}/likely-to-sell): companies with signs of an upcoming sale (decades in business, founder still in charge, no successor)
