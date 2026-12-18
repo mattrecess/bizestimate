@@ -34,7 +34,10 @@ export function businessFacts(b: Profile) {
   const reported = b.est_method === "reported" || b.est_method === "verified";
   const owner = b.owner_name ? `${b.owner_name}${b.owner_title && b.owner_title !== "Owner" ? ` (${b.owner_title})` : ""}` : null;
 
+  // The company's own description from its website, when we've read it: text no other page has.
+  const about = typeof src.website_offering?.summary === "string" ? src.website_offering.summary.replace(/\s+/g, " ").trim() : null;
   const summary = [
+    about,
     `${name} is ${family ? "a family-owned" : /^[aeiou]/.test(industry) ? "an" : "a"} ${industry} company in ${where}${founded ? `, in business since ${founded}` : ""}.`,
     owner ? `It is owned by ${owner}.` : null,
     b.est_method === "branch" ? `It is a location of ${b.parent_name}.` : `${reported ? "Its reported" : "Its estimated"} annual revenue is about ${money(b.est_revenue_mid)}${b.est_ebitda_mid != null ? `, with roughly ${money(b.est_ebitda_mid)} of EBITDA` : ""}.`,

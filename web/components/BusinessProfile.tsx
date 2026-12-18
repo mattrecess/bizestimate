@@ -302,6 +302,10 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
         )}
       </div>
 
+      {/* What the company itself says it does (from its website), right under its name: the most specific text on
+          the page, for readers and for search engines. */}
+      <WhatTheyDo offering={src.website_offering} industry={industryLabel(b.naics) ?? b.industry} />
+
       {b.est_method === "branch" ? (
         <div className="branch-note">
           <Icon name="map" size={18} />
@@ -490,7 +494,6 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
               ))}
             </div>
           </div>
-          <WhatTheyDo offering={src.website_offering} industry={industryLabel(b.naics) ?? b.industry} />
           {b.transactions?.length ? (
             <div className="section">
               <h2><Icon name="briefcase" size={16} />Ownership &amp; transactions</h2>
