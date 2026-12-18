@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Business, Comparable, Headcount, LenderLink, Loan, Location, Prospect, Transaction } from "@/lib/business";
 import { money, moneyRange } from "@/lib/format";
 import ContactCard from "./ContactCard";
+import type { PersonEmail } from "@/lib/contact";
 import { askSignIn } from "@/lib/saved";
 import { ownershipType } from "@/lib/ownership";
 import RadarButton from "./RadarButton";
@@ -80,10 +81,14 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
   const ownerEntry = lead.people.find((p) => p.owner);
   // Your corrections (signed in to /admin): set the owner, take a wrong person off the page.
   const [admin, setAdmin] = useState(false);
+  const [editPeople, setEditPeople] = useState(false);   // admin: show the correction tools
+  // Each person's email, once contact info is shown (lib/contact.ts people), for the leadership list.
+  const [personEmails, setPersonEmails] = useState<PersonEmail[] | null>(null);
+  const emailOf = (name: string) => personEmails?.find((p) => p.name.toLowerCase() === name.toLowerCase());
   const [editOwner, setEditOwner] = useState<{ name: string; title: string } | null>(null);
   const [fixed, setFixed] = useState<{ owner?: { name: string; title: string }; hidden: string[] }>({ hidden: [] });
   useEffect(() => {
-    setAdmin(false); setEditOwner(null); setFixed({ hidden: [] });
+    setAdmin(false); setEditOwner(null); setFixed({ hidden: [] }); setEditPeople(false); setPersonEmails(null);
     fetch(`/api/admin/people/${b.id}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => setAdmin(!!d?.admin)).catch(() => {});
   }, [b.id]);
   async function fixPeople(body: { action: "owner" | "hide"; name: string; title?: string }) {
@@ -112,6 +117,15 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
   // found is shown as the previous owner.
   const own = ownershipType({ owner_name: ownerName, owner_title: ownerTitle, name: b.name, founded }, src, b.transactions ?? []);
   const owned = own.kind === "pe" || own.kind === "corporate";
+  // Leadership emails when the owner isn't known (so there's no owner contact card): the same lookup as
+  // "Show contact info", counted the same way (lib/reveals.ts).
+  async function revealPeople() {
+    const res = await fetch(`/api/contact/${b.id}`);
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || data.signIn) { askSignIn({ contactFor: b.name }); return; }
+    if (res.status === 402) { window.dispatchEvent(new CustomEvent("upgrade-needed", { detail: { used: data.used, limit: data.limit, price: data.price } })); return; }
+    if (res.ok) setPersonEmails(data.people ?? []);
+  }
   async function findExecutives() {
     setExecSearch((s) => ({ ...s, busy: true, message: undefined }));
     try {
@@ -350,7 +364,9 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
 
       {/* Ownership: who owns it and how to reach them, or a button to search the web for the owner. */}
       <div className="bp-owner">
-        <div className="bp-owner-h">Ownership</div>
+        <div className="bp-owner-h">Ownership
+          {admin && <button type="button" className="bp-edit" title="Edit owner and leadership (admin)" aria-pressed={editPeople}
+            onClick={() => setEditPeople((v) => !v)}>✎</button>}</div>
         {owned && (
           <div className="bp-owner-top">
             <div className="bp-owner-av" aria-hidden><Icon name="briefcase" size={18} /></div>
@@ -381,7 +397,7 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
           {sellLabel && ownerName && <span className={`bp-sell ${Number(b.sell_score) >= 40 ? "hot" : ""}`}>{sellLabel}</span>}
         </div>
         {/* Yours only (signed in to /admin): correct the owner right here. */}
-        {admin && (editOwner ? (
+        {admin && editPeople && (editOwner ? (
           <form className="bp-fix" onSubmit={(e) => { e.preventDefault(); if (editOwner.name.trim()) fixPeople({ action: "owner", name: editOwner.name.trim(), title: editOwner.title.trim() }); }}>
             <input value={editOwner.name} onChange={(e) => setEditOwner({ ...editOwner, name: e.target.value })} placeholder="Owner's full name" aria-label="Owner's name" autoFocus />
             <input value={editOwner.title} onChange={(e) => setEditOwner({ ...editOwner, title: e.target.value })} placeholder="Title (Owner)" aria-label="Title" />
@@ -390,11 +406,12 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
           </form>
         ) : (
           <button type="button" className="link-btn bp-fix-link" onClick={() => setEditOwner({ name: "", title: "Owner" })}>
-            {ownerName ? "Wrong owner? Set the right one" : "Know the owner? Set it"}</button>
+            {ownerName ? "Change owner" : "Set owner"}</button>
         ))}
         {/* Contact details only once we know who the owner is. */}
         {ownerName ? (
-          <ContactCard id={String(b.id)} name={b.name} owner={ownerName} embedded />
+          <ContactCard id={String(b.id)} name={b.name} owner={ownerName} ownerLinkedIn={ownerLinkedIn} embedded
+            onContact={(c) => setPersonEmails(c.people ?? [])} />
         ) : !ownerSearch.done && (
           <div className="bp-owner-actions">
             <button type="button" className="btn" disabled={ownerSearch.busy} onClick={findOwner}>
@@ -418,8 +435,12 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
                     {p.linkedin && <> · <a href={p.linkedin} target="_blank" rel="nofollow noopener noreferrer">LinkedIn</a></>}
                     {" · "}{p.url ? <a href={p.url} target="_blank" rel="nofollow noopener noreferrer">{p.sources.join(", ")}</a> : p.sources.join(", ")}
                   </div>
+                  {emailOf(p.name) && (
+                    <div className="bp-team-mail"><Icon name="mail" size={13} /><a href={`mailto:${emailOf(p.name)!.email}`}>{emailOf(p.name)!.email}</a>
+                      {emailOf(p.name)!.predicted && <span className="muted"> · predicted</span>}</div>
+                  )}
                 </div>
-                {admin && (
+                {admin && editPeople && (
                   <span className="bp-fix-acts">
                     <button type="button" className="link-btn" title="Make this person the owner"
                       onClick={() => fixPeople({ action: "owner", name: p.name, title: /role not listed|signs company/i.test(p.title) ? "Owner" : p.title })}>Owner</button>
@@ -432,6 +453,11 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
           </ul>
         ) : (
           <div className="bp-owner-who"><div className="src">{execSearch.message ?? "No executives or managers found yet."}</div></div>
+        )}
+        {team.length > 0 && !personEmails && (
+          <div className="bp-owner-who"><div className="src">
+            {ownerName ? "Their emails show with the owner's contact info above." : <button type="button" className="link-btn" onClick={revealPeople}>Show their emails</button>}
+          </div></div>
         )}
         {team.length > 5 && (
           <button type="button" className="link-btn bp-team-more" onClick={() => setShowTeam((v) => !v)}>
@@ -449,6 +475,25 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
           </button>
         </div>
       </div>
+      {/* Banking: the company's lenders from PPP and SBA records (lib/business.ts getLenders). */}
+      {b.lenders?.length ? (
+        <div className="bp-owner">
+          <div className="bp-owner-h">Banking</div>
+          <ul className="bp-team">
+            {b.lenders.map((l) => (
+              <li key={l.key}>
+                <div className="bp-team-av" aria-hidden><Icon name="bank" size={15} /></div>
+                <div className="bp-team-who">
+                  <div className="name">{l.name}</div>
+                  <div className="src">{l.loans.join(", ")}
+                    {l.borrowers > 1 && <>{" · "}<a href={`/?lender=${encodeURIComponent(l.key)}`}>{(l.borrowers - 1).toLocaleString()} other borrowers</a></>}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="bp-owner-who"><div className="src">From PPP and SBA loan records.</div></div>
+        </div>
+      ) : null}
       <PipelineBox id={String(b.id)} />
 
       {/* Everything on one scrolling page: the estimate, then financials, people, and public records. */}
@@ -542,20 +587,6 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
         ) : null}
 
       {/* People */}
-          {b.lenders?.length ? (
-            <div className="section">
-              <h2><Icon name="bank" size={16} />Banking relationships</h2>
-              <table><tbody>
-                {b.lenders.map((l) => (
-                  <tr key={l.key}>
-                    <td><b>{l.name}</b><div className="disclaimer" style={{ margin: 0 }}>{l.loans.join(", ")}</div></td>
-                    <td className="num"><a href={`/?lender=${encodeURIComponent(l.key)}`}>{l.borrowers > 1 ? `All ${l.borrowers.toLocaleString()} borrowers` : "View"} →</a></td>
-                  </tr>
-                ))}
-              </tbody></table>
-              <p className="disclaimer">From PPP and SBA loan records, which name the bank but not the individual banker.</p>
-            </div>
-          ) : null}
 
       {/* Records */}
           {b.loans.length ? (

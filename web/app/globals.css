@@ -817,7 +817,7 @@ tr.ref-own td { background: #eef4ff; }
 .bp-team li { display: flex; gap: 10px; align-items: center; }
 .bp-team-av { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--border);
   color: var(--muted); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
-.bp-team-who { min-width: 0; }
+.bp-team-who { min-width: 0; flex: 1 1 0; }
 .bp-team-who .name { font-weight: 650; font-size: 14px; }
 .bp-team-who .src { font-size: 12.5px; color: var(--muted); }
 .bp-team-who .src a { color: var(--muted); text-decoration: underline; }
@@ -879,3 +879,11 @@ tr.ref-own td { background: #eef4ff; }
 .search-plain-results .muted { color: var(--muted); font-size: 13.5px; }
 .top100-admin { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 12px; margin: 12px 0; border-radius: 10px; background: #fff7e6; border: 1px solid #ffe0b3; font-size: 13.5px; }
 .biz-table.top100 a { color: var(--text); font-weight: 650; }
+
+.bp-edit { margin-left: 8px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 4px; border-radius: 6px; }
+.bp-edit[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.bp-team-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; font-size: 12.5px; margin-top: 2px; min-width: 0; max-width: 100%; }
+.bp-team-mail a { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bp-team-mail .muted { white-space: nowrap; flex: none; }
+.bp-team-mail svg { color: var(--muted); }
+.bp-team-mail .muted { color: var(--muted); }

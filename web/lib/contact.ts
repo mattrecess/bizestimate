@@ -2,7 +2,10 @@ import { sql } from "./db";
 
 // predicted: the owner's address worked out from the company's own email format (etl/email_patterns.py), not found published.
 export type ContactItem = { value: string; source: string; url?: string | null; owner?: boolean; predicted?: boolean };
-export type Contact = { phones: ContactItem[]; emails: ContactItem[]; hidden?: boolean };
+// people: each known person's email (owner and leadership), found published under their name or predicted from
+// the company's format (etl/email_patterns.py person_emails).
+export type PersonEmail = { name: string; email: string; predicted: boolean };
+export type Contact = { phones: ContactItem[]; emails: ContactItem[]; people: PersonEmail[]; hidden?: boolean };
 
 // The business's own published contact details, best first: its website, then its map listing,
 // then its federal motor-carrier registration. Hidden when the business asked for that.
@@ -16,7 +19,7 @@ export async function getContact(id: string): Promise<Contact | null> {
     from businesses b where b.id = ${id}`;
   if (!b) return null;
   const [optout] = await sql`select 1 from contact_optouts where biz_key = ${b.biz_key}`.catch(() => []);
-  if (optout) return { phones: [], emails: [], hidden: true };
+  if (optout) return { phones: [], emails: [], people: [], hidden: true };
 
   const phones: ContactItem[] = [];
   const emails: ContactItem[] = [];
@@ -44,5 +47,14 @@ export async function getContact(id: string): Promise<Contact | null> {
     }
   }
   emails.sort((x, y) => Number(!!y.owner) - Number(!!x.owner));
-  return { phones, emails };
+  const people = (await sql<{ name: string; email: string; kind: string }[]>`
+    select name, email, kind from person_emails where biz_key = ${b.biz_key}`.catch(() => []))
+    .map((p) => ({ name: p.name, email: p.email, predicted: p.kind !== "found" }));
+  // The owner's own row (found beats a guess from their first or last name alone).
+  const mine = people.find((p) => p.name.toLowerCase() === String(b.owner_name ?? "").toLowerCase());
+  if (mine && !emails.some((x) => x.value === mine.email)) {
+    emails.unshift({ value: mine.email, source: mine.predicted ? "Predicted from company email format" : "Company website",
+      owner: true, predicted: mine.predicted });
+  }
+  return { phones, emails, people };
 }

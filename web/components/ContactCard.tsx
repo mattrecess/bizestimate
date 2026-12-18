@@ -6,18 +6,22 @@ import { askSignIn } from "@/lib/saved";
 import Icon from "./Icon";
 
 // One line of contact info: icon, the phone or email (link), and where it came from, kept on one line.
-function Row({ kind, value, href, note, noteUrl }: { kind: "phone" | "mail"; value: string; href: string; note: string; noteUrl?: string }) {
+function Row({ kind, value, href, note, noteUrl }: { kind: "phone" | "mail" | "linkedin"; value: string; href: string; note: string; noteUrl?: string }) {
   return (
     <li className="c-row">
       <Icon name={kind} size={14} />
-      <a className="c-val" href={href} title={value}>{value}</a>
+      <a className="c-val" href={href} title={value} {...(kind === "linkedin" ? { target: "_blank", rel: "nofollow noopener noreferrer" } : {})}>{value}</a>
       <span className="c-src">{noteUrl ? <a href={noteUrl} target="_blank" rel="nofollow noopener noreferrer">{note}</a> : note}</span>
     </li>
   );
 }
 
-// Published contact details, loaded on request so they aren't in the page crawlers read.
-export default function ContactCard({ id, name, owner, embedded = false }: { id: string; name: string; owner: string | null; embedded?: boolean }) {
+// The owner's own contact details (their email, found or predicted from the company's format; a direct phone from
+// People Data Labs; their LinkedIn), loaded on request so they aren't in the page crawlers read. The company's
+// general lines aren't shown here. onContact hands the loaded details up, for the leadership emails.
+export default function ContactCard({ id, name, owner, ownerLinkedIn = null, onContact, embedded = false }: {
+  id: string; name: string; owner: string | null; ownerLinkedIn?: string | null; onContact?: (c: Contact) => void; embedded?: boolean;
+}) {
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [contact, setContact] = useState<(Contact & { allowance?: { used: number; limit: number; plan: string } | null }) | null>(null);
   const [error, setError] = useState("");
@@ -63,6 +67,7 @@ export default function ContactCard({ id, name, owner, embedded = false }: { id:
       if (data.signIn) { setState("idle"); askSignIn({ contactFor: name }); return; }
       if (!res.ok) throw new Error(data.error || "Couldn't load contact details.");
       setContact(data);
+      onContact?.(data);
       setState("idle");
       // The owner's direct contacts come with them, for signed-in visitors (others are asked to sign in).
       if (owner && !data.hidden) lookupOwner();
@@ -72,7 +77,15 @@ export default function ContactCard({ id, name, owner, embedded = false }: { id:
     }
   }
 
-  const empty = contact && !contact.phones.length && !contact.emails.length;
+  const first = owner ? owner.split(/\s+/)[0] : "the owner";
+  const pdl = ownerInfo?.found ? ownerInfo : null;
+  const ownerEmails = contact ? [
+    ...contact.emails.filter((e) => e.owner).map((e) => ({ value: e.value, note: e.predicted ? "Predicted" : e.source, url: e.predicted ? undefined : e.url ?? undefined })),
+    ...(pdl?.emails ?? []).map((e) => ({ value: e.value, note: "Work email", url: undefined })),
+  ].filter((e, i, all) => all.findIndex((x) => x.value.toLowerCase() === e.value.toLowerCase()) === i) : [];
+  const ownerPhones = (pdl?.phones ?? []).map((p) => ({ value: p.value, note: p.kind === "mobile" ? "Mobile" : "Direct" }));
+  const linkedin = pdl?.linkedin ?? ownerLinkedIn;
+  const fromPdl = !!(pdl?.emails.length || pdl?.phones.length);
   return (
     <div className={embedded ? "contact-card embedded" : "contact-card"}>
       <div className="contact-head">
@@ -85,47 +98,24 @@ export default function ContactCard({ id, name, owner, embedded = false }: { id:
       </div>
       {state === "error" && <p className="disclaimer">{error}</p>}
       {contact?.hidden && <p className="disclaimer">This business asked for its contact details not to be shown.</p>}
-      {empty && !contact?.hidden && !ownerInfo?.found && <p className="disclaimer">No published phone or email found yet.</p>}
-      {contact && !contact.hidden && (() => {
-        // The owner's own contacts first (People Data Labs, and any published email that looks like theirs),
-        // then the company's.
-        const direct = ownerInfo?.found ? ownerInfo : null;
-        const ownerEmails = [...(direct?.emails ?? []).map((e) => ({ value: e.value, note: e.kind === "work" ? "Work email" : "Email" })),
-          ...contact.emails.filter((e) => e.owner).map((e) => ({ value: e.value, note: e.source, url: e.url }))]
-          .filter((e, i, all) => all.findIndex((x) => x.value.toLowerCase() === e.value.toLowerCase()) === i);
-        const ownerPhones = (direct?.phones ?? []).map((p) => ({ value: p.value, note: p.kind === "mobile" ? "Mobile" : "Direct" }));
-        const companyEmails = contact.emails.filter((e) => !e.owner && !ownerEmails.some((o) => o.value.toLowerCase() === e.value.toLowerCase()));
-        const first = owner ? owner.split(/\s+/)[0] : "Owner";
-        return (<>
-          {(ownerEmails.length > 0 || ownerPhones.length > 0) && (
-            <div className="c-group">
-              <div className="c-label">{first}&apos;s direct</div>
-              <ul className="contact-list">
-                {ownerPhones.map((p) => <Row key={p.value} kind="phone" value={p.value} href={`tel:${p.value.replace(/[^\d+]/g, "")}`} note={p.note} />)}
-                {ownerEmails.map((e) => <Row key={e.value} kind="mail" value={e.value} href={`mailto:${e.value}`} note={e.note} noteUrl={"url" in e ? (e.url as string | undefined) ?? undefined : undefined} />)}
-              </ul>
-            </div>
-          )}
-          {(contact.phones.length > 0 || companyEmails.length > 0) && (
-            <div className="c-group">
-              <div className="c-label">Company</div>
-              <ul className="contact-list">
-                {contact.phones.map((p) => <Row key={p.value} kind="phone" value={p.value} href={`tel:${p.value.replace(/\D/g, "")}`} note={p.source} noteUrl={p.url ?? undefined} />)}
-                {companyEmails.map((e) => <Row key={e.value} kind="mail" value={e.value} href={`mailto:${e.value}`} note={e.source} noteUrl={e.url ?? undefined} />)}
-              </ul>
-            </div>
-          )}
-        </>);
-      })()}
+      {contact && !contact.hidden && (
+        <ul className="contact-list">
+          {ownerEmails.map((e) => <Row key={e.value} kind="mail" value={e.value} href={`mailto:${e.value}`} note={e.note} noteUrl={e.url} />)}
+          {ownerPhones.map((p) => <Row key={p.value} kind="phone" value={p.value} href={`tel:${p.value.replace(/[^\d+]/g, "")}`} note={p.note} />)}
+          {linkedin && <Row kind="linkedin" value="LinkedIn profile" href={linkedin} note="LinkedIn" />}
+        </ul>
+      )}
+      {contact && !contact.hidden && ownerState !== "loading" && !ownerEmails.length && !ownerPhones.length && (
+        <p className="disclaimer">No email or phone for {first} found yet.</p>
+      )}
       {owner && contact && !contact.hidden && (
         <div className="owner-lookup">
-          {ownerState === "loading" && <p className="disclaimer"><span className="spinner" aria-hidden /> Looking up {owner.split(/\s+/)[0]}&apos;s direct contact…</p>}
-          {ownerInfo && !ownerInfo.found && <p className="disclaimer">No direct email or phone found for {ownerInfo.owner}.</p>}
-          {ownerInfo?.found && ownerInfo.phonesBlocked === "pro" && !!ownerInfo.phonesHidden && (
-            <p className="phone-gate">{ownerInfo.phonesHidden === 1 ? "A direct phone number is" : `${ownerInfo.phonesHidden} direct phone numbers are`} available
+          {ownerState === "loading" && <p className="disclaimer"><span className="spinner" aria-hidden /> Looking up {first}&apos;s direct contact…</p>}
+          {pdl && pdl.phonesBlocked === "pro" && !!pdl.phonesHidden && (
+            <p className="phone-gate">{pdl.phonesHidden === 1 ? "A direct phone number is" : `${pdl.phonesHidden} direct phone numbers are`} available
               with SeeBITDA Pro.</p>
           )}
-          {ownerInfo?.found && ownerInfo.phonesBlocked === "terms" && !!ownerInfo.phonesHidden && (
+          {pdl && pdl.phonesBlocked === "terms" && !!pdl.phonesHidden && (
             <div className="phone-gate terms">
               <b>Before we show phone numbers</b>
               <p>These may be personal cell phones. By continuing you agree to use them only for one-to-one
@@ -146,7 +136,8 @@ export default function ContactCard({ id, name, owner, embedded = false }: { id:
       )}
       {contact && !contact.hidden && (
         <p className="c-foot">
-          {ownerInfo?.found && <>Direct contacts from People Data Labs, for one-to-one outreach only. </>}
+          {ownerEmails.some((e) => e.note === "Predicted") && <>&ldquo;Predicted&rdquo; emails follow the company&apos;s own email format; not confirmed. </>}
+          {fromPdl && <>Direct contacts from People Data Labs, for one-to-one outreach only. </>}
           {contact.allowance && contact.allowance.plan === "free" && <>{Math.max(contact.allowance.limit - contact.allowance.used, 0)} of {contact.allowance.limit} free lookups left this month.</>}
         </p>
       )}
