@@ -1,12 +1,7 @@
-// Check the plain search page and the IndexNow key file as an AI browser would see them.
+// The live Top 100 page: robots meta and the companies as listed.
 const SITE = process.env.SITE || "https://www.seebitda.com";
-const ua = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot";
-for (const q of ["minick materials", "red dirt septic", "superior building services"]) {
-  const r = await fetch(`${SITE}/search?q=${encodeURIComponent(q)}`, { headers: { "User-Agent": ua } });
-  const b = await r.text();
-  const hits = [...b.matchAll(/href="\/business\/(\d+)"><b>([^<]+)<\/b>/g)].slice(0, 3).map((m) => `${m[2]} (/business/${m[1]})`);
-  const owner = b.match(/Owner: ([^·<]+)/)?.[1]?.trim();
-  console.log(`search "${q}": HTTP ${r.status}; top: ${hits.join("; ") || "none"}${owner ? `; first owner: ${owner}` : ""}`);
-}
-const k = await fetch(`${SITE}/indexnow.txt`); console.log("indexnow.txt:", k.status, (await k.text()).length, "chars");
-const l = await fetch(`${SITE}/llms.txt`); console.log("llms.txt mentions /search:", (await l.text()).includes("/search?q="));
+const r = await fetch(SITE + "/oklahoma/top-100"); const b = await r.text();
+console.log("HTTP", r.status, "| robots:", b.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "(none)");
+const rows = [...b.matchAll(/<td class="num">(\d+)<\/td><td class="t-name"><a href="\/business\/(\d+)">([^<]+)<\/a><\/td>(?:<td class="hide-md t-muted">([^<]*)<\/td>)?<td class="t-muted">([^<]*)<\/td><td class="num t-strong">([^<]+)<\/td>/g)];
+for (const m of rows) console.log(`${m[1].padStart(3)}. ${m[3].replace(/&amp;/g, "&").padEnd(44)} ${m[5].padEnd(16)} ${m[6]}  ${m[4] ?? ""}`);
+console.log(rows.length, "rows parsed");
