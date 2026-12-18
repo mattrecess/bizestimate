@@ -47,3 +47,35 @@ export async function top100Published() {
   const [row] = await sql`select value #>> '{}' as v from etl_state where key = 'top100_published'`.catch(() => []);
   return row?.v === "true";
 }
+
+// "Top 100 owners likely to sell" (a Pro list, app/oklahoma/likely-sellers): companies with a known owner, over
+// $1M estimated revenue and a likely-to-sell score of 40+ (etl/enrich.py sell_signals), with the same leave-outs
+// as the Top 100; highest score first, then the most valuable.
+export type SellerRow = { id: string; name: string; city: string | null; naics: string | null; industry: string | null;
+  owner_name: string; est_revenue_mid: string; est_value_mid: string | null; sell_score: number; sell_signals: string[] | null;
+  founded: number | null };
+
+export async function likelySellers(): Promise<SellerRow[]> {
+  const rows = await sql<SellerRow[]>`
+    select b.id, b.name, b.city, b.naics, b.industry, b.owner_name, b.est_revenue_mid, b.est_value_mid,
+           (to_jsonb(b) ->> 'sell_score')::int as sell_score, to_jsonb(b) -> 'sell_signals' as sell_signals,
+           (select min((s.data ->> 'year')::int) from business_sources s where s.biz_key = b.biz_key and s.source = 'founded'
+              and (s.data ->> 'year') ~ '^[0-9]{4}$') as founded
+    from businesses b
+    where coalesce(b.owner_name, '') <> '' and (to_jsonb(b) ->> 'sell_score')::int >= 40 and b.est_revenue_mid >= 1000000
+      and not b.is_nonprofit and not b.is_individual and coalesce(b.est_method, '') <> 'branch'
+      and not (coalesce(b.naics, '') ~ '^(551|92|813|5221|622|5241)')
+      and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'irs990'))
+    order by (to_jsonb(b) ->> 'sell_score')::int desc, b.est_value_mid desc nulls last limit 300`;
+  const out: SellerRow[] = [];
+  const seen = new Set<string>();
+  for (const r of rows) {
+    if (EXCLUDE_NAME.test(r.name)) continue;
+    const k = r.name.toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter((w) => w.length > 1).slice(0, 2).join(" ");
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(r);
+    if (out.length === 100) break;
+  }
+  return out;
+}
