@@ -14,6 +14,7 @@ website_profile paid   (AI reads company websites; runs in the Public records wo
 website_offering paid   (AI reads company websites: what it does, products, markets, named customers/suppliers)
 naics_check paid   (AI checks filed industry codes against what each website says it does; after website_offering)
 owner_search paid   (Google results via Serper for owners we lack; Public records workflow only)
+email_patterns   (owners' work emails predicted from each company's own published email format; free)
 owner_contacts   (owners' work email and phone from People Data Labs, 3 a night, within its free 100 a month)
 deals_news paid   (acquisitions/investments in Google results via Serper + AI; Public records workflow only)
 pe_portfolios paid   (investors' portfolio pages read by AI for Oklahoma companies; Public records workflow only)
