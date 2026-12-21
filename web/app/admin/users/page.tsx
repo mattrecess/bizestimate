@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/admin";
-import { billingTables, ensureWebhook, liveMode, portalConfiguration, proPriceId, stripeConfigured, webhookSecret } from "@/lib/stripe";
+import { billingTables, ensureWebhook, keyKind, liveMode, portalConfiguration, proPriceId, stripeConfigured, webhookSecret } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Users | Admin | SeeBITDA", robots: { index: false, follow: false } };
@@ -74,6 +74,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
           : <>
             <p>Stripe: <b>{liveMode() ? "live" : "test mode"}</b> · webhook {hooked ? "connected" : <b>not set up</b>} ·
               {" "}<b>{paying}</b> paying {paying === 1 ? "subscriber" : "subscribers"} (${(paying * 99).toLocaleString()}/month)</p>
+            <p className="disclaimer">Key the site is using: <code>{keyKind()}</code></p>
             <form action={setupStripe}><button className="btn">{hooked ? "Re-check Stripe setup" : "Set up Stripe"}</button></form>
           </>}
       </div>

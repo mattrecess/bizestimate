@@ -12,8 +12,18 @@ import { SITE_URL as SITE } from "./site";
 export const PRO_PRICE_CENTS = 9900;
 const LOOKUP_KEY = "seebitda_pro_monthly";
 
-export const stripeConfigured = () => !!process.env.STRIPE_SECRET_KEY;
-export const liveMode = () => (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live");
+const secretKey = () => (process.env.STRIPE_SECRET_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+export const stripeConfigured = () => !!secretKey();
+export const liveMode = () => /^(sk|rk)_live_/.test(secretKey());
+// For Admin → Users: what kind of key is set (never the key itself).
+export function keyKind() {
+  const k = secretKey();
+  const m = k.match(/^(sk|rk|pk)_(live|test)_/);
+  if (!k) return "none";
+  if (!m) return "not a Stripe key (should start with sk_live_)";
+  const what = m[1] === "pk" ? "publishable key: wrong one, use the secret key" : m[1] === "rk" ? "restricted key" : "secret key";
+  return `${m[1]}_${m[2]}_… (${what})`;
+}
 
 type Params = Record<string, string | number | boolean | undefined | null>;
 
@@ -23,7 +33,7 @@ export async function stripe<T = Record<string, unknown>>(method: "GET" | "POST"
   const qs = method === "GET" && [...body].length ? `?${body}` : "";
   const res = await fetch(`https://api.stripe.com/v1/${path}${qs}`, {
     method,
-    headers: { authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, "content-type": "application/x-www-form-urlencoded",
+    headers: { authorization: `Bearer ${secretKey()}`, "content-type": "application/x-www-form-urlencoded",
       "stripe-version": "2024-06-20" },
     body: method === "GET" ? undefined : body,
     cache: "no-store",
