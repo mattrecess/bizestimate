@@ -1,0 +1,26 @@
+// After a state launch: are Kansas and Arkansas businesses on the map, in search and the sitemap, and their pages
+// indexable? Plus response times. Public URLs only; prints counts, names and timings.
+const SITE = process.env.SITE || "https://www.seebitda.com";
+const get = async (u) => { const s = performance.now(); const r = await fetch(SITE + u, { headers: { "user-agent": "seebitda-launch-check" } }); const b = await r.text(); return { status: r.status, body: b, ms: Math.round(performance.now() - s) }; };
+const cities = { KS: ["Wichita", "-97.45,37.62,-97.2,37.78"], AR: ["Little Rock", "-92.45,34.68,-92.2,34.82"] };
+for (const [st, [city, bbox]] of Object.entries(cities)) {
+  const pts = await get(`/api/points?bbox=${bbox}`);
+  const list = await get(`/api/businesses?bbox=${bbox}`);
+  let rows = []; try { const j = JSON.parse(list.body); rows = j.businesses || j.rows || j.items || (Array.isArray(j) ? j : []); } catch {}
+  console.log(`${st} ${city}: points ${pts.status} ${pts.ms} ms (${pts.body.length} bytes); list ${list.status} ${list.ms} ms, ${rows.length} rows`);
+  const first = rows[0];
+  if (first?.id) {
+    const page = await get(`/business/${first.id}`);
+    const robots = (page.body.match(/<meta name="robots" content="([^"]+)"/) || [])[1] || "(none: indexable)";
+    const title = (page.body.match(/<title>([^<]+)/) || [])[1];
+    console.log(`  page /business/${first.id} ${page.status} ${page.ms} ms  robots: ${robots}  title: ${title}`);
+    const q = encodeURIComponent(first.name || "");
+    const s = await get(`/search?q=${q}`);
+    console.log(`  search "${first.name}": ${s.status} ${s.ms} ms, found its page: ${s.body.includes(`/business/${first.id}`)}`);
+  }
+}
+const home = await get("/");
+console.log(`home ${home.status} ${home.ms} ms  title: ${(home.body.match(/<title>([^<]+)/) || [])[1]}  chip: ${(home.body.match(/state-chip"[^>]*>([^<]+)/) || [])[1]}`);
+let total = 0, pagesWithKSAR = 0;
+for (let n = 0; n < 30; n++) { const r = await get(`/sitemaps/${n}`); if (r.status !== 200) break; total += (r.body.match(/<loc>/g) || []).length; }
+console.log(`sitemap business URLs: ${total}`);
