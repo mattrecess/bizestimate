@@ -2,11 +2,12 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import { sql } from "@/lib/db";
 import { launchedB } from "@/lib/queries";
+import { COVERAGE, LAUNCHED } from "@/lib/states";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Recent Oklahoma business acquisitions & investments | SeeBITDA",
-  description: "Private equity investments, acquisitions and recapitalizations of Oklahoma private companies.",
+  title: `Recent ${COVERAGE} business acquisitions & investments | SeeBITDA`,
+  description: `Private equity investments, acquisitions and recapitalizations of ${COVERAGE} private companies.`,
   alternates: { canonical: "/deals" },
 };
 
@@ -20,8 +21,8 @@ export default async function Deals() {
   return (
     <>
       <main className="page landing">
-        <h1>Recent Oklahoma deals</h1>
-        <p className="lede">Acquisitions, private equity investments and recapitalizations of Oklahoma private companies,
+        <h1>Recent {COVERAGE} deals</h1>
+        <p className="lede">Acquisitions, private equity investments and recapitalizations of {COVERAGE} private companies,
           from announcements, investors&apos; portfolio pages and our own research.</p>
         <div className="section">
           {!rows.length ? <p>No deals recorded yet.</p> : (

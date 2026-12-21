@@ -22,3 +22,9 @@ export const LAUNCHED: string[] = (() => {
 
 export const isLaunched = (state?: string | null) => !!state && LAUNCHED.includes(state.toUpperCase());
 export const stateName = (state?: string | null) => (state && STATE_NAMES[state.toUpperCase()]) || state || "";
+
+// "Oklahoma, Kansas and Arkansas": the launched states for site-wide wording (titles, descriptions, headings).
+export const COVERAGE: string = (() => {
+  const names = LAUNCHED.map((c) => STATE_NAMES[c]);
+  return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+})();

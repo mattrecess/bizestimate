@@ -11,6 +11,7 @@ import { account, askSignIn, saveSearch } from "@/lib/saved";
 import { moreFrom } from "@/lib/more-filters";
 import Icon from "@/components/Icon";
 import SearchBox from "@/components/SearchBox";
+import { COVERAGE, LAUNCHED } from "@/lib/states";
 
 const Map = dynamic(() => import("@/components/Map"), { ssr: false });
 const PAGE = 50;
@@ -325,7 +326,7 @@ export default function Home() {
   return (
     <div className="explorer-page">
       {/* The page's subject for search engines and screen readers; the map and search say it visually. */}
-      <h1 className="sr-only">SeeBITDA: estimated value, revenue, EBITDA and owners of Oklahoma private businesses</h1>
+      <h1 className="sr-only">SeeBITDA: estimated value, revenue, EBITDA and owners of {COVERAGE} private businesses</h1>
       <div className="toolbar">
         {/* Suggestions are the top of the list query, so typing costs one request, not two. */}
         <SearchBox value={q} onChange={setQ} onPick={openBusiness} busy={updating && !!q}
@@ -363,7 +364,7 @@ export default function Home() {
                   : data ? (exact == null ? "Counting businesses…" : `${totalText} ${total === 1 ? "business" : "businesses"}`) : <><span className="spinner" aria-hidden /> Loading businesses…</>}
               </span>
               <span className="sub">
-                {data?.industry ? <>Industry: <strong>{data.industry}</strong></> : fitKey ? "matching your search" : layout === "table" ? "in Oklahoma" : "in map view"} · estimates
+                {data?.industry ? <>Industry: <strong>{data.industry}</strong></> : fitKey ? "matching your search" : layout === "table" ? `in ${COVERAGE}` : "in map view"} · estimates
               </span>
               <span className="list-actions">
                 <label className="sort-inline">Sort

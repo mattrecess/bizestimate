@@ -5,6 +5,7 @@ import { money } from "@/lib/format";
 import { industryLabel } from "@/lib/industries";
 import { parseFilters, relevance, where } from "@/lib/queries";
 import { displayName } from "@/lib/seo";
+import { COVERAGE, LAUNCHED } from "@/lib/states";
 
 // A plain search page that works without JavaScript: /search?q=minick+materials. The map's search box needs a
 // browser; this lets AI assistants and other tools that read pages (and people on slow connections) find a
@@ -14,8 +15,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
   return {
-    title: q ? `"${q}": Oklahoma business search | SeeBITDA` : "Search Oklahoma businesses | SeeBITDA",
-    description: "Find any Oklahoma private business by name: its owner, estimated revenue, EBITDA and value.",
+    title: q ? `"${q}": ${COVERAGE} business search | SeeBITDA` : `Search ${COVERAGE} businesses | SeeBITDA`,
+    description: `Find any ${COVERAGE} private business by name: its owner, estimated revenue, EBITDA and value.`,
     robots: { index: false, follow: true },
   };
 }
@@ -36,7 +37,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <main className="page">
-        <h1>Search Oklahoma businesses</h1>
+        <h1>Search {COVERAGE} businesses</h1>
         <form action="/search" method="get" className="search-plain">
           <input name="q" defaultValue={q} placeholder="Business name, e.g. Minick Materials" aria-label="Business name" />
           <button className="btn primary" type="submit">Search</button>
@@ -55,7 +56,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </li>
             ))}
           </ol>
-        ) : <p>No Oklahoma businesses found for &ldquo;{q}&rdquo;.</p>)}
+        ) : <p>No {COVERAGE} businesses found for &ldquo;{q}&rdquo;.</p>)}
         <p className="disclaimer">Figures are SeeBITDA estimates from public records unless a business page says they are reported.
           See <Link href="/methodology">how estimates work</Link>.</p>
       </main>

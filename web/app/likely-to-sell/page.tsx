@@ -5,10 +5,11 @@ import { money } from "@/lib/format";
 import { INDUSTRIES } from "@/lib/industries";
 import { industryBySlug, slug } from "@/lib/landing";
 import { industryMatch, launchedSql, notPublic, valueSql } from "@/lib/queries";
+import { COVERAGE, LAUNCHED } from "@/lib/states";
 
 export const metadata = {
-  title: "Oklahoma businesses likely to sell | SeeBITDA",
-  description: "Oklahoma private businesses showing signs of an upcoming sale: decades in business, founder still in charge, no successor, shrinking headcount.",
+  title: `${COVERAGE} businesses likely to sell | SeeBITDA`,
+  description: `${COVERAGE} private businesses showing signs of an upcoming sale: decades in business, founder still in charge, no successor, shrinking headcount.`,
   alternates: { canonical: "/likely-to-sell" },
 };
 
@@ -35,7 +36,7 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
   return (
     <>
       <main className="page landing">
-        <h1>Oklahoma businesses likely to sell</h1>
+        <h1>{COVERAGE} businesses likely to sell</h1>
         <p className="lede">
           {count.toLocaleString()} businesses{ind ? ` in ${ind.label.toLowerCase()}` : ""}{city ? ` in ${city}` : ""} show
           several signs that an owner may be getting ready to sell: decades in business, the founder still running it, no

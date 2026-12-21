@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
 export const metadata = {
   title: "How estimates work | SeeBITDA",
-  description: "How SeeBITDA estimates an Oklahoma private company's revenue, EBITDA and value: employees from public records, industry revenue per employee, EBITDA margins and sale multiples.",
+  description: "How SeeBITDA estimates a private company's revenue, EBITDA and value: employees from public records, industry revenue per employee, EBITDA margins and sale multiples.",
   alternates: { canonical: "/methodology" },
 };
 
