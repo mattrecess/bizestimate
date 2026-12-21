@@ -9,3 +9,4 @@ await p.goto(SITE + "/", { waitUntil: "domcontentloaded", timeout: 60000 });
 await p.waitForTimeout(8000);
 console.log("error screen:", await p.getByText("Something went wrong").count(), "| app error:", await p.getByText("Application error").count());
 console.log("map note:", await p.getByText("can’t be shown in this browser").count(), "| business cards:", await p.locator(".biz-card, .card, article").count());
+await b.close();
