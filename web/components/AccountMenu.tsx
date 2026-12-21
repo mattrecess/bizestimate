@@ -51,6 +51,7 @@ export default function AccountMenu() {
         <div className="account-menu" role="menu">
           <div className="who"><b>{user.name}</b><div className="muted">{user.email}</div></div>
           <Link href="/radar" onClick={() => setOpen(false)}>My Radar</Link>
+          <Link href="/account" onClick={() => setOpen(false)}>Account &amp; billing</Link>
           <button onClick={() => signOut()}>Sign out</button>
           <button className="danger" onClick={() => deleteAccount()}>Delete account</button>
         </div>

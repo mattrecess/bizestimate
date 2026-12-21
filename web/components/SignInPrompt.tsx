@@ -24,10 +24,12 @@ export default function SignInPrompt() {
   // Back to the table after signing in, when that's what they asked for.
   const next = (() => {
     const u = new URL(window.location.href);
+    if (pending.upgrade) return "/account?upgrade=1";
     if (pending.table) u.searchParams.set("layout", "table");
     return u.pathname + u.search;
   })();
-  const what = pending.biz ? <>Sign in to add <b>{pending.biz.name}</b> to your radar.</>
+  const what = pending.upgrade ? <>Sign in with Google first, then you&apos;ll go straight to checkout for SeeBITDA Pro.</>
+    : pending.biz ? <>Sign in to add <b>{pending.biz.name}</b> to your radar.</>
     : pending.search ? <>Sign in to save this search.</>
     : pending.exporting ? <>Sign in to export this list to Excel.</>
     : pending.table ? <>Sign in to see every business as a sortable table, with ownership and banks.</>
@@ -38,9 +40,9 @@ export default function SignInPrompt() {
       <div className="signin-dialog" role="dialog" aria-modal="true" aria-labelledby="signin-title" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="signin-close" aria-label="Close" onClick={() => setPending(null)}><Icon name="x" size={18} /></button>
         <div className="signin-icon"><Icon name="radar" size={26} /></div>
-        <h2 id="signin-title">{pending.exporting ? "Export to Excel" : pending.table ? "Table view" : pending.ownerFor ? "Find the owner"
+        <h2 id="signin-title">{pending.upgrade ? "Upgrade to Pro" : pending.exporting ? "Export to Excel" : pending.table ? "Table view" : pending.ownerFor ? "Find the owner"
           : pending.contactFor ? "See contact info" : "Keep companies on your radar"}</h2>
-        <p>{what} Your radar and saved searches follow you to every device. It&apos;s free.</p>
+        <p>{what}{pending.upgrade ? null : <> Your radar and saved searches follow you to every device. It&apos;s free.</>}</p>
         {signInAvailable() ? (
           <a className="btn signin-google" href={`/api/auth/google?next=${encodeURIComponent(next)}`}><GoogleG /> Continue with Google</a>
         ) : (

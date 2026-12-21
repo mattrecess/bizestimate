@@ -25,6 +25,13 @@ export default function Terms() {
             moved, changed or closed. See <Link href="/methodology">how estimates work</Link>.</p>
         </div>
         <div className="section">
+          <h2>SeeBITDA Pro subscriptions</h2>
+          <p>Pro is $99 a month, billed in advance each month through Stripe until you cancel. You can cancel anytime
+            from <Link href="/account">your account</Link>; Pro stays on until the end of the month you&apos;ve paid
+            for, and partial months aren&apos;t refunded. If a payment fails, Stripe retries it for a short time before
+            Pro ends. Prices may change with at least 30 days&apos; notice by email.</p>
+        </div>
+        <div className="section">
           <h2>Privacy</h2>
           <p>Sole proprietors, self-employed individuals and independent contractors are not listed, since their
             business address is often a home address.</p>

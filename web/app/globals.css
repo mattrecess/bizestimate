@@ -218,7 +218,7 @@ td.num, th.num { text-align: right; }
 .page { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
 .page h1 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 6px; }
 footer.foot { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 12px; }
-footer.foot nav { display: flex; gap: 16px; }
+footer.foot nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 
 /* ---------- mobile ---------- */
 .view-toggle, .show-sm { display: none; }
@@ -887,3 +887,16 @@ tr.ref-own td { background: #eef4ff; }
 .bp-team-mail .muted { white-space: nowrap; flex: none; }
 .bp-team-mail svg { color: var(--muted); }
 .bp-team-mail .muted { color: var(--muted); }
+
+/* Pro pricing page and account page */
+.notice { padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--text); margin: 0 0 16px; }
+.notice.good { background: var(--good-soft); }
+.pro-lede { font-size: 17px; color: var(--muted); margin: -4px 0 14px; }
+.pro-price { font-size: 16px; color: var(--muted); margin-bottom: 14px; }
+.pro-price b { font-size: 34px; color: var(--text); letter-spacing: -.02em; }
+.pro-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 0 8px; }
+.pro-actions .muted { margin: 0; font-size: 14px; }
+.pro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 24px 0; }
+.pro-feature { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--panel); }
+.pro-feature h2 { font-size: 15px; margin: 0 0 4px; }
+.pro-feature p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5; }

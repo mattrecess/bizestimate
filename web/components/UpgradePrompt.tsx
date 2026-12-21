@@ -1,15 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
+import { startCheckout } from "@/lib/billing";
 
 export type UpgradeNeeded = { used: number; limit: number; price: string; kind?: "contact" | "owner-search" | "table" | "table-rows" | "export" };
 
 // "You've used this month's free contact lookups / owner searches": opened by the contact card (a 402 from
 // /api/contact) or the owner search button (a 402 from /api/owner-search).
-// Until billing is built, Pro can't be bought here yet; "Notify me" records the interest.
+// "Upgrade" goes to Stripe Checkout; until Stripe is set up, "Notify me" records the interest instead.
 export default function UpgradePrompt() {
   const [info, setInfo] = useState<UpgradeNeeded | null>(null);
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [noBilling, setNoBilling] = useState(false);
   useEffect(() => {
     const show = (e: Event) => { setSent(false); setInfo((e as CustomEvent<UpgradeNeeded>).detail); };
     window.addEventListener("upgrade-needed", show);
@@ -22,6 +26,14 @@ export default function UpgradePrompt() {
     return () => document.removeEventListener("keydown", esc);
   }, [info]);
   if (!info) return null;
+
+  async function upgrade() {
+    setBusy(true); setErr(null);
+    const r = await startCheckout();
+    if (r === "not-configured") setNoBilling(true);
+    else if (r !== "ok") setErr(r);
+    if (r !== "ok") setBusy(false);
+  }
 
   async function notify() {
     await fetch("/api/pro-interest", { method: "POST" }).catch(() => {});
@@ -49,7 +61,13 @@ export default function UpgradePrompt() {
           <li>Owners&apos; direct email, phone and mobile</li>
         </ul>
         <div className="upgrade-price"><b>{info.price}</b>/month</div>
-        {sent ? <p className="signin-soon">Thanks. We&apos;ll email you as soon as Pro opens.</p>
+        {!noBilling ? <>
+            <button type="button" className="btn primary signin-google" onClick={upgrade} disabled={busy}>
+              {busy ? "Opening checkout…" : `Upgrade to Pro: ${info.price}/month`}</button>
+            <p className="upgrade-reset">Secure checkout by Stripe. Cancel anytime.</p>
+            {err && <p className="signin-soon">{err}</p>}
+          </>
+          : sent ? <p className="signin-soon">Thanks. We&apos;ll email you as soon as Pro opens.</p>
           : <button type="button" className="btn primary signin-google" onClick={notify}>Notify me when Pro opens</button>}
         {(info.kind === "owner-search" || !info.kind || info.kind === "contact") &&
           <p className="upgrade-reset">Free {info.kind === "owner-search" ? "searches" : "lookups"} reset on the 1st of each month.</p>}

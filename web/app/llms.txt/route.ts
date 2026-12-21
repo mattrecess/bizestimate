@@ -26,6 +26,7 @@ unless a page says they are reported (SEC, IRS Form 990, bank call reports) or v
 - [Businesses likely to sell](${SITE_URL}/likely-to-sell): companies with signs of an upcoming sale (decades in business, founder still in charge, no successor)
 - [What's my business worth?](${SITE_URL}/value-my-business): free calculator: business value from revenue, EBITDA and industry
 - [Recent deals](${SITE_URL}/deals): acquisitions and investments in Oklahoma businesses
+- [SeeBITDA Pro](${SITE_URL}/pro): $99/month: full tables, owner contact info, unlimited owner searches, Excel export
 - [Methodology](${SITE_URL}/methodology): how revenue, EBITDA and value are estimated
 
 ## Data sources

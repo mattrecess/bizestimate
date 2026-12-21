@@ -12,6 +12,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ n: string 
   const rows = await sql`
     select b.id from businesses b where not b.is_individual and coalesce(b.est_method, '') <> 'branch' and ${notThinSql}
     order by b.id limit ${PER_SITEMAP} offset ${n * PER_SITEMAP}`;
-  const fixed = n === 0 ? [SITE_URL, `${SITE_URL}/methodology`, `${SITE_URL}/terms`] : [];
+  const fixed = n === 0 ? [SITE_URL, `${SITE_URL}/methodology`, `${SITE_URL}/terms`, `${SITE_URL}/pro`] : [];
   return xml(urlset(fixed.concat(rows.map((r) => `${SITE_URL}/business/${r.id}`))));
 }
