@@ -4,9 +4,9 @@ const SITE = process.env.SITE || "https://www.seebitda.com";
 const get = async (u) => { const s = performance.now(); const r = await fetch(SITE + u, { headers: { "user-agent": "seebitda-launch-check" } }); const b = await r.text(); return { status: r.status, body: b, ms: Math.round(performance.now() - s) }; };
 const cities = { KS: ["Wichita", "-97.45,37.62,-97.2,37.78"], AR: ["Little Rock", "-92.45,34.68,-92.2,34.82"] };
 for (const [st, [city, bbox]] of Object.entries(cities)) {
-  const pts = await get(`/api/points?bbox=${bbox}`);
+  await get(`/api/points?bbox=${bbox}`); const pts = await get(`/api/points?bbox=${bbox}`); const okc = await get("/api/points?bbox=-97.7,35.3,-97.3,35.6"); console.log(`  (Oklahoma City points for comparison: ${okc.ms} ms, ${okc.body.length} bytes)`);
   const list = await get(`/api/businesses?bbox=${bbox}`);
-  let rows = []; try { const j = JSON.parse(list.body); rows = j.businesses || j.rows || j.items || (Array.isArray(j) ? j : []); } catch {}
+  let rows = []; try { const j = JSON.parse(list.body); rows = j.results || j.businesses || j.rows || j.items || (Array.isArray(j) ? j : []); } catch {}
   console.log(`${st} ${city}: points ${pts.status} ${pts.ms} ms (${pts.body.length} bytes); list ${list.status} ${list.ms} ms, ${rows.length} rows`);
   const first = rows[0];
   if (first?.id) {
