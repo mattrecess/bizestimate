@@ -69,12 +69,13 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       <div className="section">
         <h2>Billing</h2>
         {note && <p><b>{note}</b></p>}
-        {!stripeOn ? <p>Stripe isn&apos;t connected. Add <code>STRIPE_SECRET_KEY</code> in Vercel → Settings → Environment
+        {!stripeOn ? <><p>Stripe isn&apos;t connected. Add <code>STRIPE_SECRET_KEY</code> in Vercel → Settings → Environment
             Variables (Production), redeploy, then come back here and press &ldquo;Set up Stripe&rdquo;.</p>
+          <p className="disclaimer">Stripe settings the site can see: <code>{keyKind()}</code></p></>
           : <>
             <p>Stripe: <b>{liveMode() ? "live" : "test mode"}</b> · webhook {hooked ? "connected" : <b>not set up</b>} ·
               {" "}<b>{paying}</b> paying {paying === 1 ? "subscriber" : "subscribers"} (${(paying * 99).toLocaleString()}/month)</p>
-            <p className="disclaimer">Key the site is using: <code>{keyKind()}</code></p>
+            <p className="disclaimer">Stripe settings the site can see: <code>{keyKind()}</code></p>
             <form action={setupStripe}><button className="btn">{hooked ? "Re-check Stripe setup" : "Set up Stripe"}</button></form>
           </>}
       </div>

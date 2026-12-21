@@ -12,17 +12,30 @@ import { SITE_URL as SITE } from "./site";
 export const PRO_PRICE_CENTS = 9900;
 const LOOKUP_KEY = "seebitda_pro_monthly";
 
-const secretKey = () => (process.env.STRIPE_SECRET_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+const clean = (v?: string) => (v ?? "").trim().replace(/^["']|["']$/g, "").trim();
+// Every environment variable whose name mentions Stripe (names are matched loosely, so a stray space or
+// different spelling still counts). A live secret key wins, then a test secret key; publishable keys are ignored.
+function stripeVars() {
+  return Object.entries(process.env).filter(([n]) => /stripe/i.test(n) && !/webhook|price/i.test(n))
+    .map(([n, v]) => ({ name: n, value: clean(v) }));
+}
+const secretKey = () => {
+  const vars = stripeVars();
+  return (vars.find((v) => /^(sk|rk)_live_/.test(v.value)) ?? vars.find((v) => /^(sk|rk)_test_/.test(v.value)))?.value ?? "";
+};
 export const stripeConfigured = () => !!secretKey();
 export const liveMode = () => /^(sk|rk)_live_/.test(secretKey());
-// For Admin → Users: what kind of key is set (never the key itself).
-export function keyKind() {
-  const k = secretKey();
+const kind = (k: string) => {
   const m = k.match(/^(sk|rk|pk)_(live|test)_/);
-  if (!k) return "none";
-  if (!m) return "not a Stripe key (should start with sk_live_)";
-  const what = m[1] === "pk" ? "publishable key: wrong one, use the secret key" : m[1] === "rk" ? "restricted key" : "secret key";
-  return `${m[1]}_${m[2]}_… (${what})`;
+  if (!k) return "empty";
+  if (!m) return "not a Stripe key";
+  return `${m[1]}_${m[2]}_… (${m[1] === "pk" ? "publishable key, ignored" : m[1] === "rk" ? "restricted key" : "secret key"})`;
+};
+// For Admin → Users: the Stripe settings the site can see, by name, with the kind of key in each (never the key).
+export function keyKind() {
+  const vars = stripeVars();
+  if (!vars.length) return "no Stripe settings found";
+  return vars.map((v) => `"${v.name}" = ${kind(v.value)}`).join("; ");
 }
 
 type Params = Record<string, string | number | boolean | undefined | null>;
