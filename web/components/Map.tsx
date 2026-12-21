@@ -198,6 +198,9 @@ export default function Map({ points, onBoundsChange, center = OKLAHOMA, zoom = 
   hoveredRef.current = hoveredId;
   const [drawing, setDrawing] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  // The browser couldn't start WebGL (hardware acceleration off, graphics driver blocked or its GPU process
+  // crashed): show a note in place of the map instead of crashing the page; the list and search still work.
+  const [failed, setFailed] = useState(false);
   const areaRef = useRef(area);
   areaRef.current = area;
   const areaCb = useRef(onArea);
@@ -205,8 +208,14 @@ export default function Map({ points, onBoundsChange, center = OKLAHOMA, zoom = 
 
   useEffect(() => {
     // No fade: tags changing as data or the hover updates otherwise blink.
-    const m = new maplibregl.Map({ container: el.current!, style: SATELLITE, center, zoom, fadeDuration: 0,
-      dragRotate: false, pitchWithRotate: false, touchPitch: false });
+    let m: maplibregl.Map;
+    try {
+      m = new maplibregl.Map({ container: el.current!, style: SATELLITE, center, zoom, fadeDuration: 0,
+        dragRotate: false, pitchWithRotate: false, touchPitch: false });
+    } catch {
+      setFailed(true);
+      return;
+    }
     map.current = m;
     // North stays up: no rotating or tilting by mouse, touch or keyboard, and no compass button.
     m.touchZoomRotate.disableRotation();
@@ -332,9 +341,13 @@ export default function Map({ points, onBoundsChange, center = OKLAHOMA, zoom = 
   return (
     <>
       <div ref={el} style={{ position: "absolute", inset: 0 }} />
-      {!mapReady && <div className="map-loading"><span className="spinner" aria-hidden /> Loading map…</div>}
+      {failed ? (
+        <div className="map-loading" role="status" style={{ maxWidth: "min(460px, 90%)", textAlign: "center" }}>
+          The map can&rsquo;t be shown in this browser (graphics acceleration is off or unavailable). The list and search still work.
+        </div>
+      ) : !mapReady && <div className="map-loading"><span className="spinner" aria-hidden /> Loading map…</div>}
       {mapReady && loading && onSelect && <div className="map-status"><span className="spinner" aria-hidden /> Loading businesses…</div>}
-      {onArea && (
+      {onArea && !failed && (
         <div className="draw-controls">
           {drawing ? <span className="draw-hint">Drag a loop around an area…</span>
             : area ? <button className="map-btn" onClick={() => onArea(null)}>Remove area</button>
