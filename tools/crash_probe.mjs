@@ -5,7 +5,7 @@ const SITE = process.env.SITE || "https://www.seebitda.com";
 const OUT = process.env.OUT || "shots";
 fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch();
-for (const path of ["/business/1316278", "/business/1312636", "/business/1450384", "/?id=1316278"]) {
+for (const path of ["/", "/business/1316278", "/business/10696844", "/?id=10696844", "/search?q=bank", "/pro"]) {
   const p = await b.newPage();
   p.on("pageerror", (e) => console.log(`${path}: PAGE ERROR ${e.message}\n${(e.stack || "").split("\n").slice(0, 6).join("\n")}`));
   p.on("console", (m) => m.type() === "error" && !/tile|Failed to load resource/.test(m.text()) && console.log(`${path}: console ${m.text().slice(0, 500)}`));
