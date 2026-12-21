@@ -1,11 +1,12 @@
 """States: names, rough bounding boxes, and which states are launched.
 
 A state is "launched" once its pilot checks pass (size, speed, accuracy). Until then its businesses are in
-the database but kept out of search engines: not in the sitemaps, not sent to IndexNow, not on the map,
-and their pages carry noindex. The list lives in etl_state under 'launched_states' (default: Oklahoma only);
-web/lib/states.ts reads the same row.
+the database but kept out of search engines and the site's browsing: not in the sitemaps, not sent to
+IndexNow, not on the map, list or search, and their pages carry noindex. The list is
+web/lib/launched-states.json (default: Oklahoma only), read by the site as well.
 """
 import json
+import os
 
 # (name, south, north, west, east), padded about 0.1 degree so border towns aren't cut off.
 _STATES = {
@@ -48,15 +49,15 @@ def bbox(code):
     return s[1:] if s else (18.0, 72.0, -180.0, -66.0)
 
 
-def launched(cur):
-    """State codes whose pages go to search engines (etl_state 'launched_states'); Oklahoma if unset."""
+LAUNCHED_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "lib", "launched-states.json")
+
+
+def launched(cur=None):
+    """State codes shown on the map and sent to search engines: web/lib/launched-states.json, which the
+    site reads too (one list for both). Oklahoma if the file is missing or empty."""
     try:
-        cur.execute("select value from etl_state where key = 'launched_states'")
-        row = cur.fetchone()
-        v = row[0] if row else None
-        if isinstance(v, str):
-            v = json.loads(v)
-        codes = [c.upper() for c in (v or []) if isinstance(c, str) and c.upper() in _STATES]
+        with open(LAUNCHED_FILE) as f:
+            codes = [c.upper() for c in json.load(f) if isinstance(c, str) and c.upper() in _STATES]
         return codes or ["OK"]
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return ["OK"]

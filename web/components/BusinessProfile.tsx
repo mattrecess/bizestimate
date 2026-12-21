@@ -20,6 +20,7 @@ import { leadership } from "@/lib/leadership";
 import { industryLabel, slug } from "@/lib/industries";
 import Icon, { industryIcon } from "./Icon";
 import MiniMap from "./MiniMap";
+import { stateName } from "@/lib/states";
 
 export type Profile = Business & { loans: Loan[]; comps?: Comparable[]; headcounts?: Headcount[]; sources?: SourceRecord[]; lenders?: LenderLink[]; locations?: Location[];
   prospects?: { market: string; items: Prospect[] }[]; transactions?: Transaction[] };
@@ -37,7 +38,7 @@ function siteLabel(url: string) {
 // search limited to LinkedIn company pages (used until the LinkedIn step has found the exact page).
 function linkedInSearch(b: Profile) {
   const name = b.name.replace(/,?\s+(LLC|L\.L\.C\.|INC\.?|CORP\.?|CO\.?|PLLC|LTD\.?)$/i, "");
-  return `https://duckduckgo.com/?q=${encodeURIComponent(`!ducky site:linkedin.com/company "${name}" ${b.city ?? ""} Oklahoma`)}`;
+  return `https://duckduckgo.com/?q=${encodeURIComponent(`!ducky site:linkedin.com/company "${name}" ${b.city ?? ""} ${stateName(b.state)}`)}`;
 }
 
 const pct = (v: unknown) => (v == null ? "—" : `${(Number(v) * 100).toFixed(0)}%`);
@@ -224,7 +225,7 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
     } else if (fleet && employeesNow) {
       notes.push(`${Number(employeesNow).toLocaleString()} drivers × ${money(mid / Number(employeesNow))} each`);
     } else if (avg) {
-      notes.push(`A typical ${(industryLabel(b.naics) ?? b.industry).toLowerCase()} business in Oklahoma`);
+      notes.push(`A typical ${(industryLabel(b.naics) ?? b.industry).toLowerCase()} business in ${stateName(b.state)}`);
     } else if (b.est_method === "owner_earnings") {
       notes.push("Owner earnings on its PPP loan ÷ a 30% margin");
     }
@@ -241,14 +242,14 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
   const years = founded ? new Date().getFullYear() - founded : null;
   const facts: { icon: string; label: string; value: string; sub?: string; href?: string; title?: string; wide?: boolean }[] = [
     ...(b.address || b.city ? [{ icon: "pin", label: approximate ? "Address (approx.)" : "Address", value: b.address || b.city,
-      sub: b.address ? `${b.city}, OK${b.zip ? ` ${b.zip}` : ""}` : "Oklahoma",
+      sub: b.address ? `${b.city}, ${b.state || "OK"}${b.zip ? ` ${b.zip}` : ""}` : stateName(b.state),
       title: approximate ? "We couldn't map this address, so the map pin is placed in its ZIP code" : "Open in Google Maps",
       // Opens Google Maps (the app on a phone), searched with the name so it lands on the business.
       href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.city, "OK", b.zip].filter(Boolean).join(", "))}` }] : []),
     ...(founded ? [{ icon: "calendar", label: "Founded", value: String(founded), sub: years && years > 1 ? `${years} years in business` : undefined }] : []),
-    ...(b.locations?.length ? [{ icon: "map", label: "Locations", value: String(b.locations.length + 1), sub: "in Oklahoma" }] : []),
+    ...(b.locations?.length ? [{ icon: "map", label: "Locations", value: String(b.locations.length + 1), sub: `in ${stateName(b.state)}` }] : []),
     // A chain or kiosk brand shown once (etl/places_only.py): how many Oklahoma locations it has.
-    ...(b.chain_locations ? [{ icon: "map", label: "Locations", value: b.chain_locations.toLocaleString(), sub: "in Oklahoma" }] : []),
+    ...(b.chain_locations ? [{ icon: "map", label: "Locations", value: b.chain_locations.toLocaleString(), sub: `in ${stateName(b.state)}` }] : []),
     // The industry code, linking to every business with it (as the NAICS filter does).
     ...(b.naics ? [{ icon: "briefcase", label: `NAICS ${b.naics}`, value: b.industry ?? "", wide: true, href: `/?q=${b.naics}`,
       sub: b.naics_recorded ? `Corrected from ${b.naics_recorded}, the code it filed` : undefined,

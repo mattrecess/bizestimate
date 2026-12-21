@@ -18,15 +18,15 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   const quota = await checkQuota("executives");
   if (quota instanceof NextResponse) return quota;
   if (!ownerSearchConfigured()) return NextResponse.json({ error: "Executive search isn't set up yet." }, { status: 503 });
-  const [b] = await sql`select biz_key, name, city from businesses where id = ${id}`;
+  const [b] = await sql`select biz_key, name, city, state from businesses where id = ${id}`;
   if (!b) return NextResponse.json({ error: "not found" }, { status: 404 });
 
   let people: Executive[];
   try {
     // Google searches first; only if they find no one, Claude researches the web and each person's cited page
     // is checked (lib/owner-research.ts).
-    people = await searchLeadership(b.name, b.city).catch((e) => { console.error("executive search: Google steps failed", e); return []; });
-    if (!people.length) people = await researchLeadership(b.name, b.city);
+    people = await searchLeadership(b.name, b.city, b.state).catch((e) => { console.error("executive search: Google steps failed", e); return []; });
+    if (!people.length) people = await researchLeadership(b.name, b.city, b.state);
   } catch (e) {
     console.error("leadership search failed", e);
     return NextResponse.json({ error: "The search didn't go through. Try again in a minute." }, { status: 502 });

@@ -2,6 +2,7 @@ import { money } from "./format";
 import { industryLabel } from "./industries";
 import { estimateValue } from "./valuation";
 import type { Profile } from "@/components/BusinessProfile";
+import { stateName } from "./states";
 
 // "COOK FEED AND OUTDOOR YUKON LLC" -> "Cook Feed and Outdoor Yukon LLC"; mixed-case names are left as written.
 const KEEP_UPPER = new Set(["LLC", "LLP", "LP", "PLLC", "PC", "PA", "USA", "OK", "OKC", "II", "III", "IV", "DBA", "MD", "DDS", "CPA"]);
@@ -24,7 +25,7 @@ export function businessFacts(b: Profile) {
   const src = Object.fromEntries((b.sources ?? []).map((s) => [s.source, s.data as Record<string, any>]));  // eslint-disable-line @typescript-eslint/no-explicit-any
   const name = displayName(b.name);
   const industry = (industryLabel(b.naics) ?? b.industry ?? "business").toLowerCase();
-  const where = b.city ? `${b.city}, Oklahoma` : "Oklahoma";
+  const where = b.city ? `${b.city}, ${stateName(b.state)}` : stateName(b.state);
   const founded = [src.founded?.year, src.fdic?.founded, src.fmcsa?.registered, src.website_profile?.founded_year]
     .filter((y): y is number => typeof y === "number").sort((a, c) => a - c)[0] ?? null;
   const family = src.website_profile?.family_owned;

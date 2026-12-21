@@ -22,7 +22,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   const quota = await checkQuota("the owner");
   if (quota instanceof NextResponse) return quota;
   if (!ownerSearchConfigured()) return NextResponse.json({ error: "Owner search isn't set up yet." }, { status: 503 });
-  const [b] = await sql`select biz_key, name, city, owner_name from businesses where id = ${id}`;
+  const [b] = await sql`select biz_key, name, city, state, owner_name from businesses where id = ${id}`;
   if (!b) return NextResponse.json({ error: "not found" }, { status: 404 });
   if (b.owner_name) return NextResponse.json({ owner: { name: b.owner_name } });
 
@@ -32,8 +32,8 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     // Steps 1-2: two Google searches read by Claude; step 3, only if they find nothing: Claude researches the
     // web itself and the page it cites is checked (lib/owner-research.ts).
     // If the Google steps fail (e.g. Serper out of credits), go straight to step 3 rather than giving up.
-    found = await searchOwner(b.name, b.city).catch((e) => { console.error("owner search: Google steps failed", e); return null; })
-      ?? await researchOwner(b.name, b.city);
+    found = await searchOwner(b.name, b.city, b.state).catch((e) => { console.error("owner search: Google steps failed", e); return null; })
+      ?? await researchOwner(b.name, b.city, b.state);
   } catch (e) {
     console.error("owner search failed", e);
     return NextResponse.json({ error: "The search didn't go through. Try again in a minute." }, { status: 502 });

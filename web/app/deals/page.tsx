@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { sql } from "@/lib/db";
+import { launchedB } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -15,7 +16,7 @@ export default async function Deals() {
   const rows = await sql<Row[]>`
     select b.id, b.name, b.city, b.industry, to_char(t.deal_date, 'YYYY-MM-DD') as deal_date, t.buyer, t.deal_type, t.source_url
     from transactions t join businesses b on b.biz_key = t.biz_key
-    where t.is_public order by t.deal_date desc nulls last limit 300`.catch(() => [] as Row[]);
+    where t.is_public and ${launchedB} order by t.deal_date desc nulls last limit 300`.catch(() => [] as Row[]);
   return (
     <>
       <main className="page landing">

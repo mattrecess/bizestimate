@@ -6,6 +6,7 @@
 // on the page (top100_hidden); the list is shown to search engines once the admin publishes it.
 import { sql } from "./db";
 import { extrasFor, type Extras } from "./extras";
+import { launchedB } from "@/lib/queries";
 
 export type TopRow = { id: string; name: string; city: string | null; naics: string | null; industry: string | null;
   owner_name: string | null; est_revenue_mid: string; est_ebitda_mid: string | null; est_value_mid: string; extras?: Extras };
@@ -21,7 +22,7 @@ export async function topCompanies(): Promise<TopRow[]> {
   const rows = await sql<TopRow[]>`
     select b.id, b.name, b.city, b.naics, b.industry, b.owner_name, b.est_revenue_mid, b.est_ebitda_mid, b.est_value_mid
     from businesses b
-    where b.est_value_mid > 0 and not b.is_nonprofit and not b.is_individual
+    where ${launchedB} and b.est_value_mid > 0 and not b.is_nonprofit and not b.is_individual
       and coalesce(b.est_method, '') in ('employees', 'retirement_plan', 'fleet', 'verified')
       and not (coalesce(b.naics, '') ~ '^(551|92|813|5221|622|5241)')
       and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'irs990'))
@@ -62,7 +63,7 @@ export async function likelySellers(): Promise<SellerRow[]> {
            (select min((s.data ->> 'year')::int) from business_sources s where s.biz_key = b.biz_key and s.source = 'founded'
               and (s.data ->> 'year') ~ '^[0-9]{4}$') as founded
     from businesses b
-    where coalesce(b.owner_name, '') <> '' and (to_jsonb(b) ->> 'sell_score')::int >= 40 and b.est_revenue_mid >= 1000000
+    where ${launchedB} and coalesce(b.owner_name, '') <> '' and (to_jsonb(b) ->> 'sell_score')::int >= 40 and b.est_revenue_mid >= 1000000
       and not b.is_nonprofit and not b.is_individual and coalesce(b.est_method, '') <> 'branch'
       and not (coalesce(b.naics, '') ~ '^(551|92|813|5221|622|5241)')
       and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'irs990'))

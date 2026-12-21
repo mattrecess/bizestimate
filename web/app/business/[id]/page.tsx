@@ -7,6 +7,7 @@ import { money } from "@/lib/format";
 import BusinessProfile from "@/components/BusinessProfile";
 import { SITE_URL } from "@/lib/site";
 import { businessFacts, displayName } from "@/lib/seo";
+import { isLaunched } from "@/lib/states";
 
 // Rendered on first visit and kept a day (figures change only with the overnight load), so search
 // engines crawling thousands of these don't each cost a round of database queries.
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
               where bb.id = ${id} and s.source in ${sql(SPECIFIC_SOURCES)}) as specific`.catch(() => [{ about: null, specific: true }]);
   const thin = b.est_method === "industry_average" && !b.owner_name && !x?.specific;
   const about = x?.about ? x.about.replace(/\s+/g, " ").trim() : null;
-  const where = [b.city, "OK"].filter(Boolean).join(", ");
+  const where = [b.city, b.state || "OK"].filter(Boolean).join(", ");
   const name = displayName(b.name);
   // Titles lead with what people search for: who owns it, what it makes, what it's worth.
   return {
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       : `${b.owner_name ? `${name} is owned by ${b.owner_name}. ` : ""}${b.industry ?? "Business"} in ${where} with estimated ` +
         `revenue of ${money(b.est_revenue_mid)} and EBITDA of ${money(b.est_ebitda_mid)}, from public records. Owner, value, employees and history.`,
     // Thin pages (lib/thin.ts) stay out of search engines until something specific about the company is known.
-    ...(thin ? { robots: { index: false, follow: true } } : {}),
+    // So do pilot states' pages until the state is launched (lib/states.ts, docs/multistate.md).
+    ...(thin || !isLaunched(b.state) ? { robots: { index: false, follow: true } } : {}),
     // A branch location's page points search engines at its company's page, so the company's name
     // ranks as one page rather than several near-copies competing with each other.
     alternates: { canonical: `/business/${b.est_method === "branch" && b.parent_id ? b.parent_id : b.id}` },
@@ -53,7 +55,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
     "@context": "https://schema.org", "@type": "LocalBusiness", name: facts.name, url: `${SITE_URL}/business/${b.id}`,
     ...(b.website ? { sameAs: [b.website] } : {}),
     address: { "@type": "PostalAddress", ...(b.address ? { streetAddress: b.address } : {}), addressLocality: b.city,
-      addressRegion: "OK", postalCode: b.zip, addressCountry: "US" },
+      addressRegion: b.state || "OK", postalCode: b.zip, addressCountry: "US" },
     ...(b.lat != null && b.geo_precision !== "zip" ? { geo: { "@type": "GeoCoordinates", latitude: Number(b.lat), longitude: Number(b.lon) } } : {}),
     ...(b.owner_name ? { employee: { "@type": "Person", name: b.owner_name, jobTitle: b.owner_title || "Owner" } } : {}),
     description: facts.summary,

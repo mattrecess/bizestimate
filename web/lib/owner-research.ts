@@ -5,7 +5,8 @@
 // name, and Oklahoma or the company's city. LinkedIn, social media and contact-data broker sites are excluded
 // from its searches (a page we can't fetch and check is no use as a source).
 import Anthropic from "@anthropic-ai/sdk";
-import { dbg, NOISE, validName, words, type FoundOwner } from "./owner-search";
+import { dbg, NOISE, validName, words, type FoundOwner, localWords } from "./owner-search";
+import { stateName } from "./states";
 
 const client = new Anthropic();   // ANTHROPIC_API_KEY
 const MODEL = "claude-opus-5-5";
@@ -20,7 +21,7 @@ const BLOCKED = [
 ];
 const BLOCKED_RE = new RegExp(BLOCKED.map((d) => d.replace(/\./g, "\\.")).join("|"), "i");
 
-const INSTRUCTIONS = `You find who owns a specific small or mid-sized Oklahoma business, using web search. Look for the
+const INSTRUCTIONS = `You find who owns a specific small or mid-sized US business, using web search. Look for the
 company's own website (About, Team, History pages), local news, chamber of commerce and trade association pages,
 state or court records, and business directories. Report the person a page names as THIS business's owner,
 co-owner, founder, president, CEO or principal (owner preferred), exactly as the page writes the name, with that
@@ -86,9 +87,10 @@ async function textOf(url: string, read: Map<string, string>) {
   return (await pageText(url)) ?? read.get(norm(url)) ?? null;
 }
 
-export async function researchOwner(name: string, city: string): Promise<FoundOwner | null> {
+export async function researchOwner(name: string, city: string, state = "OK"): Promise<FoundOwner | null> {
+  const st = stateName(state);
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: `Business: ${name}, ${city || "Oklahoma"}, Oklahoma. Who owns it?` },
+    { role: "user", content: `Business: ${name}, ${city ? `${city}, ` : ""}${st}. Who owns it?` },
   ];
   const seen = new Set<string>(), read = new Map<string, string>();   // pages returned / read
   type Report = { name: string; title: string; source_urls: string[] };
@@ -102,7 +104,7 @@ export async function researchOwner(name: string, city: string): Promise<FoundOw
       output_config: { effort: "low" },
       tools: [
         { type: "web_search_20260209", name: "web_search", max_uses: 5, blocked_domains: BLOCKED,
-          user_location: { type: "approximate", city: city || undefined, region: "Oklahoma", country: "US" } },
+          user_location: { type: "approximate", city: city || undefined, region: st, country: "US" } },
         fetchTool, reportTool,
       ],
       messages,
@@ -118,7 +120,7 @@ export async function researchOwner(name: string, city: string): Promise<FoundOw
   const who = report.name.trim();
   if (!validName(who, name)) return null;
   const lead = [...words(name)].find((t) => t.length >= 3 && !NOISE.has(t));
-  const local = ["OKLAHOMA", ...words(city || "")];
+  const local = [...localWords(city, state)];
   // Any one of its pages will do, if it checks out: one the searches actually returned (not an address it made
   // up), which names the person, the company, and the place.
   let url: string | null = null;
@@ -138,7 +140,7 @@ export async function researchOwner(name: string, city: string): Promise<FoundOw
 // "Search the web for executives", step 3 (app/api/leadership-search runs it when the Google searches find no
 // one): the same research, for the company's leadership team. Each person is kept only if the page cited for
 // them is one the searches returned and, fetched by us, names them, the company, and Oklahoma or its city.
-const TEAM_INSTRUCTIONS = `You find the leadership team of a specific small or mid-sized Oklahoma business, using web search:
+const TEAM_INSTRUCTIONS = `You find the leadership team of a specific small or mid-sized US business, using web search:
 its owners, C-suite (CEO, CFO, COO...), presidents, vice presidents, directors and senior managers. Look for the
 company's own website (About, Team, Leadership pages), local news, chamber of commerce and trade association pages.
 For each person, give their full name exactly as the page writes it, their title at THIS business, and that page's
@@ -166,9 +168,10 @@ const teamTool = {
   },
 };
 
-export async function researchLeadership(name: string, city: string): Promise<{ name: string; title: string; url: string }[]> {
+export async function researchLeadership(name: string, city: string, state = "OK"): Promise<{ name: string; title: string; url: string }[]> {
+  const st = stateName(state);
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: `Business: ${name}, ${city || "Oklahoma"}, Oklahoma. Who runs it?` },
+    { role: "user", content: `Business: ${name}, ${city ? `${city}, ` : ""}${st}. Who runs it?` },
   ];
   const seen = new Set<string>(), read = new Map<string, string>();
   type Person = { name: string; title: string; source_url: string };
@@ -180,7 +183,7 @@ export async function researchLeadership(name: string, city: string): Promise<{ 
       output_config: { effort: "low" },
       tools: [
         { type: "web_search_20260209", name: "web_search", max_uses: 5, blocked_domains: BLOCKED,
-          user_location: { type: "approximate", city: city || undefined, region: "Oklahoma", country: "US" } },
+          user_location: { type: "approximate", city: city || undefined, region: st, country: "US" } },
         fetchTool, teamTool,
       ],
       messages,
@@ -195,7 +198,7 @@ export async function researchLeadership(name: string, city: string): Promise<{ 
 
   const pages = new Map<string, Promise<string | null>>();   // each page fetched once
   const lead = [...words(name)].find((t) => t.length >= 3 && !NOISE.has(t));
-  const local = ["OKLAHOMA", ...words(city || "")];
+  const local = [...localWords(city, state)];
   const out: { name: string; title: string; url: string }[] = [];
   for (const p of people.slice(0, 20)) {
     const who = (p.name ?? "").trim(), url = (p.source_url ?? "").trim();

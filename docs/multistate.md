@@ -3,7 +3,7 @@
 Oklahoma is the full listing. Other states are lean: free public records only (PPP, Form 5500, FMCSA,
 SBA loans, federal contracts, IRS 990, SEC), no map-only Overture listings, no paid lookups.
 
-A state's businesses are loaded before it is launched. Until it is in `etl_state.launched_states`
+A state's businesses are loaded before it is launched. Until it is in `web/lib/launched-states.json`
 (default `["OK"]`), it is kept away from search engines and visitors' browsing: not on the map, not in
 sitemaps or IndexNow, and its pages carry noindex.
 

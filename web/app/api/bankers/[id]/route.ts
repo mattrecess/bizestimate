@@ -17,9 +17,9 @@ async function table() {
 }
 
 async function banksOf(id: string) {
-  return sql<{ key: string; name: string; city: string; biz_key: string }[]>`
-    select bl.lender_key as key, min(bl.lender) as name, b.city, b.biz_key from business_lenders bl join businesses b on b.id = bl.business_id
-    where b.id = ${id} and coalesce(b.city, '') <> '' group by bl.lender_key, b.city, b.biz_key order by min(bl.lender) limit 3`;
+  return sql<{ key: string; name: string; city: string; state: string; biz_key: string }[]>`
+    select bl.lender_key as key, min(bl.lender) as name, b.city, b.state, b.biz_key from business_lenders bl join businesses b on b.id = bl.business_id
+    where b.id = ${id} and coalesce(b.city, '') <> '' group by bl.lender_key, b.city, b.state, b.biz_key order by min(bl.lender) limit 3`;
 }
 
 async function saved(banks: { key: string; city: string }[]) {
@@ -55,7 +55,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   let found = 0;
   try {
     for (const b of todo) {
-      const r = await findBankers(b.name, b.city);
+      const r = await findBankers(b.name, b.city, b.state);
       found += r.bankers.length;
       await sql`insert into banker_lookups (lender_key, city, data) values (${b.key}, ${b.city.toLowerCase()}, ${sql.json(r)})
         on conflict (lender_key, city) do update set data = excluded.data, fetched_at = now()`;

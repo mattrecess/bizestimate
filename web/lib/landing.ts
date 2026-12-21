@@ -1,14 +1,14 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "./db";
 import { INDUSTRIES, slug, type Industry } from "./industries";
-import { industryMatch, notPublic, valueSql } from "./queries";
+import { industryMatch, launchedB, launchedSql, notPublic, valueSql } from "./queries";
 
 // Pages for "<industry> in <city>, Oklahoma": an industry's slug is its label, a city's is its name.
 export { slug };
 export const industryBySlug = (s: string) => INDUSTRIES.find((i) => slug(i.label) === s) ?? null;
 export const MIN_LISTED = 5;   // fewer than this and a page has too little to show
 
-const listed = sql`not is_individual and coalesce(est_method, '') <> 'branch'`;
+const listed = sql`${launchedSql} and not is_individual and coalesce(est_method, '') <> 'branch'`;
 
 // Market-report figures change only with the overnight load, so each is kept a day in Vercel's data
 // cache, which (unlike the page cache) survives deploys: Google crawling thousands of industry and
@@ -65,7 +65,7 @@ type Deal = { id: string; name: string; city: string; buyer: string; deal_date: 
 async function dealsUncached(ind: Industry, city?: string, limit = 5): Promise<Deal[]> {
   return [...await sql<Deal[]>`
     select b.id, b.name, b.city, t.buyer, t.deal_date::text, t.deal_type from transactions t join businesses b on b.biz_key = t.biz_key
-    where (${industryMatch(ind.naics)}) ${city ? sql`and lower(b.city) = ${city.toLowerCase()}` : sql``}
+    where ${launchedB} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(b.city) = ${city.toLowerCase()}` : sql``}
     order by t.deal_date desc nulls last limit ${limit}`.catch(() => [] as Deal[])];
 }
 export const deals = daily("deals", dealsUncached);

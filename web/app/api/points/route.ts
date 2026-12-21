@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   const full = () => sql`
     select id, name, lat, lon, est_revenue_mid, est_value_mid, est_method
     from businesses
-    where lat between 33.6 and 37.1 and lon between -103.1 and -94.4 and ${where(f)}   -- Oklahoma only (load.py also drops other pins)
+    where lat is not null and ${where(f)}   -- launched states only (where); load.py drops out-of-state pins
     order by ${relevance(f)} est_revenue_mid desc nulls last limit 5000`;
   // A plain map view reads the slim map_points table (a few MB, kept in memory); searches and
   // other filters need the full table, as does any view before the load has built map_points.

@@ -55,6 +55,15 @@ export async function getBusinessRow(id: string): Promise<Business | null> {
       where b.naics like naics_prefix || '%' order by length(naics_prefix) desc limit 1
     ) ib on true
     where b.id = ${id}`;
+  // Outside Oklahoma, the industry figures are that state's own (etl/load.py: industry_benchmarks_state).
+  if (biz && biz.state && biz.state !== "OK") {
+    const [sb] = await sql<{ payroll_to_revenue: string; revenue_per_employee: string; ebitda_margin: string; source: string }[]>`
+      select payroll_to_revenue, revenue_per_employee, ebitda_margin, source from industry_benchmarks_state
+      where state = ${biz.state} and ${biz.naics ?? ""} like naics_prefix || '%' order by length(naics_prefix) desc limit 1`
+      .catch(() => []);
+    if (sb) Object.assign(biz, { payroll_to_revenue: sb.payroll_to_revenue, revenue_per_employee: sb.revenue_per_employee,
+      ebitda_margin: sb.ebitda_margin, benchmark_source: sb.source });
+  }
   return biz ?? null;
 }
 

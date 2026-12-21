@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import { matchIndustry } from "./industries";
 import { SECTORS } from "./sectors";
+import { LAUNCHED } from "./states";
 
 export type Filters = {
   q?: string;
@@ -73,6 +74,10 @@ export function naicsQuery(q: string | undefined) {
 }
 
 // Companies that file with the SEC. Only a couple dozen, so the list check is a small hashed lookup.
+// Launched states only (lib/states.ts): a pilot state's businesses are loaded but not browsable yet.
+export const launchedSql = sql`state in ${sql(LAUNCHED)}`;
+export const launchedB = sql`b.state in ${sql(LAUNCHED)}`;
+
 export const notPublic = sql`biz_key not in (select biz_key from business_sources where source = 'sec')`;
 
 /** The list's conditions: each company once (extra locations stay on the map only), and public companies
@@ -87,7 +92,7 @@ const notNonprofit = sql`not is_nonprofit and not starts_with(coalesce(naics, ''
 
 export function where(f: Filters) {
   const prefixes = SECTORS.find((s) => s.label === f.sector)?.prefixes;
-  const conds = [sql`true`];
+  const conds = [launchedSql];
   if (!f.q && !f.showNonprofit) conds.push(notNonprofit);
   const code = naicsQuery(f.q);
   if (code) {

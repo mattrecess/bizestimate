@@ -4,6 +4,7 @@
 // learned from staff addresses the bank publishes (a published address that matches a person's name shows the
 // format). Nothing is sent to mail servers to test a guess. Three Google searches per bank and city.
 import { google, type Result } from "./owner-search";
+import { stateName } from "./states";
 
 export type Banker = { name: string; title: string; linkedin: string; email?: string | null };
 export type BankerResult = { bank: string; city: string; domain: string | null; format: string | null; bankers: Banker[] };
@@ -20,10 +21,10 @@ const parts = (name: string): [string, string] | null => {
 };
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return null; } };
 
-export async function findBankers(bank: string, city: string): Promise<BankerResult> {
+export async function findBankers(bank: string, city: string, state = "OK"): Promise<BankerResult> {
   const key = words(bank);
   // 1. The bank's own website: the first result that isn't a directory or social site and names the bank.
-  const site = await google(`${bank} bank Oklahoma official website`);
+  const site = await google(`${bank} bank ${stateName(state)} official website`);
   const domain = site.map((r) => ({ host: hostOf(r.url), text: r.text.toLowerCase() }))
     .find((r) => r.host && !SKIP_SITES.test(r.host) && key.some((k) => r.text.includes(k) || r.host!.includes(k)))?.host ?? null;
 

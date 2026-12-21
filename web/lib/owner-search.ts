@@ -4,6 +4,7 @@
 // result must also name the business and place it in Oklahoma or its city. A LinkedIn profile counts only by the title
 // Google shows for it (never LinkedIn's page) when that gives an owner-level role at this company. Contact-data broker
 // pages (etl/brokers.py) are never used.
+import { stateName } from "./states";
 const SERPER = "https://google.serper.dev/search";
 const MODEL = "claude-haiku-5-5";
 const SKIP = /rocketreach\.co|zoominfo\.com|apollo\.io|lusha\.com|signalhire\.com|contactout\.com|seamless\.ai|leadiq\.com|datanyze\.com|uplead\.com|lead411\.com|aeroleads\.com|getprospect\.com|hunter\.io|adapt\.io|kendo\.ai|salesintel\.io|cognism\.com|clearbit\.com|swordfish\.ai|snov\.io|spokeo\.com|whitepages\.com|beenverified\.com|truepeoplesearch\.com|fastpeoplesearch\.com|peoplefinders\.com|radaris\.com|nuwber\.com|intelius\.com|mylife\.com|instantcheckmate\.com|dnb\.com/i;
@@ -36,8 +37,8 @@ export const words = (s: string) => new Set(s.toUpperCase().replace(/[^A-Z0-9 ]/
 
 // Asked two ways: as a question (Google's answer box and business directories), then as the business's exact
 // name with leadership titles (news stories, chamber and association pages, the company's own site).
-const queries = (name: string, city: string) => [
-  `who owns ${name} ${city || ""} Oklahoma`,
+const queries = (name: string, city: string, state: string) => [
+  `who owns ${name} ${city || ""} ${stateName(state)}`,
   `"${name.replace(/[",]/g, "").replace(/\b(LLC|INC|CO|CORP|L\.L\.C|COMPANY)\.?$/i, "").trim()}" ${city || ""} owner OR founder OR president OR CEO`,
 ];
 
@@ -67,6 +68,10 @@ export async function google(q: string): Promise<Result[]> {
   return out.filter((r) => !SKIP.test(r.url)).slice(0, 14);
 }
 
+// Words that place a search result in the business's state or city.
+export const localWords = (city: string | null | undefined, state = "OK") =>
+  new Set([...words(stateName(state)), state.toUpperCase(), ...words(city || "")]);
+
 export function validName(name: string, business: string) {
   const parts = name.replace(/,/g, " ").split(/\s+/).filter(Boolean);
   if (parts.length < 2 || !parts.some((w) => w.replace(/\./g, "").length > 1) || parts.some((w) => NOT_NAMES.has(w.replace(/\./g, "")))) return false;
@@ -74,15 +79,15 @@ export function validName(name: string, business: string) {
   return parts.filter((w) => biz.has(w.toUpperCase())).length < parts.length;   // "Smith Plumbing" is the company
 }
 
-export async function searchOwner(name: string, city: string): Promise<FoundOwner | null> {
-  for (const q of queries(name, city)) {
-    const found = await readResults(name, city, await google(q));
+export async function searchOwner(name: string, city: string, state = "OK"): Promise<FoundOwner | null> {
+  for (const q of queries(name, city, state)) {
+    const found = await readResults(name, city, state, await google(q));
     if (found) return found;
   }
   return null;
 }
 
-async function readResults(name: string, city: string, all: Result[]): Promise<FoundOwner | null> {
+async function readResults(name: string, city: string, state: string, all: Result[]): Promise<FoundOwner | null> {
   const results = all.filter((r) => !SOCIAL.test(r.url));
   dbg(`results: ${results.length}`, results.map((r) => `${r.kind} ${r.url} :: ${r.text.slice(0, 160)}`).join("\n    "));
   if (!results.length) return null;
@@ -113,7 +118,7 @@ async function readResults(name: string, city: string, all: Result[]): Promise<F
   const text = r.text.toUpperCase(), w = words(r.text);
   if (!text.includes(found.toUpperCase())) return null;   // must be in the cited result, word for word
   const lead = [...words(name)].find((t) => t.length >= 3 && !NOISE.has(t));
-  const local = new Set(["OKLAHOMA", "OK", ...words(city || "")]);
+  const local = localWords(city, state);
   if (r.kind === "panel" && lead && !w.has(lead)) return null;
   if (r.kind === "result" && ((lead && !w.has(lead)) || ![...local].some((x) => w.has(x)))) return null;
   // A profile title must give an owner-level role and every distinctive word of the company's name.
