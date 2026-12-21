@@ -77,7 +77,8 @@ export default function FallbackMap({ points, onBoundsChange, center, zoom, fitK
   };
 
   useEffect(() => {
-    const m = L.map(el.current!, { center: [center[1], center[0]], zoom, preferCanvas: true, zoomSnap: 0.5 });
+    // Leaflet's 256-pixel tiles: one zoom level above the main map's for the same view.
+    const m = L.map(el.current!, { center: [center[1], center[0]], zoom: zoom + 1, preferCanvas: true, zoomSnap: 0.5 });
     map.current = m;
     L.tileLayer(`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" }).addTo(m);
     const roads = L.tileLayer(`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, opacity: 0.7 });
@@ -116,7 +117,7 @@ export default function FallbackMap({ points, onBoundsChange, center, zoom, fitK
     if (fitKey && fitKey !== fitted.current && points.features.length) {
       fitted.current = fitKey;
       const bounds = L.latLngBounds(points.features.map((f) => { const [lon, lat] = (f.geometry as GeoJSON.Point).coordinates; return [lat, lon] as [number, number]; }));
-      m.fitBounds(bounds, { padding: [60, 60], maxZoom: 15 });
+      m.fitBounds(bounds, { padding: [60, 60], maxZoom: 16 });
     }
     if (!fitKey) fitted.current = "";
     drawTags();
@@ -131,7 +132,7 @@ export default function FallbackMap({ points, onBoundsChange, center, zoom, fitK
     if (!selected) return;
     sel.current = L.circleMarker([selected.lat, selected.lon], { radius: 7, weight: 2.5, color: "#fff", fillColor: HOT, fillOpacity: 1 }).addTo(m);
     if (!m.getBounds().contains([selected.lat, selected.lon])) {
-      m.setView([selected.lat, selected.lon], Math.max(m.getZoom(), 14));
+      m.setView([selected.lat, selected.lon], Math.max(m.getZoom(), 15));
     }
   }, [selected]);
 

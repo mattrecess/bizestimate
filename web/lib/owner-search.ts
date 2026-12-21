@@ -105,7 +105,7 @@ async function readResults(name: string, city: string, state: string, all: Resul
           result: { type: "integer", description: "Number of the result that names them, 0 if none" },
         } } }],
       tool_choice: { type: "tool", name: "answer" },
-      messages: [{ role: "user", content: `Business: ${name} (${city}, OK)\n\n${body}` }],
+      messages: [{ role: "user", content: `Business: ${name} (${city}, ${state})\n\n${body}` }],
     }),
   });
   if (!res.ok) throw new Error(`Claude ${res.status}`);

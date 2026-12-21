@@ -314,7 +314,7 @@ export default function Home() {
                     const card = data?.results.find((x) => Number(x.id) === selectedId);
                     return (
                       <div className="profile-loading">
-                        {card && <><h2>{card.name}</h2><div className="sub">{card.city}, OK · {card.industry}</div></>}
+                        {card && <><h2>{card.name}</h2><div className="sub">{card.city}, {card.state || "OK"} · {card.industry}</div></>}
                         <div className="loading-more"><span className="spinner" aria-hidden /> Loading details…</div>
                         <div className="cards"><div className="skeleton" style={{ height: 90 }} /><div className="skeleton" style={{ height: 220 }} /></div>
                       </div>

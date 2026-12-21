@@ -245,7 +245,7 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
       sub: b.address ? `${b.city}, ${b.state || "OK"}${b.zip ? ` ${b.zip}` : ""}` : stateName(b.state),
       title: approximate ? "We couldn't map this address, so the map pin is placed in its ZIP code" : "Open in Google Maps",
       // Opens Google Maps (the app on a phone), searched with the name so it lands on the business.
-      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.city, "OK", b.zip].filter(Boolean).join(", "))}` }] : []),
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.city, b.state || "OK", b.zip].filter(Boolean).join(", "))}` }] : []),
     ...(founded ? [{ icon: "calendar", label: "Founded", value: String(founded), sub: years && years > 1 ? `${years} years in business` : undefined }] : []),
     ...(b.locations?.length ? [{ icon: "map", label: "Locations", value: String(b.locations.length + 1), sub: `in ${stateName(b.state)}` }] : []),
     // A chain or kiosk brand shown once (etl/places_only.py): how many Oklahoma locations it has.

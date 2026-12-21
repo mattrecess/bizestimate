@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-type Row = { id: string; name: string; city: string | null; owner_name: string | null; naics: string | null; industry: string | null;
+type Row = { id: string; name: string; city: string | null; state: string | null; owner_name: string | null; naics: string | null; industry: string | null;
   est_revenue_mid: string | null; est_value_mid: string | null };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -30,7 +30,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   if (q.length >= 2) {
     const f = parseFilters(new URLSearchParams({ q }));
     rows = await sql<Row[]>`
-      select id, name, city, owner_name, naics, industry, est_revenue_mid, est_value_mid from businesses
+      select id, name, city, state, owner_name, naics, industry, est_revenue_mid, est_value_mid from businesses
       where ${where(f)} and coalesce(est_method, '') <> 'branch'
       order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`.catch(() => [] as Row[]);
   }
@@ -47,7 +47,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {rows.map((r) => (
               <li key={r.id}>
                 <Link href={`/business/${r.id}`}><b>{displayName(r.name)}</b></Link>
-                <div>{[r.city ? `${r.city}, OK` : null, industryLabel(r.naics) ?? r.industry].filter(Boolean).join(" · ")}</div>
+                <div>{[r.city ? `${r.city}, ${r.state || "OK"}` : null, industryLabel(r.naics) ?? r.industry].filter(Boolean).join(" · ")}</div>
                 <div className="muted">
                   {r.owner_name ? `Owner: ${r.owner_name} · ` : ""}
                   {r.est_revenue_mid ? `Estimated revenue ${money(r.est_revenue_mid)}` : ""}

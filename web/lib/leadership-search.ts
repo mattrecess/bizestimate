@@ -36,7 +36,7 @@ export async function searchLeadership(name: string, city: string, state = "OK")
         properties: { people: { type: "array", items: { type: "object", required: ["name", "title", "result"], additionalProperties: false,
           properties: { name: { type: "string" }, title: { type: "string" }, result: { type: "integer" } } } } } } }],
       tool_choice: { type: "tool", name: "answer" },
-      messages: [{ role: "user", content: `Business: ${name} (${city}, OK)\n\n${body}` }],
+      messages: [{ role: "user", content: `Business: ${name} (${city}, ${state})\n\n${body}` }],
     }),
   });
   if (!res.ok) throw new Error(`Claude ${res.status}`);

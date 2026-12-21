@@ -5,7 +5,7 @@ import Icon, { industryIcon } from "./Icon";
 import RadarButton from "./RadarButton";
 
 export type Biz = {
-  id: number; name: string; city: string; zip: string; industry: string; naics: string | null;
+  id: number; name: string; city: string; state?: string | null; zip: string; industry: string; naics: string | null;
   jobs_reported: number | null; est_revenue_mid: string; est_ebitda_mid: string;
   est_confidence: string; est_method: string; has_owner: boolean; has_website: boolean;
   is_nonprofit?: boolean; owner_name?: string | null; est_value_mid?: string | null; est_ebitda_low?: string; est_ebitda_high?: string; parent_name?: string | null; sell_score?: string | null; locations?: number;
@@ -30,7 +30,7 @@ export default function BizCard({ b, hovered, onOpen, onHover }: {
         <div className="ind-icon"><Icon name={industryIcon(b.naics)} /></div>
         <div style={{ minWidth: 0 }}>
           <div className="name">{b.name}</div>
-          <div className="sub">{industryLabel(b.naics) ?? b.industry} · {b.city}, OK {b.zip}</div>
+          <div className="sub">{industryLabel(b.naics) ?? b.industry} · {b.city}, {b.state || "OK"} {b.zip}</div>
         </div>
         <RadarButton compact id={String(b.id)} name={b.name} city={b.city} />
       </div>
