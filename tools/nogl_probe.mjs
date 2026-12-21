@@ -8,5 +8,8 @@ p.on("pageerror", (e) => console.log("PAGE ERROR", e.message.slice(0, 200)));
 await p.goto(SITE + "/", { waitUntil: "domcontentloaded", timeout: 60000 });
 await p.waitForTimeout(8000);
 console.log("error screen:", await p.getByText("Something went wrong").count(), "| app error:", await p.getByText("Application error").count());
-console.log("map note:", await p.getByText("can’t be shown in this browser").count(), "| business cards:", await p.locator(".biz-card, .card, article").count());
+console.log("fallback map:", await p.locator(".leaflet-container").count(), "| map image tiles:", await p.locator(".leaflet-tile-loaded").count(), "| price tags:", await p.locator(".fm-tag").count(), "| business cards:", await p.locator(".biz-card, .card, article").count());
+await p.screenshot({ path: `${process.env.OUT || "."}/nogl_home.png` });
+const tag = p.locator(".fm-tag").first();
+if (await tag.count()) { await tag.click(); await p.waitForTimeout(3000); console.log("after clicking a tag, profile open:", await p.locator(".profile").count()); }
 await b.close();

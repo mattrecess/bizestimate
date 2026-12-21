@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
+import dynamic from "next/dynamic";
+
+// Browsers without WebGL get a plain map instead (FallbackMap.tsx), downloaded only then.
+const FallbackMap = dynamic(() => import("./FallbackMap"), { ssr: false });
 
 // The worker is copied into /public by the postinstall script.
 maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
@@ -342,9 +346,8 @@ export default function Map({ points, onBoundsChange, center = OKLAHOMA, zoom = 
     <>
       <div ref={el} style={{ position: "absolute", inset: 0 }} />
       {failed ? (
-        <div className="map-loading" role="status" style={{ maxWidth: "min(460px, 90%)", textAlign: "center" }}>
-          The map can&rsquo;t be shown in this browser (graphics acceleration is off or unavailable). The list and search still work.
-        </div>
+        <FallbackMap points={points} onBoundsChange={onBoundsChange} center={center} zoom={zoom} fitKey={fitKey}
+          onSelect={onSelect} selected={selected} hoveredId={hoveredId} onHover={onHover} />
       ) : !mapReady && <div className="map-loading"><span className="spinner" aria-hidden /> Loading map…</div>}
       {mapReady && loading && onSelect && <div className="map-status"><span className="spinner" aria-hidden /> Loading businesses…</div>}
       {onArea && !failed && (

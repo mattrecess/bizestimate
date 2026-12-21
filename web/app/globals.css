@@ -900,3 +900,9 @@ tr.ref-own td { background: #eef4ff; }
 .pro-feature { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--panel); }
 .pro-feature h2 { font-size: 15px; margin: 0 0 4px; }
 .pro-feature p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+/* Fallback map tags (components/FallbackMap.tsx): a price tag above the point, like the main map's. */
+.fm-tag { position: absolute; transform: translate(-50%, calc(-100% - 6px)); white-space: nowrap; color: #fff; background: var(--c); font: 700 12px/1.2 Inter, system-ui, sans-serif;
+  padding: 2px 5px 3px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
+.fm-tag::after { content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 5px solid transparent; border-bottom: 0; border-top-color: var(--c); }
+.fm-tag.hot { font-size: 13px; padding: 3px 6px 4px; }
