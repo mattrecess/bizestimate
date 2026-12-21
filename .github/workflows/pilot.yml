@@ -1,0 +1,74 @@
+name: Pilot states
+# Loads states other than Oklahoma for the multi-state pilot (docs/multistate.md), one after another:
+# load, then their free public records (Form 990, SEC, SBA loans, contracts, DOT, ...), then load again
+# so those records and the newest 401(k) headcounts are matched to the businesses the first load added.
+# Lean and free only: run.sh removes the paid keys for any state but Oklahoma, and none are passed here.
+# A loaded state stays hidden until it is added to web/lib/launched-states.json.
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: Space-separated state codes (not OK)
+        default: KS AR
+permissions:
+  contents: write
+# Shares the data load's queue, so it never runs alongside the Oklahoma load or public records.
+concurrency:
+  group: etl
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r etl/requirements.txt
+      # The same geocoding cache as the data load (restore and add to it), so addresses are looked up once.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/geocode_cache.csv
+            data/rooftop_cache.csv
+            data/owners_cache.csv
+            data/owners_ai_cache.csv
+            data/owners_ai_pending.json
+            data/website_check_cache.json
+          key: geocode-${{ github.run_id }}
+          restore-keys: geocode-
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: etl-cache-${{ github.run_id }}
+          restore-keys: etl-cache-
+      - name: Load pilot states
+        run: |
+          set -o pipefail
+          for ST in ${{ inputs.states }}; do
+            ST=$(echo "$ST" | tr a-z A-Z)
+            [ "$ST" = "OK" ] && { echo "Skipping OK: use the data load"; continue; }
+            echo "##### $ST: first load"
+            ./etl/run.sh "$ST" --addresses
+            echo "##### $ST: free public records"
+            for m in $(grep -v '^#' etl/sources.txt | grep -v ' paid' | awk '{print $1}' | grep -v -x -e owner_contacts -e email_patterns); do
+              echo "=== $m"
+              python "etl/$m.py" --state "$ST" || echo "$m failed (non-fatal)"
+            done
+            echo "##### $ST: second load (matches records and headcounts to the new businesses)"
+            PPP_REUSE=1 ./etl/run.sh "$ST" --addresses
+          done 2>&1 | tee "$RUNNER_TEMP/pilot.log"
+        env:
+          PYTHONUNBUFFERED: "1"
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      - name: Publish log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP" && mkdir logs && cd logs && git init -q -b pilot-logs
+          echo "run ${{ github.run_id }} (${{ github.sha }}): ${{ job.status }}" > pilot.log
+          cat "$RUNNER_TEMP/pilot.log" >> pilot.log 2>/dev/null || true
+          git add pilot.log && git -c user.name=etl-bot -c user.email=etl-bot@users.noreply.github.com commit -qm log
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pilot-logs

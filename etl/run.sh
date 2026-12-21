@@ -23,7 +23,12 @@ mkdir -p data/cache   # cached between runs by the workflow
 # the Public records workflow (enrich.yml), which runs daily; the load uses what it has saved. Running
 # them here too re-downloaded everything first and pushed the load past GitHub's 6-hour limit (Oct 31).
 "$PY" etl/benchmarks.py --fetch --state "$STATE" || echo "Using sector-default benchmarks"
-"$PY" etl/download_ppp.py --state "$STATE"
+# PPP_REUSE=1 (pilot second pass): reuse this state's PPP rows from earlier in the same job.
+if [ "${PPP_REUSE:-0}" = 1 ] && [ -s "data/ppp_$(echo "$STATE" | tr A-Z a-z).csv" ]; then
+  echo "Reusing data/ppp_$(echo "$STATE" | tr A-Z a-z).csv"
+else
+  "$PY" etl/download_ppp.py --state "$STATE"
+fi
 "$PY" etl/build.py --state "$STATE"
 "$PY" etl/geocode.py $GEO_FLAG
 if [ "$FULL" = 1 ]; then
