@@ -14,6 +14,7 @@ import urllib.request
 
 import psycopg
 
+import states
 from load import database_url
 
 KEY = "83a50667a31cf813890968344bdd9737"   # public by design; web/lib/site.ts INDEXNOW_KEY, served at /indexnow.txt
@@ -23,15 +24,19 @@ ENDPOINT = "https://api.indexnow.org/indexnow"
 
 
 def main():
+    if not SITE.startswith("https://") or "localhost" in SITE:
+        print("IndexNow: not the live site; skipped", flush=True)
+        return
     with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
         cur.execute("create table if not exists indexnow_sent (id bigint primary key, fp text not null, sent_at timestamptz not null default now())")
         cur.execute("""
             select b.id, md5(concat_ws('|', b.name, b.owner_name, round(b.est_revenue_mid, -4), round(b.est_value_mid, -4))) as fp
             from businesses b left join indexnow_sent s on s.id = b.id
             where not b.is_individual and coalesce(b.est_method, '') <> 'branch'
+              and b.state = any(%(launched)s)
               and (s.fp is null or s.fp <> md5(concat_ws('|', b.name, b.owner_name, round(b.est_revenue_mid, -4), round(b.est_value_mid, -4))))
             order by b.est_value_mid desc nulls last, b.est_revenue_mid desc nulls last
-            limit %s""", (DAILY_LIMIT,))
+            limit %(limit)s""", {"launched": states.launched(cur), "limit": DAILY_LIMIT})
         rows = cur.fetchall()
         if not rows:
             print("IndexNow: no new or changed pages", flush=True)

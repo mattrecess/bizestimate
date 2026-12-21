@@ -24,6 +24,7 @@ import calibration
 import industry_reference
 import map_tables
 import records_only
+import states
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -101,12 +102,20 @@ def main():
         # that would otherwise hold that lock (blocking pages and other jobs) until it finishes.
         conn.commit()
 
-        cur.execute("delete from industry_benchmarks")
-        cur.executemany(
-            "insert into industry_benchmarks values (%s,%s,%s,%s,%s,%s)",
-            [(p, b["label"], b["payroll_to_revenue"], b["revenue_per_employee"],
-              b["ebitda_margin"], b["source"]) for p, b in load_benchmarks().items()],
-        )
+        # Industry figures prefer the loading state's own Census numbers, so they're kept per state.
+        # industry_benchmarks stays Oklahoma's (the site's original table, read in many places); every
+        # state, Oklahoma included, also gets its own rows in industry_benchmarks_state.
+        bench_rows = [(p, b["label"], b["payroll_to_revenue"], b["revenue_per_employee"],
+                       b["ebitda_margin"], b["source"]) for p, b in load_benchmarks().items()]
+        if state == "OK":
+            cur.execute("delete from industry_benchmarks")
+            cur.executemany("insert into industry_benchmarks values (%s,%s,%s,%s,%s,%s)", bench_rows)
+        cur.execute("""create table if not exists industry_benchmarks_state (state text not null, naics_prefix text not null,
+                         label text, payroll_to_revenue numeric, revenue_per_employee numeric, ebitda_margin numeric,
+                         source text, primary key (state, naics_prefix))""")
+        cur.execute("delete from industry_benchmarks_state where state = %s", (state,))
+        cur.executemany("insert into industry_benchmarks_state values (%s,%s,%s,%s,%s,%s,%s)",
+                        [(state, *r) for r in bench_rows])
 
         cur.execute(f"create temp table stage_biz ({', '.join(c + ' text' for c in BIZ_COLS)})")
         with cur.copy(f"copy stage_biz ({', '.join(BIZ_COLS)}) from stdin") as cp:
@@ -143,18 +152,22 @@ def main():
         # Calibrate the raw estimates: the admin's industry figures, else corrections learned from real ones.
         try:
             with conn.transaction():
-                calibration.learn(cur, state, calibration.Calibration(cur).growth_factor)
+                # Corrections are learned from Oklahoma's reported revenues (Form 990, SEC), where the
+                # public-records steps run; other states use them as they are and never overwrite them.
+                if state == "OK":
+                    calibration.learn(cur, state, calibration.Calibration(cur).growth_factor)
                 cal = calibration.Calibration(cur)
                 cal.apply_simple(cur)
                 cal.apply_growth(cur)
                 cal.apply_stage(cur)
         except psycopg.Error as e:
             print(f"Calibration failed (non-fatal): {e}", flush=True)
-        # A pin outside Oklahoma is an out-of-state mailing or head-office address on a filing (e.g. a
+        # A pin outside the state is an out-of-state mailing or head-office address on a filing (e.g. a
         # PPP loan listing the owner's Ohio address): keep the business in the list, off the map.
+        south, north, west, east = states.bbox(state)
         cur.execute("update stage_biz set lat = null, lon = null where lat is not null and not "
-                    "(lat::float8 between 33.6 and 37.1 and lon::float8 between -103.1 and -94.4)")
-        print(f"Pins outside Oklahoma taken off the map: {cur.rowcount:,}", flush=True)
+                    "(lat::float8 between %s and %s and lon::float8 between %s and %s)", (south, north, west, east))
+        print(f"Pins outside {states.name(state)} taken off the map: {cur.rowcount:,}", flush=True)
         cur.execute("select count(*) from stage_biz where geo_precision = 'zip'")
         print(f"listed at an approximate (ZIP) location: {cur.fetchone()[0]:,}")
         # Safety net: a truncated input file must never wipe the site. Refuse to shrink a state's
@@ -264,7 +277,8 @@ def main():
         print(f"Map tables failed (non-fatal): {e}", flush=True)
     try:
         with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
-            industry_reference.refresh(cur, state.upper())
+            if state == "OK":   # the admin industries page describes Oklahoma's figures
+                industry_reference.refresh(cur, state.upper())
     except psycopg.Error as e:
         print(f"Industry reference failed (non-fatal): {e}", flush=True)
     # Stamp the load, then ask the site to refresh its cached pages (it does only when there's a newer

@@ -4,6 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 STATE="${1:-OK}"; GEO_FLAG="${2:-}"
 PY="${PYTHON:-python3}"
+# Oklahoma is the full listing. Every other state is a lean listing from free public records only:
+# no map-only (Overture) businesses, no website or owner lookups, and no paid services at all. The
+# paid keys are removed for those runs so nothing in the pipeline can spend money on them.
+FULL=0; [ "$STATE" = "OK" ] && FULL=1
+if [ "$FULL" = 0 ]; then
+  echo "Lean load for $STATE: free public records only (no paid lookups, no map-only listings)"
+  unset ANTHROPIC_API_KEY SERPER_API_KEY GEOCODIO_API_KEY PDL_API_KEY
+fi
 mkdir -p data/cache   # cached between runs by the workflow
 "$PY" etl/migrate.py
 "$PY" etl/margins.py --fetch || echo "IRS margins unavailable; using the last saved ones or sector defaults"
@@ -18,11 +26,13 @@ mkdir -p data/cache   # cached between runs by the workflow
 "$PY" etl/download_ppp.py --state "$STATE"
 "$PY" etl/build.py --state "$STATE"
 "$PY" etl/geocode.py $GEO_FLAG
-"$PY" etl/places_only.py --state "$STATE" || echo "places-only step failed (non-fatal)"
-"$PY" etl/websites.py || echo "website check failed (non-fatal)"
-"$PY" etl/owners.py || echo "owner scan failed (non-fatal)"
-"$PY" etl/owners_ai.py || echo "AI owner lookup failed (non-fatal)"
-"$PY" etl/owners_search.py || echo "search owner lookup failed (non-fatal)"
+if [ "$FULL" = 1 ]; then
+  "$PY" etl/places_only.py --state "$STATE" || echo "places-only step failed (non-fatal)"
+  "$PY" etl/websites.py || echo "website check failed (non-fatal)"
+  "$PY" etl/owners.py || echo "owner scan failed (non-fatal)"
+  "$PY" etl/owners_ai.py || echo "AI owner lookup failed (non-fatal)"
+  "$PY" etl/owners_search.py || echo "search owner lookup failed (non-fatal)"
+fi
 "$PY" etl/diagnose.py --state "$STATE" || echo "diagnose failed (non-fatal)"
 "$PY" etl/load.py --state "$STATE"
 "$PY" etl/checks.py --state "$STATE"

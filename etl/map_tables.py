@@ -15,6 +15,8 @@ import math
 import os
 from collections import defaultdict
 
+import states
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 MULTIPLES = os.path.join(HERE, "..", "web", "lib", "multiples.json")
 CELL = 100   # cells per degree
@@ -95,6 +97,12 @@ def comparables(conn, state):
                 out.append((b[0], ids))
         cur.execute("drop table if exists business_comps_new")
         cur.execute("create table business_comps_new (id bigint primary key, comps bigint[] not null)")
+        # Comparables are worked out within one state; keep every other state's as they are.
+        cur.execute("select to_regclass('business_comps') is not null")
+        if cur.fetchone()[0]:
+            cur.execute("""insert into business_comps_new (id, comps)
+                           select c.id, c.comps from business_comps c join businesses b on b.id = c.id
+                           where b.state <> %s""", (state,))
         with cur.copy("copy business_comps_new (id, comps) from stdin") as cp:
             for row in out:
                 cp.write_row(row)
@@ -121,12 +129,14 @@ def refresh(conn, state):
             conn.commit()
         print(f"Map tables: stored values changed for {changed:,} businesses", flush=True)
 
+        # Only launched states are on the map (states.py); a pilot state's pages exist but aren't shown yet.
+        launched = states.launched(cur)
         cur.execute("drop table if exists map_points_new")
         cur.execute("""
             create table map_points_new as
             select id, lat, lon, name, coalesce(naics, '') as naics, coalesce(est_method, '') as est_method, is_nonprofit,
                    est_revenue_mid, est_value_mid
-            from businesses where lat is not null""")
+            from businesses where lat is not null and state = any(%s)""", (launched,))
         cur.execute("alter table map_points_new add primary key (id)")
         cur.execute("create index on map_points_new (lat, lon)")
         cur.execute("create index on map_points_new (est_revenue_mid desc nulls last)")
@@ -136,8 +146,8 @@ def refresh(conn, state):
             create table map_cells_new as
             select floor(lon * {CELL})::int as cx, floor(lat * {CELL})::int as cy, coalesce(left(naics, 2), '') as sector,
                    count(*)::int as n
-            from businesses where lat is not null and coalesce(est_method, '') <> 'branch'
-            group by 1, 2, 3""")
+            from businesses where lat is not null and coalesce(est_method, '') <> 'branch' and state = any(%s)
+            group by 1, 2, 3""", (launched,))
         cur.execute("create index on map_cells_new (cx, cy)")
         cur.execute("analyze map_cells_new")
         cur.execute("set local lock_timeout = '20s'")

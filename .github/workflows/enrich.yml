@@ -3,6 +3,10 @@ name: Public records
 # show results in minutes rather than after the whole data load.
 on:
   workflow_dispatch:
+    inputs:
+      state:
+        description: Two-letter state code (other than OK runs only the free steps)
+        default: OK
   schedule:
     - cron: "41 11 * * *"   # daily: paid steps continue (within their caps) and collect AI batches
   push:
@@ -66,9 +70,18 @@ jobs:
             list=etl/sources_quick.txt
             export WEBSITE_PROFILE_LIMIT=${WEBSITE_PROFILE_LIMIT:-300}   # quick runs are small pilots
           fi
-          for m in $(grep -v '^#' "$list" | awk '{print $1}'); do
+          ST="${{ inputs.state || 'OK' }}"
+          if [ "$ST" != "OK" ]; then
+            # Other states: free public records only. Paid steps are skipped and their keys removed.
+            echo "Free steps only for $ST"
+            unset ANTHROPIC_API_KEY SERPER_API_KEY BRAVE_API_KEY PDL_API_KEY
+            mods=$(grep -v '^#' "$list" | grep -v ' paid' | awk '{print $1}' | grep -v -x -e owner_contacts -e email_patterns)
+          else
+            mods=$(grep -v '^#' "$list" | awk '{print $1}')
+          fi
+          for m in $mods; do
             echo "=== $m"
-            python "etl/$m.py" --state OK || echo "$m failed (non-fatal)"
+            python "etl/$m.py" --state "$ST" || echo "$m failed (non-fatal)"
           done 2>&1 | tee "$RUNNER_TEMP/enrich.log"
         env:
           PYTHONUNBUFFERED: "1"
