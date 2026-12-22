@@ -31,3 +31,19 @@ sitemaps or IndexNow, and its pages carry noindex.
   and submit pages to IndexNow, and `tools/launch_check.mjs` (UX test) to confirm map, search and indexable pages.
 - Still to do: owner names from free records (Form 5500, IRS 990 officers), /kansas and /arkansas landing pages,
   and the map's opening view (still centred on Oklahoma).
+
+## Wave 2: Missouri, Iowa, Nebraska, Colorado, Louisiana, New Mexico (loaded Dec 22, 2026; hidden until launch)
+
+| State | Businesses | Raw-blend typical miss | Within 1.5x |
+|---|---|---|---|
+| OK (reference) | 181,352 | 1.92x | 33% |
+| CO | 126,567 | 1.81x | 35% |
+| MO | 100,945 | 1.89x | 33% |
+| LA | 82,083 | 2.00x | 30% |
+| IA | 58,409 | 1.98x | 31% |
+| NE | 43,285 | 2.04x | 30% |
+| NM | 24,752 | 1.85x | 33% |
+
+- Database 941 MB → 1.8 GB (businesses table 1.07 GB). Site speed unchanged while hidden (home 35 ms, business pages 34–36 ms, search 367 ms medians).
+- One state per pilot run: GitHub's 6-hour job limit. Colorado took 5 h 20 min, 3 h 45 min of it in etl/contracts.py making USAspending lookups one at a time; those now run 6 at once (Louisiana: 11.5 min).
+- Pilot runs queue in the `etl` group with the nightly load; a newer pending run cancels an older pending one, so start the next state only when nothing is pending.
