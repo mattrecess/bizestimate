@@ -225,6 +225,10 @@ def main():
                    excluded.payroll_proceed, excluded.forgiveness_amount, excluded.loan_status,
                    excluded.lender, excluded.jobs_reported)""")
         print(f"ppp_loans added or changed: {cur.rowcount:,}")
+        # Fresh statistics before the steps below join on the new rows: for a state loaded for the first time the
+        # planner otherwise thinks it has no businesses and picks nested loops (Colorado's bank links ran 45 min
+        # into the statement timeout). ANALYZE counts this transaction's own inserts.
+        cur.execute("analyze businesses; analyze ppp_loans;")
         # Newer Form 5500 headcounts override the PPP-era estimate; a failure here must not undo the load.
         try:
             with conn.transaction():

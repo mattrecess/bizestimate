@@ -10,6 +10,9 @@ on:
       states:
         description: Space-separated state codes (not OK)
         default: KS AR
+      phases:
+        description: "Which steps: all, or any of load records reload (a big state like Texas runs them as separate runs to stay under 6 hours)"
+        default: all
 permissions:
   contents: write
 # Shares the data load's queue, so it never runs alongside the Oklahoma load or public records.
@@ -49,18 +52,25 @@ jobs:
           for ST in ${{ inputs.states }}; do
             ST=$(echo "$ST" | tr a-z A-Z)
             [ "$ST" = "OK" ] && { echo "Skipping OK: use the data load"; continue; }
-            echo "##### $ST: first load"
-            ./etl/run.sh "$ST" --addresses
-            echo "##### $ST: free public records"
-            for m in $(grep -v '^#' etl/sources.txt | grep -v ' paid' | awk '{print $1}' | grep -v -x -e owner_contacts -e email_patterns); do
-              echo "=== $m"
-              python "etl/$m.py" --state "$ST" || echo "$m failed (non-fatal)"
-            done
-            echo "##### $ST: second load (matches records and headcounts to the new businesses)"
-            PPP_REUSE=1 ./etl/run.sh "$ST" --addresses
+            if [ "$PHASES" = all ] || [[ " $PHASES " == *" load "* ]]; then
+              echo "##### $ST: first load"
+              ./etl/run.sh "$ST" --addresses
+            fi
+            if [ "$PHASES" = all ] || [[ " $PHASES " == *" records "* ]]; then
+              echo "##### $ST: free public records"
+              for m in $(grep -v '^#' etl/sources.txt | grep -v ' paid' | awk '{print $1}' | grep -v -x -e owner_contacts -e email_patterns); do
+                echo "=== $m"
+                python "etl/$m.py" --state "$ST" || echo "$m failed (non-fatal)"
+              done
+            fi
+            if [ "$PHASES" = all ] || [[ " $PHASES " == *" reload "* ]]; then
+              echo "##### $ST: second load (matches records and headcounts to the new businesses)"
+              PPP_REUSE=1 ./etl/run.sh "$ST" --addresses
+            fi
           done 2>&1 | tee "$RUNNER_TEMP/pilot.log"
         env:
           PYTHONUNBUFFERED: "1"
+          PHASES: ${{ inputs.phases || 'all' }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}

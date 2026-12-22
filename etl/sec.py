@@ -10,7 +10,9 @@ import argparse
 import json
 import os
 import re
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 
@@ -33,8 +35,18 @@ DNA = ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
 MAX_AGE_YEARS = 3
 
 
+_lock = threading.Lock()
+_next = [0.0]
+WORKERS = 4   # lookups in flight; the shared pace below keeps the total under SEC's limit
+
+
 def get(url):
-    time.sleep(0.12)   # SEC fair-access limit is 10 requests per second
+    # SEC fair-access limit is 10 requests per second: at most one start every 0.12 s across all threads.
+    with _lock:
+        wait = _next[0] - time.monotonic()
+        _next[0] = max(_next[0], time.monotonic()) + 0.12
+    if wait > 0:
+        time.sleep(wait)
     with urlopen(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"}, timeout=120) as r:
         return r.read().decode("utf-8", "replace")
 
@@ -74,14 +86,16 @@ def main():
             break
     print(f"sec: {len(ciks):,} {state} filers listed", flush=True)
     entities, this_year = {}, time.gmtime().tm_year
-    for cik, name in ciks.items():
+
+    def lookup(item):
+        cik, name = item
         try:
             facts = json.loads(get(FACTS.format(cik=cik))).get("facts", {})
         except Exception:  # noqa: BLE001  (no XBRL facts: shells, funds, old filers)
-            continue
+            return
         revenue, year = annual(facts, REVENUE)
         if not revenue or year < this_year - MAX_AGE_YEARS:
-            continue
+            return
         op, _ = annual(facts, ["OperatingIncomeLoss"])
         dna, _ = annual(facts, DNA)
         net, _ = annual(facts, ["NetIncomeLoss", "ProfitLoss"])
@@ -105,6 +119,8 @@ def main():
                 "url": f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={cik}&type=10-K",
             },
         }
+    with ThreadPoolExecutor(WORKERS) as pool:
+        list(pool.map(lookup, ciks.items()))
     print(f"sec: {len(entities):,} with recent annual revenue", flush=True)
     with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
         biz = enrich.businesses(cur, state)
