@@ -25,17 +25,29 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 type Row = { id: string; name: string; city: string | null; state: string | null; owner_name: string | null; naics: string | null; industry: string | null;
   est_revenue_mid: string | null; est_value_mid: string | null };
 
-// Results per query, kept for a day (the data changes at most nightly). A broad word ("construction") matches
-// tens of thousands of businesses across the launched states and takes ~0.5 s to rank; a repeat is instant.
-// A database error throws instead of returning [], so a failure is never kept.
+// Results per query, kept for a day (the data changes at most nightly); a repeat is instant.
+// A broad word ("construction", "services") matches tens of thousands of businesses, and ranking every one by
+// name closeness took 0.9-1.7 s. Since every match contains the word, the top 25 come from the highest-revenue
+// matches, so for a broad query only the 300 biggest are ranked (read off the revenue index: ~0.1 s). Narrower
+// queries rank every match as before: walking the revenue index for rare matches would be slow.
+// tools/search_cap_compare.py: same top 25 for broad words. A database error throws, so a failure is never kept.
+const BROAD = 1000;
 const search = unstable_cache(async (q: string) => {
   const f = parseFilters(new URLSearchParams({ q }));
-  const rows = await sql<Row[]>`
-    select id, name, city, state, owner_name, naics, industry, est_revenue_mid, est_value_mid from businesses
-    where ${where(f)} and coalesce(est_method, '') <> 'branch'
-    order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`;
+  const cols = sql`id, name, city, state, owner_name, naics, industry, est_revenue_mid, est_value_mid`;
+  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from (select 1 from businesses
+    where search @@ websearch_to_tsquery('simple', ${q}) limit ${BROAD}) t`;
+  const rows = n >= BROAD
+    ? await sql<Row[]>`
+        with c as materialized (select ${cols}, name_norm from businesses
+          where ${where(f)} and coalesce(est_method, '') <> 'branch' order by est_revenue_mid desc nulls last limit 300)
+        select ${cols} from c order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`
+    : await sql<Row[]>`
+        select ${cols} from businesses
+        where ${where(f)} and coalesce(est_method, '') <> 'branch'
+        order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`;
   return rows.map((r) => ({ ...r }));
-}, ["search-page", LAUNCHED.join(",")], { revalidate: 86400 });
+}, ["search-page-2", LAUNCHED.join(",")], { revalidate: 86400 });
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);

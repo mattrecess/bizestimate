@@ -47,8 +47,13 @@ with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
     cur.execute("set statement_timeout = '60s'")
     for q in QUERIES:
         full, capped, p = build(q)
+        t = time.perf_counter()
+        cur.execute("select count(*) from (select 1 from businesses where search @@ websearch_to_tsquery('simple', %s) limit 1000) t", (q,))
+        n = cur.fetchone()[0]; tn = (time.perf_counter() - t) * 1000
         a, ta = timed(cur, full, p)
         b, tb = timed(cur, capped, p)
+        print(f"    gate: {n} tsvector matches (cap 1000) in {tn:.0f} ms -> {'capped' if n >= 1000 else 'full'} "
+              f"= {tn + (tb if n >= 1000 else ta):.0f} ms")
         ia, ib = [i for i, _ in a], [i for i, _ in b]
         same10 = ia[:10] == ib[:10]
         print(f"{q!r:24s} full {ta:6.0f} ms  capped {tb:6.0f} ms  top-25 overlap {len(set(ia) & set(ib)):2d}/{len(ia)}  same top-10 order: {same10}")
