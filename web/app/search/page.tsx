@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import Footer from "@/components/Footer";
 import { sql } from "@/lib/db";
 import { money } from "@/lib/format";
@@ -24,15 +25,23 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 type Row = { id: string; name: string; city: string | null; state: string | null; owner_name: string | null; naics: string | null; industry: string | null;
   est_revenue_mid: string | null; est_value_mid: string | null };
 
+// Results per query, kept for a day (the data changes at most nightly). A broad word ("construction") matches
+// tens of thousands of businesses across the launched states and takes ~0.5 s to rank; a repeat is instant.
+// A database error throws instead of returning [], so a failure is never kept.
+const search = unstable_cache(async (q: string) => {
+  const f = parseFilters(new URLSearchParams({ q }));
+  const rows = await sql<Row[]>`
+    select id, name, city, state, owner_name, naics, industry, est_revenue_mid, est_value_mid from businesses
+    where ${where(f)} and coalesce(est_method, '') <> 'branch'
+    order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`;
+  return rows.map((r) => ({ ...r }));
+}, ["search-page", LAUNCHED.join(",")], { revalidate: 86400 });
+
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
   let rows: Row[] = [];
   if (q.length >= 2) {
-    const f = parseFilters(new URLSearchParams({ q }));
-    rows = await sql<Row[]>`
-      select id, name, city, state, owner_name, naics, industry, est_revenue_mid, est_value_mid from businesses
-      where ${where(f)} and coalesce(est_method, '') <> 'branch'
-      order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`.catch(() => [] as Row[]);
+    rows = await search(q.toLowerCase().replace(/\s+/g, " ")).catch(() => [] as Row[]);
   }
   return (
     <>
