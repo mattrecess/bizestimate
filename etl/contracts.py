@@ -9,6 +9,7 @@ import argparse
 import json
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 
@@ -19,6 +20,7 @@ from netutil import urlopen
 
 API = "https://api.usaspending.gov/api/v2/"
 YEARS = 5
+WORKERS = 6                 # parallel USAspending lookups: each takes seconds, so one at a time took hours for a big state
 MIN_TOTAL = 25_000          # profiles are looked up only for recipients above this
 CONTRACTS = ["A", "B", "C", "D"]
 
@@ -62,14 +64,21 @@ def main():
             page += 1
         print(f"contracts: FY{fy}: {sum(1 for r in by_recipient.values() if fy in r['years']):,} recipients", flush=True)
     entities = {}
-    for rid, rec in by_recipient.items():
-        total = sum(v for v in rec["years"].values() if v > 0)
-        if total < MIN_TOTAL:
-            continue
+    wanted = [rid for rid, rec in by_recipient.items() if sum(v for v in rec["years"].values() if v > 0) >= MIN_TOTAL]
+
+    def profile(rid):
         try:
-            prof = get(f"recipient/{rid}/")
+            return rid, get(f"recipient/{rid}/")
         except Exception:  # noqa: BLE001
+            return rid, None
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        profiles = dict(pool.map(profile, wanted))
+    for rid in wanted:
+        rec, prof = by_recipient[rid], profiles[rid]
+        if prof is None:
             continue
+        total = sum(v for v in rec["years"].values() if v > 0)
         loc = prof.get("location") or {}
         entities[rid] = {
             "names": {n for n in (rec["name"], prof.get("name"), *(prof.get("alternate_names") or [])) if n},
@@ -92,7 +101,7 @@ def main():
                 rows[key] = entities[rid]["data"]
         # Who the customers are: the federal agencies (and sub-agencies) that awarded the contracts.
         window = [{"start_date": f"{this_fy - YEARS - 1}-10-01", "end_date": f"{this_fy}-09-30"}]
-        for d in rows.values():
+        def agencies(d):
             try:
                 res = post("search/spending_by_category/awarding_subagency/", {
                     "filters": {"recipient_search_text": [d.get("uei") or d["name"]], "award_type_codes": CONTRACTS,
@@ -101,6 +110,9 @@ def main():
             except Exception:  # noqa: BLE001 - the totals still stand without the breakdown
                 pass
             time.sleep(0.1)
+
+        with ThreadPoolExecutor(WORKERS) as pool:
+            list(pool.map(agencies, rows.values()))
         names = {b["biz_key"]: b["name"] for b in biz}
         for key, d in sorted(rows.items(), key=lambda kv: -kv[1]["total"])[:12]:
             print(f"  match: {names[key]} <- {d['name']} ${d['total']:,.0f} {d['business_types'][:4]} "
