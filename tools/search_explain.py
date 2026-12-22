@@ -16,13 +16,13 @@ SQL = """
 explain (analyze, buffers, timing)
 select id, name, city, state, owner_name, naics, industry, est_revenue_mid, est_value_mid from businesses
 where state = any(%(st)s) and (search @@ websearch_to_tsquery('simple', %(q)s) or (name_norm ~ %(re)s)
-   or (%(q)s <%% name and word_similarity(%(q)s, name) >= 0.8))
+   or (%(qn)s <%% name_norm and word_similarity(%(qn)s, name_norm) >= 0.8))
   and coalesce(est_method, '') <> 'branch'
 order by (name_norm ~ %(re)s)::int desc, word_similarity(%(q)s, name) desc, est_revenue_mid desc nulls last limit 25
 """
 with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
     for _ in range(2):
-        cur.execute(SQL, {"st": LAUNCHED, "q": Q, "re": "\\m" + W})
+        cur.execute(SQL, {"st": LAUNCHED, "q": Q, "qn": W, "re": "\\m" + W})
         for (line,) in cur.fetchall():
             print(line)
         print("-----")
