@@ -69,14 +69,17 @@ alter table businesses add column if not exists name_norm text generated always 
 ) stored;
 
 create index if not exists businesses_search_idx on businesses using gin (search);
-create index if not exists businesses_name_trgm_idx on businesses using gin (name gin_trgm_ops);
+-- Fuzzy name matching uses name_norm's trigrams (lib/queries.ts); a second trigram index on name duplicated it.
+drop index if exists businesses_name_trgm_idx;
 create index if not exists businesses_name_norm_trgm_idx on businesses using gin (name_norm gin_trgm_ops);
 create index if not exists businesses_city_lower_idx on businesses (lower(city));
-create index if not exists businesses_sector_idx on businesses (left(naics, 2));
-create index if not exists businesses_latlon_idx on businesses (lat, lon);
+-- Dropped before Texas to save memory: the sector index was almost never used, and geo_cover below serves
+-- every lat/lon lookup the plain (lat, lon) index did.
+drop index if exists businesses_sector_idx;
+drop index if exists businesses_latlon_idx;
 -- Covers the map-area count (lat/lon plus the always-on filters), so it can skip reading rows.
 create index if not exists businesses_geo_cover_idx on businesses (lat, lon) include (is_individual, est_method, est_revenue_mid);
-create index if not exists businesses_rev_idx on businesses (est_revenue_mid desc);
+drop index if exists businesses_rev_idx;   -- queries sort "desc nulls last" (rev_nl below)
 -- Matches the list's "order by est_revenue_mid desc nulls last", so the top 50 come off the index.
 create index if not exists businesses_rev_nl_idx on businesses (est_revenue_mid desc nulls last);
 create index if not exists businesses_naics_idx on businesses (naics text_pattern_ops);

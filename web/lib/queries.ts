@@ -107,10 +107,11 @@ export function where(f: Filters) {
   if (f.q) {
     const words = queryWords(f.q);
     const allWords = words.length ? words.map(wordMatch).reduce((a, b) => sql`${a} and ${b}`) : sql`false`;
-    // Each branch is index-backed (tsvector, name_norm trigrams, name trigrams via <%) so a search
-    // touches only candidate rows instead of scanning every business.
+    // Each branch is index-backed (tsvector, then name_norm trigrams for both the word starts and the
+    // misspelling via <%) so a search touches only candidate rows instead of scanning every business.
+    const qn = words.join(" ");
     const byName = sql`search @@ websearch_to_tsquery('simple', ${f.q}) or (${allWords})
-      or (${f.q} <% name and word_similarity(${f.q}, name) >= 0.8)`;
+      or (${qn} <% name_norm and word_similarity(${qn}, name_norm) >= 0.8)`;
     // "commercial cleaning", "plumbers in tulsa": every business in that industry (and place) too.
     const m = matchIndustry(f.q);
     conds.push(m ? sql`(${byName} or (${industryMatch(m.industry.naics)} ${m.rest

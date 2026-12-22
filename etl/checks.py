@@ -43,13 +43,13 @@ def metrics(cur, state):
         select city, count(*) from (
           select city from businesses where state = %s and est_revenue_mid is not null
             and coalesce(est_method, '') <> 'branch'
-          order by est_revenue_mid desc limit 1000) t
+          order by est_revenue_mid desc nulls last limit 1000) t
         group by city order by 2 desc limit 1""", (state,))
     top_city, top_count = cur.fetchone() or ("", 0)
     cur.execute("select est_method, count(*) from businesses where state = %s group by 1 order by 2 desc", (state,))
     methods = {m or "": n for m, n in cur.fetchall()}
     cur.execute("""select name, city, est_method, jobs_reported, round(est_revenue_mid / 1e6) from businesses
-                   where state = %s and est_revenue_mid > %s order by est_revenue_mid desc limit 15""", (state, MAX_ESTIMATE))
+                   where state = %s and est_revenue_mid > %s order by est_revenue_mid desc nulls last limit 15""", (state, MAX_ESTIMATE))
     for name, city, method, jobs, rev in cur.fetchall():
         print(f"Checks: over ${MAX_ESTIMATE / 1e9:.0f}B: {name} ({city}) ${rev:,.0f}M via {method}, {jobs or '?'} PPP jobs", flush=True)
     return {"total": total, "median_revenue": float(median or 0), "owners": owners, "websites": websites,

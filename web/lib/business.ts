@@ -204,7 +204,7 @@ export async function getComparables(b: Business, limit = 6): Promise<Comparable
         ${lat == null ? sql`and city = ${b.city}` : near
           ? sql`and lat between ${lat! - 0.75} and ${lat! + 0.75} and lon between ${lon! - 0.9} and ${lon! + 0.9}`
           : sql`and lat is not null`}
-      order by ${lat == null ? sql`est_revenue_mid desc` : sql`miles`}
+      order by ${lat == null ? sql`est_revenue_mid desc nulls last` : sql`miles`}
       limit ${limit}`, [] as Comparable[]);
     if (rows.length >= 3 || (prefix.length === 2 && !near)) return rows;
   }
