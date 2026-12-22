@@ -364,7 +364,7 @@ export default function Home() {
                   : data ? (exact == null ? "Counting businesses…" : `${totalText} ${total === 1 ? "business" : "businesses"}`) : <><span className="spinner" aria-hidden /> Loading businesses…</>}
               </span>
               <span className="sub">
-                {data?.industry ? <>Industry: <strong>{data.industry}</strong></> : fitKey ? "matching your search" : layout === "table" ? `in ${COVERAGE}` : "in map view"} · estimates
+                {data?.industry ? <>Industry: <strong>{data.industry}</strong></> : fitKey ? "matching your search" : layout === "table" ? `in ${LAUNCHED.length > 3 ? `${LAUNCHED.length} states` : COVERAGE}` : "in map view"} · estimates
               </span>
               <span className="list-actions">
                 <label className="sort-inline">Sort
