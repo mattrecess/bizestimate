@@ -90,7 +90,9 @@ export const listWhere = (f: Filters) =>
 // they're left out unless searched for by name or asked for ("Include nonprofits").
 const notNonprofit = sql`not is_nonprofit and not starts_with(coalesce(naics, ''), '813')`;
 
-export function where(f: Filters) {
+/** fuzzy: false leaves out the misspelling match (the costly part of a multi-word search). Every row it adds
+ *  lacks one of the query's words, so it ranks below rows that have them all (see relevance). */
+export function where(f: Filters, { fuzzy = true }: { fuzzy?: boolean } = {}) {
   const prefixes = SECTORS.find((s) => s.label === f.sector)?.prefixes;
   const conds = [launchedSql];
   if (!f.q && !f.showNonprofit) conds.push(notNonprofit);
@@ -111,7 +113,7 @@ export function where(f: Filters) {
     // misspelling via <%) so a search touches only candidate rows instead of scanning every business.
     const qn = words.join(" ");
     const byName = sql`search @@ websearch_to_tsquery('simple', ${f.q}) or (${allWords})
-      or (${qn} <% name_norm and word_similarity(${qn}, name_norm) >= 0.8)`;
+      ${fuzzy ? sql`or (${qn} <% name_norm and word_similarity(${qn}, name_norm) >= 0.8)` : sql``}`;
     // "commercial cleaning", "plumbers in tulsa": every business in that industry (and place) too.
     const m = matchIndustry(f.q);
     conds.push(m ? sql`(${byName} or (${industryMatch(m.industry.naics)} ${m.rest

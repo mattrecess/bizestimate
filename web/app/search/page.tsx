@@ -42,12 +42,19 @@ const search = unstable_cache(async (q: string) => {
         with c as materialized (select ${cols}, name_norm from businesses
           where ${where(f)} and coalesce(est_method, '') <> 'branch' order by est_revenue_mid desc nulls last limit 300)
         select ${cols} from c order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`
-    : await sql<Row[]>`
-        select ${cols} from businesses
-        where ${where(f)} and coalesce(est_method, '') <> 'branch'
-        order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`;
-  return rows.map((r) => ({ ...r }));
-}, ["search-page-2", LAUNCHED.join(",")], { revalidate: 86400 });
+    : await ranked(f, false);
+  // Exact matches first. Misspelled names are looked up only when fewer than 25 businesses have the query's
+  // words: a misspelling match lacks one of them, so it could never outrank a full 25 (smith construction 2-3 s).
+  const out = rows.length >= 25 ? rows : await ranked(f, true);
+  return out.map((r) => ({ ...r }));
+}, ["search-page-3", LAUNCHED.join(",")], { revalidate: 86400 });
+
+function ranked(f: ReturnType<typeof parseFilters>, fuzzy: boolean) {
+  return sql<Row[]>`
+    select id, name, city, state, owner_name, naics, industry, est_revenue_mid, est_value_mid from businesses
+    where ${where(f, { fuzzy })} and coalesce(est_method, '') <> 'branch'
+    order by ${relevance(f)} est_revenue_mid desc nulls last limit 25`;
+}
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
