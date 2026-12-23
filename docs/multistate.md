@@ -47,3 +47,11 @@ sitemaps or IndexNow, and its pages carry noindex.
 - Database 941 MB → 1.8 GB (businesses table 1.07 GB). Site speed unchanged while hidden (home 35 ms, business pages 34–36 ms, search 367 ms medians).
 - One state per pilot run: GitHub's 6-hour job limit. Colorado took 5 h 20 min, 3 h 45 min of it in etl/contracts.py making USAspending lookups one at a time; those now run 6 at once (Louisiana: 11.5 min).
 - Pilot runs queue in the `etl` group with the nightly load; a newer pending run cancels an older pending one, so start the next state only when nothing is pending.
+
+## Wave 3: Texas (launched Dec 23, 2026)
+
+- 408,563 businesses (938,551 PPP loans; sole proprietors are not listed). Raw-blend typical miss 1.96x, 31% within 1.5x (Oklahoma 1.92x, 33%), on 6,199 businesses with reported revenue.
+- Loaded in three pilot runs (`phases`: load 57 min, records 2 h 10 min, reload 50 min). Map: 1,119,686 points across 10 states.
+- Database 1.7 GB → 2.8 GB, past the ~2 GB of server memory. Medians stayed close to before (home 33-67 ms, business pages 37-50 ms), but the first read of anything not recently used is slower (a city's list 1-3 s, a sitemap count 28 s before caching).
+- Fixed on the way: drop four unused indexes (172 MB); analyze right after the upsert (bank links ran 45 min into a timeout on a first load); SEC lookups 4 at a time under 10 req/s and retries on 5xx; checks.py compared revenue as a float and skipped the index; search page ranks only the 300 biggest matches for broad words; sitemap counts and blocks cached for a day.
+- Open: EDGAR's company list stops at 12,100 entries per state (Colorado and Texas filers after "C" are missed); the SEC records for Texas apply on its next reload; slim map_points / ppp_loans before more states.
