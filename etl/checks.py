@@ -24,7 +24,7 @@ from load import database_url
 MAX_DROP = 0.10
 MAX_MEDIAN_SHIFT = 0.30
 MAX_CITY_SHARE = 0.50
-MAX_ESTIMATE = 2e9
+MAX_ESTIMATE = 2_000_000_000   # an integer: a float makes Postgres compare as double and skip the revenue index
 MAX_FIELD_DROP = 0.25
 STATE_KEY = "checks_last"
 
