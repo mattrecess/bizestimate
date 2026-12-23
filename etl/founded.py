@@ -100,8 +100,12 @@ def main():
                 starts = [l["fiscal_year"] for l in data.get("loans", []) if "startup" in (l.get("business_age") or "").lower()]
                 if starts:
                     ev["SBA startup loan"] = min(starts)
+        # A franchise or chain location's website is the chain's: its registration date is the chain's age.
+        chains = enrich.chain_sites(cur)
+        cur.execute("select biz_key, website from businesses where state = %s and coalesce(website, '') <> ''", (state,))
+        chain_locs = {k for k, w in cur.fetchall() if enrich.chain_location(k, w, chains)}
         for key, d in sites.items():
-            if d and cache.get(d):
+            if d and cache.get(d) and key not in chain_locs:
                 evidence.setdefault(key, {})["Website registered"] = cache[d]
         this_year = time.gmtime().tm_year
         rows = {}
