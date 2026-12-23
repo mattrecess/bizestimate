@@ -1,20 +1,23 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "./db";
 import { INDUSTRIES, slug, type Industry } from "./industries";
-import { industryMatch, launchedB, launchedSql, notPublic, valueSql } from "./queries";
+import { industryMatch, notPublic, valueSql } from "./queries";
+import { isLaunched } from "./states";
 
-// Pages for "<industry> in <city>, Oklahoma": an industry's slug is its label, a city's is its name.
+// Pages for "<industry> in <city>, <state>" under /<state> (/oklahoma, /texas): an industry's slug is its label, a
+// city's is its name. Every query takes the state: one state's page lists only that state's businesses.
 export { slug };
 export const industryBySlug = (s: string) => INDUSTRIES.find((i) => slug(i.label) === s) ?? null;
 export const MIN_LISTED = 5;   // fewer than this and a page has too little to show
 
-const listed = sql`${launchedSql} and not is_individual and coalesce(est_method, '') <> 'branch'`;
+// Only a launched state's businesses (an unlaunched one's pages 404 before getting here; this is a second guard).
+const listed = (state: string) => sql`state = ${isLaunched(state) ? state.toUpperCase() : ""} and not is_individual and coalesce(est_method, '') <> 'branch'`;
 
 // Market-report figures change only with the overnight load, so each is kept a day in Vercel's data
 // cache, which (unlike the page cache) survives deploys: Google crawling thousands of industry and
 // city pages right after a deploy otherwise recomputes every one against the database at once.
 const DAY = { revalidate: 86400 };
-const daily = <A extends unknown[], R>(name: string, fn: (...a: A) => Promise<R>) => unstable_cache(fn, [`landing-${name}`], DAY);
+const daily = <A extends unknown[], R>(name: string, fn: (...a: A) => Promise<R>) => unstable_cache(fn, [`landing-st-${name}`], DAY);
 
 export type Summary = { count: number; revenue_total: number | null; revenue_median: number | null; ebitda_median: number | null;
   value_median: number | null; multiple_median: number | null; likely_to_sell: number;
@@ -22,11 +25,11 @@ export type Summary = { count: number; revenue_total: number | null; revenue_med
 export type Row = { id: string; name: string; city: string; jobs_reported: number | null; est_revenue_mid: string | null;
   est_ebitda_mid: string | null; est_method: string };
 
-export const summary = daily("summary", async (ind: Industry, city?: string): Promise<Summary> => {
+export const summary = daily("summary", async (state: string, ind: Industry, city?: string): Promise<Summary> => {
   const [s] = await sql`
     with b as (
       select est_revenue_mid, est_ebitda_mid, sell_score, ${valueSql} as value from businesses
-      where ${listed} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(city) = ${city.toLowerCase()}` : sql``})
+      where ${listed(state)} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(city) = ${city.toLowerCase()}` : sql``})
     select count(*)::int as count, sum(est_revenue_mid)::float8 as revenue_total,
            percentile_cont(0.5) within group (order by est_revenue_mid) as revenue_median,
            percentile_cont(0.5) within group (order by est_ebitda_mid) as ebitda_median,
@@ -43,52 +46,53 @@ export const summary = daily("summary", async (ind: Industry, city?: string): Pr
     bands: { under1: s.under1, m1to5: s.m1to5, m5to25: s.m5to25, over25: s.over25 } };
 });
 
-async function topUncached(ind: Industry, city?: string, limit = 50): Promise<Row[]> {
+async function topUncached(state: string, ind: Industry, city?: string, limit = 50): Promise<Row[]> {
   return [...await sql<Row[]>`
     select id, name, city, jobs_reported, est_revenue_mid, est_ebitda_mid, est_method from businesses
-    where ${listed} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(city) = ${city.toLowerCase()}` : sql``}
+    where ${listed(state)} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(city) = ${city.toLowerCase()}` : sql``}
     order by est_revenue_mid desc nulls last, id limit ${limit}`];
 }
 export const top = daily("top", topUncached);
 
 // The likeliest sellers and the latest deals, for the market report.
 type Seller = Row & { sell_score: number; sell_signals: string[] | null };
-async function sellersUncached(ind: Industry, city?: string, limit = 5): Promise<Seller[]> {
+async function sellersUncached(state: string, ind: Industry, city?: string, limit = 5): Promise<Seller[]> {
   return [...await sql<Seller[]>`
     select id, name, city, jobs_reported, est_revenue_mid, est_ebitda_mid, est_method, sell_score, sell_signals from businesses
-    where ${listed} and sell_score >= 40 and ${notPublic} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(city) = ${city.toLowerCase()}` : sql``}
+    where ${listed(state)} and sell_score >= 40 and ${notPublic} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(city) = ${city.toLowerCase()}` : sql``}
     order by sell_score desc, est_revenue_mid desc nulls last, id limit ${limit}`.catch(() => [] as Seller[])];
 }
 export const sellers = daily("sellers", sellersUncached);
 
 type Deal = { id: string; name: string; city: string; buyer: string; deal_date: string | null; deal_type: string | null };
-async function dealsUncached(ind: Industry, city?: string, limit = 5): Promise<Deal[]> {
+async function dealsUncached(state: string, ind: Industry, city?: string, limit = 5): Promise<Deal[]> {
   return [...await sql<Deal[]>`
     select b.id, b.name, b.city, t.buyer, t.deal_date::text, t.deal_type from transactions t join businesses b on b.biz_key = t.biz_key
-    where ${launchedB} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(b.city) = ${city.toLowerCase()}` : sql``}
+    where b.state = ${state.toUpperCase()} and (${industryMatch(ind.naics)}) ${city ? sql`and lower(b.city) = ${city.toLowerCase()}` : sql``}
     order by t.deal_date desc nulls last limit ${limit}`.catch(() => [] as Deal[])];
 }
 export const deals = daily("deals", dealsUncached);
 
-async function citiesUncached(ind: Industry): Promise<{ city: string; count: number }[]> {
+async function citiesUncached(state: string, ind: Industry): Promise<{ city: string; count: number }[]> {
   return [...await sql<{ city: string; count: number }[]>`
     select initcap(lower(city)) as city, count(*)::int as count from businesses
-    where ${listed} and (${industryMatch(ind.naics)}) and coalesce(city, '') <> ''
+    where ${listed(state)} and (${industryMatch(ind.naics)}) and coalesce(city, '') <> ''
     group by 1 having count(*) >= ${MIN_LISTED} order by 2 desc, 1`];
 }
 export const cities = daily("cities", citiesUncached);
 
 // The city as stored, from its slug ("broken-arrow" -> "Broken Arrow"), if this industry has it.
-export async function cityBySlug(ind: Industry, s: string) {
-  return (await cities(ind)).find((c) => slug(c.city) === s) ?? null;
+export async function cityBySlug(state: string, ind: Industry, s: string) {
+  return (await cities(state, ind)).find((c) => slug(c.city) === s) ?? null;
 }
 
 // Every industry's cities with enough businesses for a page, from one grouped query (the sitemap):
 // a query per industry took over a minute.
-export async function allIndustryCities() {
+export const allIndustryCities = unstable_cache(allIndustryCitiesUncached, ["landing-st-all-cities"], DAY);
+async function allIndustryCitiesUncached(state: string) {
   const byCodeCity = await sql<{ naics: string; city: string; count: number }[]>`
     select coalesce(naics, '') as naics, initcap(lower(city)) as city, count(*)::int as count from businesses
-    where ${listed} and coalesce(city, '') <> '' group by 1, 2`;
+    where ${listed(state)} and coalesce(city, '') <> '' group by 1, 2`;
   return INDUSTRIES.map((ind) => {
     const counts = new Map<string, number>();
     for (const r of byCodeCity) {
@@ -105,11 +109,11 @@ export async function allIndustryCities() {
 // grouped query, matched to industries here with the same rule as industryMatch.
 // Cached for a day: the counts change only with the overnight load, and counting every listing took
 // seconds (slow enough for Google's live test to give up on /oklahoma).
-export const industryCounts = unstable_cache(industryCountsUncached, ["industry-counts"], { revalidate: 86400 });
+export const industryCounts = unstable_cache(industryCountsUncached, ["industry-counts-st"], { revalidate: 86400 });
 
-async function industryCountsUncached() {
+async function industryCountsUncached(state: string) {
   const byCode = await sql<{ naics: string; count: number }[]>`
-    select coalesce(naics, '') as naics, count(*)::int as count from businesses where ${listed} group by 1`;
+    select coalesce(naics, '') as naics, count(*)::int as count from businesses where ${listed(state)} group by 1`;
   return INDUSTRIES.map((ind) => ({
     ind,
     count: byCode.filter((r) => ind.naics.some((c) => r.naics.startsWith(c) || (r.naics.length >= 4 && r.naics.length <= 5 && c.startsWith(r.naics))))

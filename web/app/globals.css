@@ -219,6 +219,7 @@ td.num, th.num { text-align: right; }
 .page h1 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 6px; }
 footer.foot { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 12px; }
 footer.foot nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+footer.foot nav[aria-label="Browse by state"] { flex-basis: 100%; gap: 4px 12px; }
 
 /* ---------- mobile ---------- */
 .view-toggle, .show-sm { display: none; }

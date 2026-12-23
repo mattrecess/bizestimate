@@ -20,7 +20,7 @@ import { leadership } from "@/lib/leadership";
 import { industryLabel, slug } from "@/lib/industries";
 import Icon, { industryIcon } from "./Icon";
 import MiniMap from "./MiniMap";
-import { stateName } from "@/lib/states";
+import { isLaunched, stateName, stateSlug } from "@/lib/states";
 
 export type Profile = Business & { loans: Loan[]; comps?: Comparable[]; headcounts?: Headcount[]; sources?: SourceRecord[]; lenders?: LenderLink[]; locations?: Location[];
   prospects?: { market: string; items: Prospect[] }[]; transactions?: Transaction[] };
@@ -270,7 +270,8 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
             <span className={`bp-own ${own.kind}`} title={own.detail}>{own.label}{own.owner ? ` · ${own.owner}` : ""}</span>
             {/* The plain-English industry; the official NAICS description is in the facts below. */}
             {industryLabel(b.naics) && <div className="bp-industry">
-              <a href={`/oklahoma/${slug(industryLabel(b.naics)!)}${b.city ? `/${slug(b.city)}` : ""}`}>{industryText}</a>
+              {/* Its state's market report (an unlaunched state has none: plain text). */}
+              {isLaunched(b.state) ? <a href={`/${stateSlug(b.state || "OK")}/${slug(industryLabel(b.naics)!)}${b.city ? `/${slug(b.city)}` : ""}`}>{industryText}</a> : industryText}
             </div>}
           </div>
         </div>

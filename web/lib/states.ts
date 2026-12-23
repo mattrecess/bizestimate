@@ -28,3 +28,7 @@ export const COVERAGE: string = (() => {
   const names = LAUNCHED.map((c) => STATE_NAMES[c]);
   return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 })();
+
+// State landing pages (/oklahoma, /texas, /new-mexico): the state's name as a URL slug.
+export const stateSlug = (state: string) => (STATE_NAMES[state.toUpperCase()] || state).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+export const stateBySlug = (s: string) => LAUNCHED.find((c) => stateSlug(c) === s) ?? null;

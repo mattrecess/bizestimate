@@ -1,5 +1,5 @@
 import { SITE_URL } from "@/lib/site";
-import { COVERAGE, LAUNCHED } from "@/lib/states";
+import { COVERAGE, LAUNCHED, stateName, stateSlug } from "@/lib/states";
 
 // A plain-text guide to the site for AI assistants and their crawlers (the llms.txt convention).
 export const dynamic = "force-static";
@@ -23,7 +23,7 @@ unless a page says they are reported (SEC, IRS Form 990, bank call reports) or v
 - [Search by name](${SITE_URL}/search): plain search page, ${SITE_URL}/search?q=<name>
 - [Search and map of ${COVERAGE} businesses](${SITE_URL}/): interactive map; find any business by name, city, industry or NAICS code
 - [Business pages](${SITE_URL}/business/1294710): one per company, e.g. ${SITE_URL}/business/<id>; owner, revenue, EBITDA, value, employees, history
-- [Oklahoma industries](${SITE_URL}/oklahoma): market reports per industry and city: what businesses are worth, typical revenue and margins, largest companies, likely sellers
+${LAUNCHED.map((st) => `- [${stateName(st)} industries](${SITE_URL}/${stateSlug(st)}): ${stateName(st)} market reports per industry and city: what businesses are worth, typical revenue and margins, largest companies, likely sellers`).join("\n")}
 - [Businesses likely to sell](${SITE_URL}/likely-to-sell): companies with signs of an upcoming sale (decades in business, founder still in charge, no successor)
 - [What's my business worth?](${SITE_URL}/value-my-business): free calculator: business value from revenue, EBITDA and industry
 - [Recent deals](${SITE_URL}/deals): acquisitions and investments in ${COVERAGE} businesses

@@ -4,6 +4,7 @@ import { slug, type Row, type Summary } from "@/lib/landing";
 import { money } from "@/lib/format";
 import { displayName } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { stateName, stateSlug } from "@/lib/states";
 
 const businesses = (n: number) => `${n.toLocaleString()} ${n === 1 ? "business" : "businesses"}`;
 
@@ -12,16 +13,18 @@ type Deal = { id: string; name: string; city: string; buyer: string; deal_date: 
 
 // A market report for the industry page and the industry-in-a-city page: how many, how big, what
 // they're worth, who might sell, recent deals, the largest.
-export default function Landing({ ind, city, s, rows, cities, sellers = [], deals = [] }: {
-  ind: Industry; city?: string; s: Summary; rows: Row[]; cities?: { city: string; count: number }[];
+export default function Landing({ state, ind, city, s, rows, cities, sellers = [], deals = [] }: {
+  state: string; ind: Industry; city?: string; s: Summary; rows: Row[]; cities?: { city: string; count: number }[];
   sellers?: Seller[]; deals?: Deal[];
 }) {
   const bands: [string, number][] = [["Under $1M", s.bands.under1], ["$1–5M", s.bands.m1to5], ["$5–25M", s.bands.m5to25], ["$25M+", s.bands.over25]];
   const widest = Math.max(1, ...bands.map(([, n]) => n));
   const sellLink = `/likely-to-sell?industry=${slug(ind.label)}${city ? `&city=${encodeURIComponent(city)}` : ""}`;
-  const where = city ? `${city}, Oklahoma` : "Oklahoma";
+  const sname = stateName(state);
+  const home = `/${stateSlug(state)}`;
+  const where = city ? `${city}, ${sname}` : sname;
   const mapLink = `/?q=${encodeURIComponent(ind.terms[0])}${city ? `&city=${encodeURIComponent(city)}` : ""}`;
-  const base = `${SITE_URL}/oklahoma/${slug(ind.label)}`;
+  const base = `${SITE_URL}${home}/${slug(ind.label)}`;
   // A short valuation guide in plain sentences, and the questions it answers (also as FAQ structured data).
   const lower = ind.label.toLowerCase();
   const marginPct = s.revenue_median && s.ebitda_median ? Math.round((Number(s.ebitda_median) / Number(s.revenue_median)) * 100) : null;
@@ -40,7 +43,7 @@ export default function Landing({ ind, city, s, rows, cities, sellers = [], deal
   ];
   const ld = [
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Oklahoma industries", item: `${SITE_URL}/oklahoma` },
+      { "@type": "ListItem", position: 1, name: `${sname} industries`, item: `${SITE_URL}${home}` },
       { "@type": "ListItem", position: 2, name: ind.label, item: base },
       ...(city ? [{ "@type": "ListItem", position: 3, name: city, item: `${base}/${slug(city)}` }] : []),
     ] },
@@ -53,8 +56,8 @@ export default function Landing({ ind, city, s, rows, cities, sellers = [], deal
     <main className="page landing">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <nav className="crumbs">
-        <Link href="/oklahoma">Oklahoma industries</Link> ›{" "}
-        {city ? <><Link href={`/oklahoma/${slug(ind.label)}`}>{ind.label}</Link> › {city}</> : ind.label}
+        <Link href={home}>{sname} industries</Link> ›{" "}
+        {city ? <><Link href={`${home}/${slug(ind.label)}`}>{ind.label}</Link> › {city}</> : ind.label}
       </nav>
       <h1>{ind.label} in {where}</h1>
       <p className="lede">
@@ -144,7 +147,7 @@ export default function Landing({ ind, city, s, rows, cities, sellers = [], deal
           <h2>By city</h2>
           <ul className="link-grid">
             {cities.map((c) => (
-              <li key={c.city}><Link href={`/oklahoma/${slug(ind.label)}/${slug(c.city)}`}>{c.city}</Link> <span>{c.count.toLocaleString()}</span></li>
+              <li key={c.city}><Link href={`${home}/${slug(ind.label)}/${slug(c.city)}`}>{c.city}</Link> <span>{c.count.toLocaleString()}</span></li>
             ))}
           </ul>
         </div>
