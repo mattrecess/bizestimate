@@ -7,6 +7,8 @@ export type Filters = {
   q?: string;
   sector?: string;
   city?: string;
+  st?: string;            // location filter: a launched state's code
+  county?: string;
   minRev?: number;
   maxRev?: number;
   naics?: string[];    // codes or prefixes ("561720", "2382")
@@ -51,6 +53,8 @@ export function parseFilters(p: URLSearchParams): Filters {
     q: p.get("q")?.trim() || undefined,
     sector: p.get("sector") || undefined,
     city: p.get("city")?.trim() || undefined,
+    st: /^[A-Za-z]{2}$/.test(p.get("st") ?? "") ? p.get("st")!.toUpperCase() : undefined,
+    county: p.get("county")?.trim() || undefined,
     minRev: num("min_rev"),
     maxRev: num("max_rev"),
     naics: list(p.get("naics")).filter((c) => /^\d{2,6}$/.test(c)).slice(0, 50),
@@ -79,6 +83,8 @@ export const launchedSql = sql`state in ${sql(LAUNCHED)}`;
 export const launchedB = sql`b.state in ${sql(LAUNCHED)}`;
 
 export const notPublic = sql`biz_key not in (select biz_key from business_sources where source = 'sec')`;
+// The same for map_points (ids, no biz_key): public companies stay off the map too unless asked for.
+export const notPublicId = sql`id not in (select b.id from business_sources s join businesses b on b.biz_key = s.biz_key where s.source = 'sec')`;
 
 /** The list's conditions: each company once (extra locations stay on the map only), and public companies
  *  only when searched for by name or asked for: the list is for private businesses, and a few
@@ -120,6 +126,8 @@ export function where(f: Filters, { fuzzy = true }: { fuzzy?: boolean } = {}) {
       ? sql`and search @@ websearch_to_tsquery('simple', ${m.rest})` : sql``}))` : sql`(${byName})`);
   }
   if (prefixes) conds.push(sql`left(naics, 2) in ${sql(prefixes)}`);
+  if (f.st) conds.push(sql`state = ${f.st}`);
+  if (f.county) conds.push(sql`county = ${f.county}`);
   if (f.city) conds.push(sql`lower(city) = lower(${f.city})`);
   if (f.naics?.length) conds.push(sql`(${industryMatch(f.naics)})`);
   if (f.lender?.length) conds.push(sql`id in (select business_id from business_lenders where lender_key in ${sql(f.lender)})`);
@@ -202,7 +210,7 @@ export const publicAddress = sql`case when is_individual then null else address 
 // optionally narrowed by sector, industry code, revenue, value or estimate basis. Anything else
 // (a search, city, lender, owner, ...) uses the full table.
 export function mapSimple(f: Filters) {
-  return !f.q && !f.city && !f.lender?.length && f.minEbitda === undefined && f.maxEbitda === undefined
+  return !f.q && !f.city && !f.st && !f.county && !f.lender?.length && f.minEbitda === undefined && f.maxEbitda === undefined
     && f.minEmp === undefined && f.maxEmp === undefined && !f.sell && !f.years && !f.owner && !f.phone && !f.email
     && !f.website && !f.contractor && !f.noFranchise && !f.area;
 }
@@ -211,6 +219,7 @@ export function mapWhere(f: Filters) {
   const prefixes = SECTORS.find((s) => s.label === f.sector)?.prefixes;
   const conds = [sql`true`];
   if (!f.showNonprofit) conds.push(notNonprofit);
+  if (!f.showPublic) conds.push(notPublicId);
   if (prefixes) conds.push(sql`left(naics, 2) in ${sql(prefixes)}`);
   if (f.naics?.length) conds.push(sql`(${industryMatch(f.naics)})`);
   if (f.minRev !== undefined) conds.push(sql`est_revenue_mid >= ${f.minRev}`);

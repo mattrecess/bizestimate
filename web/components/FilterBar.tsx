@@ -7,6 +7,7 @@ import Icon from "./Icon";
 import IndustryPicker from "./IndustryPicker";
 import NaicsPicker from "./NaicsPicker";
 import { INDUSTRIES } from "@/lib/industries";
+import { stateName } from "@/lib/states";
 
 export type { FilterState };
 
@@ -20,7 +21,7 @@ export default function FilterBar({ value, onChange, cities }: {
   onChange: (next: Partial<FilterState>) => void;
   cities: { city: string; count: number }[];
 }) {
-  const [open, setOpen] = useState<"" | "industry" | "naics" | "size" | "more" | "all">("");
+  const [open, setOpen] = useState<"" | "location" | "industry" | "naics" | "size" | "more" | "all">("");
   const [lenderNames, setLenderNames] = useState<Record<string, string>>({});
   const bar = useRef<HTMLDivElement>(null);
 
@@ -42,8 +43,10 @@ export default function FilterBar({ value, onChange, cities }: {
   const sizeN = (value.minRev || value.maxRev ? 1 : 0) + [["min_value", "max_value"], ["min_ebitda", "max_ebitda"], ["min_emp", "max_emp"]]
     .filter(([a, b]) => more.get(a) || more.get(b)).length;
   const moreOnly = new URLSearchParams(value.more);
-  [...SIZE_KEYS, "sell", "owner"].forEach((k) => moreOnly.delete(k));   // those have their own buttons
-  const moreN = moreCount(moreOnly.toString()) + (value.lender ? 1 : 0) + (value.city ? 1 : 0);
+  [...SIZE_KEYS, "sell", "owner", "st", "county"].forEach((k) => moreOnly.delete(k));   // those have their own buttons
+  const moreN = moreCount(moreOnly.toString()) + (value.lender ? 1 : 0);
+  const placeLabel = value.city ? titleCase(value.city) : more.get("county") ? `${more.get("county")} County`
+    : more.get("st") ? stateName(more.get("st")) : "Location";
   // Likely to sell, Owner known and the industry show on their own buttons, so they don't repeat as chips.
   const chips = activeChips(value, (k) => lenderNames[k] ?? titleCase(k)).filter((c) => c.key !== "sell" || more.get("sell") !== "40").filter((c) => c.key !== "owner")
     .filter((c) => !["sector", "naics"].includes(c.key));   // the Industry and NAICS buttons already name them
@@ -60,7 +63,7 @@ export default function FilterBar({ value, onChange, cities }: {
     onChange({ more: n.toString() });
   };
   const clearAll = () => onChange({ sector: "", city: "", minRev: "", maxRev: "", naics: "", lender: "", more: "" });
-  const panel = (sections: ("industry" | "size" | "more")[]) =>
+  const panel = (sections: ("location" | "industry" | "size" | "more")[]) =>
     <FilterPanel state={value} sections={sections} cities={cities} onApply={onChange} onClose={() => setOpen("")} />;
 
   return (
@@ -73,7 +76,14 @@ export default function FilterBar({ value, onChange, cities }: {
           <button className={`pill ${chips.length ? "active" : ""}`} aria-expanded={open === "all"} onClick={() => toggle("all")}>
             <Icon name="sliders" size={15} />Filters{chips.length ? <span className="pill-n">{chips.length}</span> : null}
           </button>
-          {open === "all" && panel(["industry", "size", "more"])}
+          {open === "all" && panel(["location", "industry", "size", "more"])}
+        </div>
+
+        <div className="pill-wrap hide-phone">
+          <button className={`pill ${placeLabel !== "Location" ? "active" : ""}`} aria-expanded={open === "location"} onClick={() => toggle("location")}>
+            <Icon name="pin" size={15} />{placeLabel}
+          </button>
+          {open === "location" && panel(["location"])}
         </div>
 
         <div className="pill-wrap hide-phone">

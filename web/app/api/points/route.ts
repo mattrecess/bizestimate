@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
-import { CACHE, mapSimple, mapWhere, parseFilters, relevance, where } from "@/lib/queries";
+import { CACHE, mapSimple, mapWhere, notPublic, parseFilters, relevance, where } from "@/lib/queries";
 
 // Pin label: $1.2M / $850K.
 const shortMoney = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.max(1, Math.round(v / 1e3))}K`);
@@ -12,6 +12,7 @@ export async function GET(req: NextRequest) {
     select id, name, lat, lon, est_revenue_mid, est_value_mid, est_method
     from businesses
     where lat is not null and ${where(f)}   -- launched states only (where); load.py drops out-of-state pins
+      ${f.q || f.showPublic ? sql`` : sql`and ${notPublic}`}   -- public companies only when searched for or asked for, as in the list
     order by ${relevance(f)} est_revenue_mid desc nulls last limit 5000`;
   // A plain map view reads the slim map_points table (a few MB, kept in memory); searches and
   // other filters need the full table, as does any view before the load has built map_points.

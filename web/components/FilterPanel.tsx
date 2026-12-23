@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { money } from "@/lib/format";
 import { SELL_LABELS, type FilterState } from "@/lib/filters";
+import { LAUNCHED, stateName } from "@/lib/states";
 import { blurOnEnter } from "@/lib/touch";
 import Icon from "./Icon";
 import IndustryPicker from "./IndustryPicker";
@@ -18,7 +19,7 @@ const BASIS: [string, string][] = [["reported", "Reported or verified"], ["k401"
 // Filters with their own URL keys; everything else travels together as FilterState.more.
 const OWN: [keyof FilterState, string][] = [["sector", "sector"], ["naics", "naics"], ["city", "city"], ["minRev", "min_rev"], ["maxRev", "max_rev"], ["lender", "lender"]];
 
-export type Section = "industry" | "size" | "more";
+export type Section = "location" | "industry" | "size" | "more";
 
 // A panel of filters edited as a draft and applied together: "Size" and "More" on wide screens, and
 // every section in one sheet on phones.
@@ -35,6 +36,16 @@ export default function FilterPanel({ state, sections, cities, onApply, onClose 
   const [lenders, setLenders] = useState<{ key: string; name: string; count: number }[] | null>(null);
   const showMore = sections.includes("more");
   useEffect(() => { if (showMore) fetch("/api/lenders").then((r) => r.json()).then(setLenders).catch(() => setLenders([])); }, [showMore]);
+  // The chosen state's counties and cities (all states' cities until one is chosen).
+  const st = p.get("st") ?? "";
+  const [places, setPlaces] = useState<{ counties: { county: string; count: number }[]; cities: { city: string; count: number }[] } | null>(null);
+  useEffect(() => {
+    if (!st) { setPlaces(null); return; }
+    let live = true;
+    fetch(`/api/places?state=${st}`).then((r) => r.json()).then((d) => { if (live) setPlaces(d); }).catch(() => {});
+    return () => { live = false; };
+  }, [st]);
+  const cityList = st ? places?.cities ?? [] : cities;
 
   const get = (k: string) => p.get(k) ?? "";
   const set = (changes: Record<string, string>) => setP((old) => {
@@ -46,7 +57,8 @@ export default function FilterPanel({ state, sections, cities, onApply, onClose 
   const SECTION_KEYS: Record<Section, string[]> = {
     industry: ["sector", "naics"],
     size: ["min_rev", "max_rev", "min_value", "max_value", "min_ebitda", "max_ebitda", "min_emp", "max_emp"],
-    more: ["sell", "years", "owner", "phone", "email", "website", "contractor", "lender", "city", "basis", "public", "nonprofit", "x_branch", "x_nonprofit", "x_franchise"],
+    location: ["st", "county", "city"],
+    more: ["sell", "years", "owner", "phone", "email", "website", "contractor", "lender", "basis", "public", "nonprofit", "x_branch", "x_nonprofit", "x_franchise"],
   };
   const reset = () => set(Object.fromEntries(sections.flatMap((s) => SECTION_KEYS[s]).map((k) => [k, ""])));
   const apply = () => {
@@ -100,6 +112,28 @@ export default function FilterPanel({ state, sections, cities, onApply, onClose 
         </div>
       )}
       <div className="panel-body">
+        {sections.includes("location") && (
+          <section>
+            {all && <h3>Location</h3>}
+            <h4>State</h4>
+            <select className="panel-select" value={st} onChange={(e) => set({ st: e.target.value, county: "", city: "" })} aria-label="State">
+              <option value="">All states</option>
+              {[...LAUNCHED].sort((a, b) => stateName(a).localeCompare(stateName(b))).map((s) => <option key={s} value={s}>{stateName(s)}</option>)}
+            </select>
+            <h4>County</h4>
+            <select className="panel-select" value={get("county")} disabled={!st} onChange={(e) => set({ county: e.target.value })} aria-label="County">
+              <option value="">{st ? "Any county" : "Choose a state first"}</option>
+              {get("county") && !places?.counties.some((c) => c.county === get("county")) && <option value={get("county")}>{get("county")}</option>}
+              {places?.counties.map((c) => <option key={c.county} value={c.county}>{c.county} ({c.count.toLocaleString()})</option>)}
+            </select>
+            <h4>City</h4>
+            <select className="panel-select" value={get("city")} onChange={(e) => set({ city: e.target.value })} aria-label="City">
+              <option value="">Any city</option>
+              {get("city") && !cityList.some((c) => c.city === get("city")) && <option value={get("city")}>{get("city")}</option>}
+              {cityList.map((c) => <option key={c.city} value={c.city}>{c.city} ({c.count.toLocaleString()})</option>)}
+            </select>
+          </section>
+        )}
         {sections.includes("industry") && (
           <section>
             <h3>Industry</h3>
@@ -130,12 +164,6 @@ export default function FilterPanel({ state, sections, cities, onApply, onClose 
             <h4>Years in business</h4>{chips("years", YEARS.map((y) => [y, y ? `${y}+` : "Any"]))}
             <h4>Owner &amp; contact</h4>
             <div className="checks">{flag("owner", "Owner known")}{flag("phone", "Has phone")}{flag("email", "Has email")}{flag("website", "Has website")}</div>
-            <h4>City</h4>
-            <select className="panel-select" value={get("city")} onChange={(e) => set({ city: e.target.value })} aria-label="City">
-              <option value="">Any city</option>
-              {get("city") && !cities.some((c) => c.city === get("city")) && <option value={get("city")}>{get("city")}</option>}
-              {cities.map((c) => <option key={c.city} value={c.city}>{c.city} ({c.count.toLocaleString()})</option>)}
-            </select>
             <h4>Lender (PPP and SBA loans){lenderSel.length ? ` · ${lenderSel.length} selected` : ""}</h4>
             <input className="filter-input" placeholder="Find a bank" value={lenderQuery} enterKeyHint="done" onKeyDown={blurOnEnter}
               onChange={(e) => setLenderQuery(e.target.value)} />

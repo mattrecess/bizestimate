@@ -2,6 +2,7 @@
 // short removable chips ("Revenue $1M+ ×").
 import { money } from "./format";
 import { INDUSTRIES } from "./industries";
+import { stateName } from "./states";
 
 export type FilterState = { sector: string; city: string; minRev: string; maxRev: string; sort: string; naics: string; lender: string; more: string };
 
@@ -34,6 +35,8 @@ export function activeChips(f: FilterState, lenderName: (key: string) => string)
   const chips: Chip[] = [];
   if (f.sector) chips.push({ key: "sector", label: f.sector, clear: { sector: "" } });
   if (f.naics) chips.push({ key: "naics", label: industryName(f.naics), clear: { naics: "" } });
+  if (g("st")) chips.push({ key: "st", label: stateName(g("st")), clear: { ...without("st", "county"), city: "" } });
+  if (g("county")) chips.push({ key: "county", label: `${g("county")} County`, clear: without("county") });
   if (f.city) chips.push({ key: "city", label: f.city, clear: { city: "" } });
   if (f.minRev || f.maxRev) chips.push({ key: "rev", label: range(f.minRev, f.maxRev, $, "Revenue"), clear: { minRev: "", maxRev: "" } });
   if (g("min_value") || g("max_value")) chips.push({ key: "value", label: range(g("min_value"), g("max_value"), $, "Value"), clear: without("min_value", "max_value") });

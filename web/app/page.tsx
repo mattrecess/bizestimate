@@ -157,8 +157,11 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [q]);
 
-  // A bank's borrowers are spread across the state, so a lender filter also searches statewide.
-  const fitKey = city || debouncedQ || lender || area ? `${city}|${debouncedQ}|${lender}|${area}` : "";
+  // A bank's borrowers are spread across the state, so a lender filter also searches statewide; a location filter
+  // (state, county, city) moves the map to the matching businesses.
+  const moreP = new URLSearchParams(moreFilters);
+  const place = [moreP.get("st") ?? "", moreP.get("county") ?? ""].join("|");
+  const fitKey = city || debouncedQ || lender || area || place !== "|" ? `${city}|${debouncedQ}|${lender}|${area}|${place}` : "";
   // The table covers the whole state, not just the map's view.
   const statewide = !!fitKey || layout === "table";
 

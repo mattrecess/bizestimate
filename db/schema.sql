@@ -84,6 +84,8 @@ drop index if exists businesses_rev_idx;   -- queries sort "desc nulls last" (re
 create index if not exists businesses_rev_nl_idx on businesses (est_revenue_mid desc nulls last);
 create index if not exists businesses_naics_idx on businesses (naics text_pattern_ops);
 create index if not exists businesses_city_idx on businesses (state, city);
+-- The location filter's county choice (web lib/queries.ts).
+create index if not exists businesses_county_idx on businesses (state, county);
 
 create table if not exists ppp_loans (
   loan_number         text primary key,
