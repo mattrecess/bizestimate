@@ -16,6 +16,11 @@ on:
       modules:
         description: "Optional: only these public-records modules in the records phase (e.g. sec)"
         default: ""
+  # Weekly refresh of the other launched states (etl/rotation.py): each night, the states refreshed longest ago.
+  # 21:23 UTC is clear of the Oklahoma load and public records (09:10 to about 12:30) and GitHub's late
+  # scheduled runs of them, so this never waits in the queue where a newer run could cancel it.
+  schedule:
+    - cron: "23 21 * * *"
 permissions:
   contents: write
 # Shares the data load's queue, so it never runs alongside the Oklahoma load or public records.
@@ -49,10 +54,23 @@ jobs:
           path: data/cache
           key: etl-cache-${{ github.run_id }}
           restore-keys: etl-cache-
+      - name: Pick tonight's states
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = schedule ]; then
+            echo "states=$(python etl/rotation.py pick)" >> "$GITHUB_OUTPUT"
+            echo "phases=records reload" >> "$GITHUB_OUTPUT"
+          else
+            echo "states=${{ inputs.states }}" >> "$GITHUB_OUTPUT"
+            echo "phases=${{ inputs.phases || 'all' }}" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - name: Load pilot states
         run: |
           set -o pipefail
-          for ST in ${{ inputs.states }}; do
+          echo "States: $STATES (phases: $PHASES)"
+          for ST in $STATES; do
             ST=$(echo "$ST" | tr a-z A-Z)
             [ "$ST" = "OK" ] && { echo "Skipping OK: use the data load"; continue; }
             if [ "$PHASES" = all ] || [[ " $PHASES " == *" load "* ]]; then
@@ -70,10 +88,15 @@ jobs:
               echo "##### $ST: second load (matches records and headcounts to the new businesses)"
               PPP_REUSE=1 ./etl/run.sh "$ST" --addresses
             fi
+            # A full refresh (records and reload) counts for the weekly rotation.
+            if [ "$PHASES" = all ] || { [[ " $PHASES " == *" records "* ]] && [[ " $PHASES " == *" reload "* ]] && [ -z "$MODULES" ]; }; then
+              python etl/rotation.py done "$ST"
+            fi
           done 2>&1 | tee "$RUNNER_TEMP/pilot.log"
         env:
           PYTHONUNBUFFERED: "1"
-          PHASES: ${{ inputs.phases || 'all' }}
+          STATES: ${{ steps.pick.outputs.states }}
+          PHASES: ${{ steps.pick.outputs.phases }}
           MODULES: ${{ inputs.modules }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}

@@ -26,7 +26,12 @@ from netutil import urlopen
 # SEC_USER_AGENT secret, e.g. "BizEstimate you@example.com".
 UA = os.environ.get("SEC_USER_AGENT", "").strip()
 LIST = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&State={state}&type=10-K"
-        "&dateb=&owner=include&count=100&start={start}")
+        "&dateb=&owner=include&count=100&start={start}{company}")
+# EDGAR stops paging one listing after about 12,000 rows (Colorado and Texas stopped at "C"), so a capped
+# listing is fetched again in slices by the start of the company name ("A", "B", ... then "BA", "BB", ...).
+PAGE_CAP = 12_000
+SLICE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+MAX_PREFIX = 3
 FACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 REVENUE = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
@@ -85,13 +90,33 @@ def main():
         print("sec: skipped; add a SEC_USER_AGENT secret (\"BizEstimate you@example.com\") to enable", flush=True)
         return
     ciks = {}
-    for start in range(0, 20_000, 100):   # every page: EDGAR lists filers alphabetically
-        html = get(LIST.format(state=state, start=start))
-        found = re.findall(r'CIK=(\d+)[^>]*>\d+</a></td>\s*<td[^>]*>([^<]+)', html)
-        for cik, name in found:
-            ciks[int(cik)] = re.sub(r"\s+", " ", name).strip()
-        if len(found) < 100:
-            break
+
+    def listing(prefix):
+        """Add one listing's filers to ciks; True if EDGAR's paging cap cut it short."""
+        company = f"&company={prefix}" if prefix else ""
+        last = None
+        for start in range(0, PAGE_CAP + 100, 100):   # EDGAR lists filers alphabetically
+            if start >= PAGE_CAP:
+                return True
+            html = get(LIST.format(state=state, start=start, company=company))
+            found = re.findall(r'CIK=(\d+)[^>]*>\d+</a></td>\s*<td[^>]*>([^<]+)', html)
+            page = [cik for cik, _ in found]
+            for cik, name in found:
+                ciks[int(cik)] = re.sub(r"\s+", " ", name).strip()
+            if len(found) < 100:
+                return False
+            if page == last:   # the same page again: past what EDGAR will page through
+                return True
+            last = page
+        return True
+
+    def walk(prefix):
+        if listing(prefix) and len(prefix) < MAX_PREFIX:
+            print(f"sec: listing {prefix or 'all'!r} hit EDGAR's cap at {len(ciks):,}; fetching it by name", flush=True)
+            for ch in SLICE_CHARS:
+                walk(prefix + ch)
+
+    walk("")
     print(f"sec: {len(ciks):,} {state} filers listed", flush=True)
     entities, this_year = {}, time.gmtime().tm_year
 
