@@ -61,3 +61,10 @@ No slimming: the owner chose to keep all the data and pay for memory instead. Ru
 memory should hold the whole database (that is what made Oklahoma-only fast). Move up one Supabase compute
 size per wave, before loading it: about 3 GB for 10 states now (Large, 8 GB, recommended), about 15-16 GB for
 every state (2XL, 32 GB). Check with tools/db_size_check.py (db-probe) after each wave.
+
+## Wave 4 (prep started Dec 23, 2026; hidden until launch)
+Wyoming, South Dakota, North Dakota, Montana, Utah, Mississippi, Kentucky, Alabama, Tennessee, Arizona: about
+34 million people, so roughly 600,000 businesses and 1.5-2 GB more database (3.0 GB now). That keeps the whole
+database inside the Large server's memory (8 GB; about 6 GB for caching). Smallest states first, to catch any
+state-specific problem cheaply. One full pilot run per state (load, records, reload), queued so a run never
+overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same gates as before, then ask to launch.
