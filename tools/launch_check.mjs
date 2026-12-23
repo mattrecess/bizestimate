@@ -2,7 +2,7 @@
 // indexable? Plus response times. Public URLs only; prints counts, names and timings.
 const SITE = process.env.SITE || "https://www.seebitda.com";
 const get = async (u) => { const s = performance.now(); const r = await fetch(SITE + u, { headers: { "user-agent": "seebitda-launch-check" } }); const b = await r.text(); return { status: r.status, body: b, ms: Math.round(performance.now() - s) }; };
-const cities = { MO: ["Kansas City", "-94.65,39.0,-94.45,39.15"], IA: ["Des Moines", "-93.7,41.55,-93.55,41.65"], NE: ["Omaha", "-96.05,41.2,-95.9,41.3"], CO: ["Denver", "-105.05,39.68,-104.9,39.8"], LA: ["New Orleans", "-90.12,29.92,-90.0,30.0"], NM: ["Albuquerque", "-106.7,35.05,-106.55,35.15"] };
+const cities = { TX: ["Houston", "-95.45,29.7,-95.3,29.8"], TXD: ["Dallas", "-96.85,32.75,-96.75,32.82"], TXA: ["Austin", "-97.78,30.25,-97.7,30.3"] };
 for (const [st, [city, bbox]] of Object.entries(cities)) {
   await get(`/api/points?bbox=${bbox}`); const pts = await get(`/api/points?bbox=${bbox}`); const okc = await get("/api/points?bbox=-97.7,35.3,-97.3,35.6"); console.log(`  (Oklahoma City points for comparison: ${okc.ms} ms, ${okc.body.length} bytes)`);
   const list = await get(`/api/businesses?bbox=${bbox}`);
