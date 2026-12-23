@@ -55,3 +55,9 @@ sitemaps or IndexNow, and its pages carry noindex.
 - Database 1.7 GB → 2.8 GB, past the ~2 GB of server memory. Medians stayed close to before (home 33-67 ms, business pages 37-50 ms), but the first read of anything not recently used is slower (a city's list 1-3 s, a sitemap count 28 s before caching).
 - Fixed on the way: drop four unused indexes (172 MB); analyze right after the upsert (bank links ran 45 min into a timeout on a first load); SEC lookups 4 at a time under 10 req/s and retries on 5xx; checks.py compared revenue as a float and skipped the index; search page ranks only the 300 biggest matches for broad words; sitemap counts and blocks cached for a day.
 - Open: EDGAR's company list stops at 12,100 entries per state (Colorado and Texas filers after "C" are missed); the SEC records for Texas apply on its next reload; slim map_points / ppp_loans before more states.
+
+## Scaling decision (Dec 23)
+No slimming: the owner chose to keep all the data and pay for memory instead. Rule: the database server's
+memory should hold the whole database (that is what made Oklahoma-only fast). Move up one Supabase compute
+size per wave, before loading it: about 3 GB for 10 states now (Large, 8 GB, recommended), about 15-16 GB for
+every state (2XL, 32 GB). Check with tools/db_size_check.py (db-probe) after each wave.
