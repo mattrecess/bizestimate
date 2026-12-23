@@ -13,6 +13,9 @@ on:
       phases:
         description: "Which steps: all, or any of load records reload (a big state like Texas runs them as separate runs to stay under 6 hours)"
         default: all
+      modules:
+        description: "Optional: only these public-records modules in the records phase (e.g. sec)"
+        default: ""
 permissions:
   contents: write
 # Shares the data load's queue, so it never runs alongside the Oklahoma load or public records.
@@ -58,7 +61,7 @@ jobs:
             fi
             if [ "$PHASES" = all ] || [[ " $PHASES " == *" records "* ]]; then
               echo "##### $ST: free public records"
-              for m in $(grep -v '^#' etl/sources.txt | grep -v ' paid' | awk '{print $1}' | grep -v -x -e owner_contacts -e email_patterns); do
+              for m in ${MODULES:-$(grep -v '^#' etl/sources.txt | grep -v ' paid' | awk '{print $1}' | grep -v -x -e owner_contacts -e email_patterns)}; do
                 echo "=== $m"
                 python "etl/$m.py" --state "$ST" || echo "$m failed (non-fatal)"
               done
@@ -71,6 +74,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           PHASES: ${{ inputs.phases || 'all' }}
+          MODULES: ${{ inputs.modules }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}

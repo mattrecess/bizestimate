@@ -11,6 +11,7 @@ import json
 import os
 import re
 import threading
+import urllib.error
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -47,8 +48,15 @@ def get(url):
         _next[0] = max(_next[0], time.monotonic()) + 0.12
     if wait > 0:
         time.sleep(wait)
-    with urlopen(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"}, timeout=120) as r:
-        return r.read().decode("utf-8", "replace")
+    # EDGAR's company list answers 504 now and then deep into a big state's pages (Texas): retry those.
+    for attempt in range(4):
+        try:
+            with urlopen(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"}, timeout=120) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == 3:
+                raise
+            time.sleep(10 * (attempt + 1))
 
 
 def annual(facts, names):
