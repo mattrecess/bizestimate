@@ -10,7 +10,21 @@ import { extrasFor, type Extras } from "./extras";
 export type TopRow = { id: string; name: string; city: string | null; naics: string | null; industry: string | null;
   owner_name: string | null; est_revenue_mid: string; est_ebitda_mid: string | null; est_value_mid: string; extras?: Extras };
 
-const EXCLUDE_NAME = /\b(NATION|TRIBE|TRIBAL|CASINO|GAMING|COOPERATIVE|CO-OP|MUTUAL|AUTHORITY|BANCORP|BANCORPORATION|BANCSHARES|HOLDINGS?|INTERESTS|FAMILY LIMITED PARTNERSHIP|PROPERTIES)\b/i;
+const EXCLUDE_NAME = /\b(NATION|TRIBE|TRIBAL|CASINO|GAMING|COOPERATIVE|CO-OP|MUTUAL|AUTHORITY|BANCORP|BANCORPORATION|BANCSHARES|HOLDINGS?|INTERESTS|FAMILY LIMITED PARTNERSHIP|PROPERTIES|BRANCH|TEAMSTERS|BROTHERHOOD|UNION|B\.V\.|GMBH|S\.A\.|NORTH AMERICA|US COMPANY|BOYS'? HOME)\b|\(U\.?S\.?A?\.?\)/i;
+
+// Public companies (etl/public_companies.py: everything with a US stock ticker), by the first two significant
+// words of the name, so a listed parent's subsidiary under a slightly different name drops out too
+// ("Spirit Aerosystems Incorporated" / "SPIRIT AEROSYSTEMS HOLDINGS"). Kept in step with key() there.
+const SKIP = new Set(["THE", "INC", "LLC", "CO", "CORP", "CORPORATION", "USA", "COMPANY", "INCORPORATED", "LTD", "PLC", "HOLDINGS",
+  "HOLDING", "GROUP", "LP", "SA", "NV", "AG", "SE"]);
+export const publicKey = (name: string) => {
+  const w = name.toUpperCase().replace(/[^A-Z0-9 ]/g, " ").split(/\s+/).filter((x) => x.length > 1 && !SKIP.has(x));
+  return w.length >= 2 ? w.slice(0, 2).join(" ") : (w[0]?.length >= 4 ? w[0] : null);
+};
+async function publicKeys(): Promise<Set<string>> {
+  const rows = await sql<{ key: string }[]>`select key from public_companies`.catch(() => [] as { key: string }[]);
+  return new Set(rows.map((r) => r.key));
+}
 
 async function tables() {
   await sql`create table if not exists top100_hidden (id bigint primary key, hidden_at timestamptz not null default now())`;
@@ -27,13 +41,16 @@ export async function topCompanies(state = "OK"): Promise<TopRow[]> {
       and not (coalesce(b.naics, '') ~ '^(551|92|813|5221|622|5241)')
       and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'irs990'))
       and not exists (select 1 from top100_hidden h where h.id = b.id)
-    order by b.est_value_mid desc limit 300`;
+    order by b.est_value_mid desc limit 500`;
+  const listed = await publicKeys();
   // The same company under two listings ("CHANDLER USA, INC." / "CHANDLER (U.S.A.), INC."): keep the first.
   const key = (n: string) => n.toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !["THE", "INC", "LLC", "CO", "CORP", "USA", "COMPANY"].includes(w)).slice(0, 2).join(" ");
   const seen = new Set<string>();
   const out: TopRow[] = [];
   for (const r of rows) {
     if (EXCLUDE_NAME.test(r.name)) continue;
+    const pk = publicKey(r.name);
+    if (pk && listed.has(pk)) continue;
     const k = key(r.name);
     if (seen.has(k)) continue;
     seen.add(k);
@@ -69,11 +86,14 @@ export async function likelySellers(state = "OK"): Promise<SellerRow[]> {
       and not b.is_nonprofit and not b.is_individual and coalesce(b.est_method, '') <> 'branch'
       and not (coalesce(b.naics, '') ~ '^(551|92|813|5221|622|5241)')
       and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'irs990'))
-    order by (to_jsonb(b) ->> 'sell_score')::int desc, b.est_value_mid desc nulls last limit 300`;
+    order by (to_jsonb(b) ->> 'sell_score')::int desc, b.est_value_mid desc nulls last limit 500`;
+  const listed = await publicKeys();
   const out: SellerRow[] = [];
   const seen = new Set<string>();
   for (const r of rows) {
     if (EXCLUDE_NAME.test(r.name)) continue;
+    const pk = publicKey(r.name);
+    if (pk && listed.has(pk)) continue;
     const k = r.name.toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter((w) => w.length > 1).slice(0, 2).join(" ");
     if (seen.has(k)) continue;
     seen.add(k);

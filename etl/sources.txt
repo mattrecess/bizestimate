@@ -6,6 +6,7 @@ irs990_people
 banks
 ncua
 sec
+public_companies   (every company with a stock ticker, for the private-company lists to leave out; free)
 sba_loans
 contracts
 # state_payments   (off: the published tables are almost all payments between public bodies)
