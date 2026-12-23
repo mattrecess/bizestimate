@@ -118,19 +118,21 @@ def chain_sites(cur):
     """{domain: the franchisor's or chain's own biz_key (or None)} for websites shared by several listed businesses in
     any state. Those are franchise or chain locations: the people on that site (founder, team) are the chain's, not
     the location owner's. The chain's own business is the largest one whose name starts with the site's name."""
-    cur.execute("""select website, biz_key, name, coalesce(est_revenue_mid, 0) from businesses
-                   where coalesce(website, '') <> '' and not is_individual and coalesce(est_method, '') <> 'branch'""")
+    cur.execute("""select website, biz_key, name, coalesce(est_revenue_mid, 0), coalesce(est_method, '') from businesses
+                   where coalesce(website, '') <> '' and not is_individual and est_method is distinct from 'branch'""")
     groups = {}
-    for site, key, name, rev in cur.fetchall():
+    for site, key, name, rev, method in cur.fetchall():
         d = site_domain(site)
+        # The chain's own company has records of its own (retirement plan, reported figures), not an industry average
+        # like its look-alike locations ("Chester's Chicken" x14).
         if d and d not in _PLATFORMS:
-            groups.setdefault(d, []).append((key, name or "", float(rev)))
+            groups.setdefault(d, []).append((key, name or "", float(rev) if method != "industry_average" else -1.0))
     out = {}
     for d, rows in groups.items():
         if len(rows) < CHAIN_MIN:
             continue
         stem = re.sub(r"[^a-z0-9]", "", d.split(".")[0])
-        own = [r for r in rows if len(stem) >= 4 and re.sub(r"[^a-z0-9]", "", r[1].lower()).startswith(stem)]
+        own = [r for r in rows if len(stem) >= 4 and r[2] >= 0 and re.sub(r"[^a-z0-9]", "", r[1].lower()).startswith(stem)]
         out[d] = max(own, key=lambda r: r[2])[0] if own else None
     return out
 
@@ -370,7 +372,6 @@ def apply_signals(cur, state):
     import datetime
     this_year = datetime.date.today().year
     chains = chain_sites(cur)
-    people = chain_people(cur, chains)
     cur.execute("""
         select b.biz_key, b.owner_name, b.owner_title, b.is_nonprofit, coalesce(b.est_method, ''), b.name, b.website,
                (select jsonb_object_agg(s.source, s.data) from business_sources s where s.biz_key = b.biz_key),
@@ -388,10 +389,9 @@ def apply_signals(cur, state):
         for key, owner, title, nonprofit, method, name, website, src, heads, old, deal in rows:
             src = {**(src or {}), **({"deal": deal} if deal else {})}
             loc = chain_location(key, website, chains, src)
-            founder = (src.get("website_profile") or {}).get("founder")
             row = {"owner_name": owner, "owner_title": title, "is_nonprofit": nonprofit, "est_method": method, "name": name,
-                   # the chain's site describes the chain: its founder and age don't belong to this location
-                   "chain": loc and (not (founder or owner) or chain_person(website, founder or owner, people)),
+                   # the chain's (or insurer's) site describes the chain: its founder, team and age aren't this location's
+                   "chain": loc,
                    # a shared website's registration date is the chain's (or insurer's), never this location's age
                    "shared_site": loc}
             score, signals = sell_signals(row, src, [tuple(h) for h in heads or []], this_year)
