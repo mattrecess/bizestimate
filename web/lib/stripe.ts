@@ -85,7 +85,7 @@ export async function proPriceId(): Promise<string> {
   let id = found.data[0]?.id;
   if (!id) {
     const product = await stripe<{ id: string }>("POST", "products", { name: "SeeBITDA Pro",
-      description: "Full tables, Excel export, unlimited owner searches, and owner contact info for Oklahoma private companies." });
+      description: "Full tables, Excel export, unlimited owner searches, and owner contact info for private companies in every state SeeBITDA covers." });
     const price = await stripe<{ id: string }>("POST", "prices", { product: product.id, currency: "usd", unit_amount: PRO_PRICE_CENTS,
       "recurring[interval]": "month", lookup_key: LOOKUP_KEY, nickname: "Pro monthly" });
     id = price.id;

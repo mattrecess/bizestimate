@@ -46,7 +46,7 @@ export default function Methodology() {
         </div>
         <div className="section">
           <h2>Businesses without a PPP loan</h2>
-          <p>Many businesses never took a PPP loan. We list those from Overture Maps&apos; open business directory
+          <p>Many businesses never took a PPP loan. In Oklahoma we list those from Overture Maps&apos; open business directory
             (skipping any already in the loan data), marked <strong>Industry avg</strong>. With no business-specific
             data, their figures are the typical estimated revenue of PPP businesses in the same industry in Oklahoma:
             the middle value, with a range covering the middle half. They say nothing about that particular business.</p>

@@ -8,8 +8,8 @@ import { industryFactor, sizeMultiple } from "@/lib/valuation";
 
 export const revalidate = 86400;
 export const metadata = {
-  title: "What's my business worth? Free Oklahoma business valuation calculator | SeeBITDA",
-  description: "Estimate what your Oklahoma business is worth from its revenue and EBITDA, using the sale multiples buyers pay for companies your size in your industry.",
+  title: "What's my business worth? Free business valuation calculator | SeeBITDA",
+  description: "Estimate what your business is worth from its revenue and EBITDA, using the sale multiples buyers pay for companies your size in your industry.",
   alternates: { canonical: "/value-my-business" },
 };
 
@@ -74,7 +74,7 @@ export default async function ValueMyBusiness({ searchParams }: { searchParams: 
     <>
       <main className="page landing">
         <h1>What&apos;s my business worth?</h1>
-        <p className="lede">A quick estimate from your revenue and EBITDA, using what buyers typically pay for Oklahoma
+        <p className="lede">A quick estimate from your revenue and EBITDA, using what buyers typically pay for private
           companies your size in your industry. Nothing you type is saved or sent anywhere.</p>
         <ValueCalculator industries={list} initial={{ industry: p.industry ?? "", revenue: p.revenue ?? "", ebitda: p.ebitda ?? "" }} />
         <div className="section">
