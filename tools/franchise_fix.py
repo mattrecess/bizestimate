@@ -11,8 +11,28 @@ import enrich  # noqa: E402
 from load import database_url  # noqa: E402
 from states import launched  # noqa: E402
 
+from website_profile import CACHE, own_staff  # noqa: E402
+
 with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
     cur.execute("set statement_timeout = '30min'")
+    # First put back Oklahoma's website readings from their saved copies (no AI calls), undoing an earlier, broader
+    # version of this fix; apply_owners then refills owners from them under the current rule. Counts only.
+    cache = enrich.state_get(cur, CACHE, {})
+    cur.execute("""select biz_key, website from businesses
+                   where state = 'OK' and coalesce(website, '') <> '' and not is_individual""")
+    out = {}
+    for key, site in cur.fetchall():
+        hit = dict(cache.get(site.strip()) or {})
+        if hit.get("team"):
+            hit["team"] = [t for t in hit["team"] if own_staff(t["title"])] or None
+            if not hit["team"]:
+                hit.pop("team")
+        if hit:
+            out[key] = hit
+    with conn.transaction():
+        enrich.save(cur, "OK", "website_profile", out)
+    print(f"website readings restored from saved copies: {len(out):,}", flush=True)
+    print("chain people:", sum(len(v) for v in enrich.chain_people(cur, enrich.chain_sites(cur)).values()))
     chains = enrich.chain_sites(cur)
     print(f"chain/franchisor websites (shared by {enrich.CHAIN_MIN}+ businesses): {len(chains):,}; "
           f"with the chain's own business identified: {sum(1 for v in chains.values() if v):,}")
@@ -34,6 +54,6 @@ with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
     cur.execute("""select regexp_replace(sig, '[0-9]+', 'N', 'g'), count(*) from businesses b, jsonb_array_elements_text(b.sell_signals) sig
                    where b.state = 'OK' and b.sell_score >= 40 group by 1 order by 2 desc limit 6""")
     print("OK likely-seller signals now:", cur.fetchall())
-    cur.execute("""select name, sell_signals from businesses where state = 'OK' and sell_score >= 40
+    cur.execute("""select name, sell_score from businesses where state = 'OK' and sell_score >= 40
                    and (name ilike '%%ted''s%%' or name ilike '%%mazzio%%' or name ilike '%%carl''s jr%%' or name ilike '%%chester%%') limit 10""")
     print("chain names still listed in OK:", cur.fetchall())

@@ -135,6 +135,41 @@ def chain_sites(cur):
     return out
 
 
+def chain_people(cur, chains):
+    """{domain: names} of people who show up for 2+ businesses sharing one chain website (as owner, founder or
+    team): the chain's people (Ted's Cafe's founder on every location), not one location's owner. An insurance
+    agent's own page on the insurer's site names a different person at each agency, so it isn't affected."""
+    cur.execute("""select b.website, b.owner_name, s.data from businesses b
+                   left join business_sources s on s.biz_key = b.biz_key and s.source = 'website_profile'
+                   where coalesce(b.website, '') <> '' and not b.is_individual""")
+    seen = {}
+    for site, owner, prof in cur.fetchall():
+        d = site_domain(site)
+        if d not in chains:
+            continue
+        prof = prof or {}
+        names = {_name_key(n) for n in [owner, prof.get("founder"), *[t.get("name") for t in prof.get("team") or []]] if n}
+        for n in names - {None}:
+            seen.setdefault((d, n), 0)
+            seen[(d, n)] += 1
+    out = {}
+    for (d, n), c in seen.items():
+        if c >= 2:
+            out.setdefault(d, set()).add(n)
+    return out
+
+
+def _name_key(name):
+    p = _parts(name)
+    return f"{p[0]} {p[1]}" if p else None
+
+
+def chain_person(website, name, people):
+    """This name is one of the chain's people on this business's (shared) website."""
+    d = site_domain(website)
+    return bool(name and d in people and _name_key(name) in people[d])
+
+
 def chain_location(key, website, chains, src=None):
     """A franchise or chain location: SBA records it as a franchise, or it shares a chain's website (and isn't the
     chain's own business)."""
@@ -153,15 +188,14 @@ def apply_owners(cur, state):
     """Fill in owners we don't have from people found since the load: the company's own website
     (website_profile team) and Google search results (owner_search). Never overwrites an owner."""
     chains = chain_sites(cur)
+    people = chain_people(cur, chains)
     cur.execute("""
         select b.biz_key, s.source, s.data, b.website from businesses b
         join business_sources s on s.biz_key = b.biz_key and s.source in ('owner_search', 'owner_lookup', 'website_profile', 'people_search')
         where b.state = %s and coalesce(b.owner_name, '') = ''""", (state,))
     best = {}
     for key, source, data, website in cur.fetchall():
-        # A franchise location's website is the chain's: its team is the chain's people, not this location's owner.
-        if source in ("website_profile", "people_search") and chain_location(key, website, chains):
-            continue
+        own_site = not chain_location(key, website, chains)
         # owner_lookup: the site's "Search the web for the owner" button (web/app/api/owner-search).
         if source in ("owner_search", "owner_lookup") and data.get("name"):
             cands = [(-1, data["name"], data.get("title") or "Owner", data.get("url"))]   # asked for the owner directly
@@ -172,6 +206,8 @@ def apply_owners(cur, state):
         for c in cands:
             if is_broker(c[3]):
                 continue   # nothing taken from a contact-data broker's page (brokers.py)
+            if not own_site and chain_person(website, c[1], people):
+                continue   # a franchise location: the chain's founder or team, shown on every location's site
             if key not in best or c[0] < best[key][0]:
                 best[key] = c
     cur.executemany("update businesses set owner_name = %s, owner_title = %s, owner_source = %s where biz_key = %s",
@@ -179,19 +215,20 @@ def apply_owners(cur, state):
     print(f"Owners filled from websites and search results: {len(best):,}", flush=True)
     # Owners taken earlier from a chain's website for one of its franchise locations (the chain's founder or CEO shown
     # as each location's owner) are removed.
-    cur.execute("""select biz_key, website, owner_source from businesses
-                   where state = %s and coalesce(owner_name, '') <> '' and coalesce(owner_source, '') <> ''""", (state,))
-    wrong = [(k,) for k, site, source in cur.fetchall()
-             if chain_location(k, site, chains) and site_domain(source) == site_domain(site)]
+    cur.execute("""select biz_key, website, owner_name from businesses
+                   where state = %s and coalesce(owner_name, '') <> '' and coalesce(website, '') <> ''
+                     and biz_key not in (select biz_key from known_owners)""", (state,))
+    wrong = [(k,) for k, site, name in cur.fetchall() if chain_location(k, site, chains) and chain_person(site, name, people)]
     cur.executemany("update businesses set owner_name = null, owner_title = null, owner_source = null where biz_key = %s", wrong)
     if wrong:
         print(f"Owners removed (the chain's people, on a franchise location): {len(wrong):,}", flush=True)
     # The same for what the website reading kept for a franchise location: the chain's founder, team and founding year
     # (its description of what the business does still fits the location).
-    cur.execute("""select b.biz_key, b.website from businesses b join business_sources s on s.biz_key = b.biz_key
+    cur.execute("""select b.biz_key, b.website, s.data ->> 'founder' from businesses b join business_sources s on s.biz_key = b.biz_key
                    where b.state = %s and s.source = 'website_profile'
                      and (s.data ? 'founder' or s.data ? 'team' or s.data ? 'founded_year')""", (state,))
-    locs = [(k,) for k, site in cur.fetchall() if chain_location(k, site, chains)]
+    locs = [(k,) for k, site, founder in cur.fetchall()
+            if chain_location(k, site, chains) and (not founder or chain_person(site, founder, people))]
     cur.executemany("""update business_sources set data = data - 'founder' - 'team' - 'founded_year'
                        where biz_key = %s and source = 'website_profile'""", locs)
     if locs:
@@ -232,11 +269,12 @@ SELL_POINTS = {"age40": 30, "age25": 22, "age15": 12, "founder": 20, "no_success
                "next_gen": -10, "sold": -40}
 
 
-def _years_in_business(src, chain=False):
-    """Earliest year a record shows the business existed. For a franchise or chain location, nothing from the chain's
-    website counts (its founding year and domain registration are the chain's, not this location's)."""
+def _years_in_business(src, shared_site=False, chain=False):
+    """Earliest year a record shows the business existed. On a website several businesses share, its registration date
+    is the chain's or the insurer's, not this location's; on a franchise location, nor is the founding year its site
+    gives."""
     founded = src.get("founded") or {}
-    if chain:
+    if shared_site:
         ev = {k: v for k, v in (founded.get("evidence") or {}).items() if k != "Website registered"}
         founded = {"year": min(ev.values())} if ev else {}
     years = [y for y in (founded.get("year"), (src.get("fdic") or {}).get("founded"),
@@ -274,7 +312,7 @@ def sell_signals(row, src, headcounts, this_year):
     if row["is_nonprofit"] or row["est_method"] == "branch" or src.get("sec") or src.get("fdic") or src.get("ncua") or src.get("irs990"):
         return None, []
     points, signals = 0, []
-    founded = _years_in_business(src, row.get("chain"))
+    founded = _years_in_business(src, row.get("shared_site"), row.get("chain"))
     age = this_year - founded if founded else None
     if age is not None:
         key = "age40" if age >= 40 else "age25" if age >= 25 else "age15" if age >= 15 else None
@@ -332,6 +370,7 @@ def apply_signals(cur, state):
     import datetime
     this_year = datetime.date.today().year
     chains = chain_sites(cur)
+    people = chain_people(cur, chains)
     cur.execute("""
         select b.biz_key, b.owner_name, b.owner_title, b.is_nonprofit, coalesce(b.est_method, ''), b.name, b.website,
                (select jsonb_object_agg(s.source, s.data) from business_sources s where s.biz_key = b.biz_key),
@@ -348,8 +387,13 @@ def apply_signals(cur, state):
     with cur.copy("copy sell_stage (biz_key, score, signals) from stdin") as cp:
         for key, owner, title, nonprofit, method, name, website, src, heads, old, deal in rows:
             src = {**(src or {}), **({"deal": deal} if deal else {})}
+            loc = chain_location(key, website, chains, src)
+            founder = (src.get("website_profile") or {}).get("founder")
             row = {"owner_name": owner, "owner_title": title, "is_nonprofit": nonprofit, "est_method": method, "name": name,
-                   "chain": chain_location(key, website, chains, src)}
+                   # the chain's site describes the chain: its founder and age don't belong to this location
+                   "chain": loc and (not (founder or owner) or chain_person(website, founder or owner, people)),
+                   # a shared website's registration date is the chain's (or insurer's), never this location's age
+                   "shared_site": loc}
             score, signals = sell_signals(row, src, [tuple(h) for h in heads or []], this_year)
             counts["scored"] += score is not None
             counts["high"] += (score or 0) >= 40
