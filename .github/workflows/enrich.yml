@@ -71,6 +71,7 @@ jobs:
             export WEBSITE_PROFILE_LIMIT=${WEBSITE_PROFILE_LIMIT:-300}   # quick runs are small pilots
           fi
           ST="${{ inputs.state || 'OK' }}"
+          export ETL_STATE="$ST"   # state-specific figures (etl/states.py current())
           if [ "$ST" != "OK" ]; then
             # Other states: free public records only. Paid steps are skipped and their keys removed.
             echo "Free steps only for $ST"

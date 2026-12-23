@@ -63,7 +63,7 @@ jobs:
               echo "##### $ST: free public records"
               for m in ${MODULES:-$(grep -v '^#' etl/sources.txt | grep -v ' paid' | awk '{print $1}' | grep -v -x -e owner_contacts -e email_patterns)}; do
                 echo "=== $m"
-                python "etl/$m.py" --state "$ST" || echo "$m failed (non-fatal)"
+                ETL_STATE="$ST" python "etl/$m.py" --state "$ST" || echo "$m failed (non-fatal)"
               done
             fi
             if [ "$PHASES" = all ] || [[ " $PHASES " == *" reload "* ]]; then

@@ -16,13 +16,22 @@ import json
 import os
 import time
 
+import states
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, "..", "data", "cache", "adjust.json")
+CACHE_DIR = os.path.join(HERE, "..", "data", "cache")
+
+
+def cache_path(state):
+    """One file per state: each state's own job growth. (A single shared file gave every state Oklahoma's.)"""
+    return os.path.join(CACHE_DIR, "adjust.json" if state == "OK" else f"adjust_{state.lower()}.json")
+
+
 REFRESH_DAYS = 30
 BASE_YEAR = 2020                         # PPP headcounts
 FRED_CPI = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"
 CBP = "https://api.census.gov/data/{year}/cbp?get=EMP,NAICS2017&for=state:{fips}&NAICS2017=*"
-STATE_FIPS = {"OK": "40"}
+STATE_FIPS = states.FIPS
 GROWTH_BOUNDS = (0.7, 1.6)
 MIN_BASE_EMPLOYMENT = 500                # smaller industries are too noisy to use
 # CPI-U annual averages (1982-84 = 100).
@@ -78,17 +87,20 @@ def fetch(state="OK"):
             print(f"adjust: {state} employment growth {BASE_YEAR}-{latest} for {len(out['growth']):,} industries", flush=True)
         except Exception as e:  # noqa: BLE001
             print(f"adjust: County Business Patterns unavailable; no growth adjustment ({e!r})", flush=True)
-    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-    with open(CACHE + ".tmp", "w") as f:
+    cache = cache_path(state)
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    with open(cache + ".tmp", "w") as f:
         json.dump(out, f)
-    os.replace(CACHE + ".tmp", CACHE)
+    os.replace(cache + ".tmp", cache)
 
 
 class Adjust:
-    def __init__(self):
+    def __init__(self, state=None):
+        self.state = (state or states.current()).upper()
+        cache = cache_path(self.state)
         self.data = {"cpi": dict(CPI_FALLBACK), "growth": {}}
-        if os.path.exists(CACHE):
-            with open(CACHE) as f:
+        if os.path.exists(cache):
+            with open(cache) as f:
                 d = json.load(f)
             d["cpi"] = {int(k): v for k, v in d["cpi"].items()}
             self.data = d
@@ -100,7 +112,7 @@ class Adjust:
         return round(self.now / then, 3) if then else 1.0
 
     def growth(self, naics):
-        """Oklahoma employment in the industry now vs 2020 (most specific level published)."""
+        """The state's employment in the industry now vs 2020 (most specific level published)."""
         code = str(naics or "")
         for n in range(min(len(code), 6), 1, -1):
             g = self.data["growth"].get(code[:n])
@@ -115,6 +127,8 @@ if __name__ == "__main__":
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--state", default="OK")
     args = ap.parse_args()
+    st = args.state.upper()
+    CACHE = cache_path(st)
     if args.fetch:
         cached = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
         fresh = os.path.exists(CACHE) and time.time() - os.path.getmtime(CACHE) < REFRESH_DAYS * 86400
@@ -122,8 +136,8 @@ if __name__ == "__main__":
         if fresh and (cached.get("growth") or not os.environ.get("CENSUS_API_KEY")):
             print("adjust: cache is recent; skipping download", flush=True)
         else:
-            fetch(args.state.upper())
-    a = Adjust()
+            fetch(st)
+    a = Adjust(st)
     print(f"  inflation 2019 -> now: {a.inflation(2019)}, 2022 -> now: {a.inflation(2022)}")
     for code in ("561730", "562991", "423320", "423430", "238220", "722511"):
         print(f"  growth {code}: {a.growth(code)}")

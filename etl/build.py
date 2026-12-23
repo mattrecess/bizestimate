@@ -212,7 +212,7 @@ def main():
     src = os.path.join(DATA_DIR, f"ppp_{args.state.lower()}.csv")
     bench_all = load_benchmarks()
     margins = Margins()
-    adjust = Adjust()
+    adjust = Adjust(args.state)
     sizes = SizeFactors()
     fixes = naics_overrides()
     if fixes:

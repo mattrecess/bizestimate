@@ -16,6 +16,7 @@ import os
 import re
 import sys
 
+import states
 from netutil import urlopen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -110,7 +111,7 @@ def _num(v):
         return None
 
 
-STATE_FIPS = {"OK": "40", "TX": "48", "KS": "20", "AR": "05", "MO": "29"}
+STATE_FIPS = states.FIPS   # every state (it listed only five, so the rest fell back to national figures)
 MIN_STATE_EMPLOYEES = 300   # below this a state's figure for an industry is too thin to trust
 
 

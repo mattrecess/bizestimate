@@ -19,12 +19,20 @@ import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 
+import states
 from matching import name_score, name_tokens, normalize_street, parse_address, street_core
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "..", "data")
 BUCKET = "overturemaps-us-west-2"
-BOUNDS = {"OK": (-103.1, 33.6, -94.4, 37.1)}   # west, south, east, north
+
+
+def bounds(state):
+    """(west, south, east, north) for the state, from states.py (every state, not only Oklahoma: other
+    states failed here with KeyError and kept street-level pins)."""
+    south, north, west, east = states.bbox(state)
+    return west, south, east, north
+
 SNAP_METERS = 80          # max distance from a street point to a building edge (parking lots)
 NEIGHBOUR_SPAN = 200      # max house-number gap to interpolate between neighbours
 MIN_BUILDING_M2 = 60      # ignore sheds and carports
@@ -60,7 +68,7 @@ def load_layers(state):
     """Return (release, addresses, buildings, places tables), downloading once per release."""
     fs = _fs()
     release = os.environ.get("OVERTURE_RELEASE") or latest_release(fs)
-    bounds = BOUNDS[state]
+    box = bounds(state)
     os.makedirs(DATA_DIR, exist_ok=True)
     addr_path = os.path.join(DATA_DIR, f"overture_{state.lower()}_addresses_{release}.parquet")
     bld_path = os.path.join(DATA_DIR, f"overture_{state.lower()}_buildings_{release}.parquet")
@@ -69,14 +77,14 @@ def load_layers(state):
         t = _fetch(fs, release, "addresses", "address", {
             "number": pc.field("number"), "street": pc.field("street"), "postcode": pc.field("postcode"),
             "lon": pc.field("bbox", "xmin"), "lat": pc.field("bbox", "ymin"),
-        }, bounds, pc.field("country") == "US")
+        }, box, pc.field("country") == "US")
         pq.write_table(t, addr_path)
     if not os.path.exists(bld_path):
         print(f"Overture {release}: downloading {state} building footprints…", flush=True)
         t = _fetch(fs, release, "buildings", "building", {
             "xmin": pc.field("bbox", "xmin"), "xmax": pc.field("bbox", "xmax"),
             "ymin": pc.field("bbox", "ymin"), "ymax": pc.field("bbox", "ymax"),
-        }, bounds)
+        }, box)
         pq.write_table(t, bld_path)
     places_path = os.path.join(DATA_DIR, f"overture_{state.lower()}_places_v5_{release}.parquet")
     if not os.path.exists(places_path):
@@ -94,7 +102,7 @@ def load_layers(state):
             "locality": pc.struct_field(pc.list_element(pc.field("addresses"), 0), "locality"),
             "region": pc.struct_field(pc.list_element(pc.field("addresses"), 0), "region"),
             "lon": pc.field("bbox", "xmin"), "lat": pc.field("bbox", "ymin"),
-        }, bounds)
+        }, box)
         pq.write_table(t, places_path)
     return release, pq.read_table(addr_path), pq.read_table(bld_path), pq.read_table(places_path)
 
@@ -106,11 +114,17 @@ def _meters(lat):
 class BuildingIndex:
     CELL = 0.001  # degrees, ~100 m
 
-    def __init__(self, table):
+    def __init__(self, table, near=None):
+        """near: cells (as from cell_of) to keep buildings for; None keeps all. A big state has tens of millions
+        of footprints, far more than fit in memory as Python objects, and only those near a business matter."""
         self.cells = defaultdict(list)
         cols = [table.column(c).to_pylist() for c in ("xmin", "xmax", "ymin", "ymax")]
         kept = 0
         for x0, x1, y0, y1 in zip(*cols):
+            if near is not None and not any((cx, cy) in near
+                                            for cx in range(int(x0 // self.CELL), int(x1 // self.CELL) + 1)
+                                            for cy in range(int(y0 // self.CELL), int(y1 // self.CELL) + 1)):
+                continue
             mx, my = _meters(y0)
             if (x1 - x0) * mx * (y1 - y0) * my < MIN_BUILDING_M2:
                 continue
@@ -262,39 +276,55 @@ def place(state, rows):
     had no match; the ZIP centre is only used to search for same-name places nearby.
     """
     release, addr_tbl, bld_tbl, places_tbl = load_layers(state)
-    addresses, buildings, places = AddressIndex(addr_tbl), BuildingIndex(bld_tbl), PlaceIndex(places_tbl)
-    out, counts = {}, defaultdict(int)
+    addresses, places = AddressIndex(addr_tbl), PlaceIndex(places_tbl)
+    del addr_tbl
+    # First pass, without buildings: each business's candidate point(s). Then only the footprints near those
+    # points are indexed (Texas has tens of millions), and the second pass snaps to them as before.
+    plans = []
     for biz_key, name, address, zip5, s_lat, s_lon, street_level in rows:
         parsed = parse_address(address)
-        if parsed:
-            hit = addresses.find(parsed[0], parsed[1], zip5)
-            if hit:
-                snapped = buildings.snap(*hit, max_m=15) or hit
-                out[biz_key] = (snapped[0], snapped[1], "rooftop", None, None)
-                counts["exact address point"] += 1
+        hit = addresses.find(parsed[0], parsed[1], zip5) if parsed else None
+        if hit:
+            plans.append((biz_key, "rooftop", hit, None, None))
+            continue
+        hit = places.find(name, s_lat, s_lon, None if street_level else zip5) if s_lat is not None else None
+        if hit:
+            plans.append((biz_key, "place", (hit[0], hit[1]), hit[2], hit[3]))
+            continue
+        guess = addresses.interpolate(parsed[0], parsed[1], zip5) if parsed else None
+        street = (s_lat, s_lon) if s_lat is not None and street_level else None
+        plans.append((biz_key, "building", guess, street, None))
+    reach = int(math.ceil(SNAP_METERS / 111_000 / BuildingIndex.CELL)) + 1
+    near = set()
+    for _, kind, a, b, _ in plans:
+        for pt in (a, b) if kind == "building" else (a,):
+            if pt:
+                cx, cy = int(pt[1] // BuildingIndex.CELL), int(pt[0] // BuildingIndex.CELL)
+                near.update((cx + i, cy + j) for i in range(-reach, reach + 1) for j in range(-reach, reach + 1))
+    buildings = BuildingIndex(bld_tbl, near)
+    del bld_tbl
+    out, counts = {}, defaultdict(int)
+    for biz_key, kind, a, b, c in plans:
+        if kind == "rooftop":
+            snapped = buildings.snap(*a, max_m=15) or a
+            out[biz_key] = (snapped[0], snapped[1], "rooftop", None, None)
+            counts["exact address point"] += 1
+        elif kind == "place":
+            snapped = buildings.snap(a[0], a[1], max_m=20) or a
+            out[biz_key] = (snapped[0], snapped[1], "place", b, c)
+            counts["business name match"] += 1
+        else:
+            snapped = buildings.snap(*a) if a else None
+            if snapped:
+                out[biz_key] = (snapped[0], snapped[1], "building", None, None)
+                counts["neighbours + building"] += 1
                 continue
-        if s_lat is not None:
-            hit = places.find(name, s_lat, s_lon, None if street_level else zip5)
-            if hit:
-                snapped = buildings.snap(hit[0], hit[1], max_m=20) or hit
-                out[biz_key] = (snapped[0], snapped[1], "place", hit[2], hit[3])
-                counts["business name match"] += 1
-                continue
-        if parsed:
-            guess = addresses.interpolate(parsed[0], parsed[1], zip5)
-            if guess:
-                snapped = buildings.snap(*guess)
-                if snapped:
-                    out[biz_key] = (snapped[0], snapped[1], "building", None, None)
-                    counts["neighbours + building"] += 1
-                    continue
-        if s_lat is not None and street_level:
-            snapped = buildings.snap(s_lat, s_lon)
+            snapped = buildings.snap(*b) if b else None
             if snapped:
                 out[biz_key] = (snapped[0], snapped[1], "building", None, None)
                 counts["street point + building"] += 1
                 continue
-        counts["no building found"] += 1
+            counts["no building found"] += 1
     # Website and phone: for businesses not placed via a place match, look for a same-name place near the pin.
     names = {r[0]: r[1] for r in rows}
     for biz_key, (lat, lon, precision, site, phone) in out.items():

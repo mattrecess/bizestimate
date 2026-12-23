@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 STATE="${1:-OK}"; GEO_FLAG="${2:-}"
 PY="${PYTHON:-python3}"
+export ETL_STATE="$STATE"   # state-specific figures (etl/states.py current())
 # Oklahoma is the full listing. Every other state is a lean listing from free public records only:
 # no map-only (Overture) businesses, no website or owner lookups, and no paid services at all. The
 # paid keys are removed for those runs so nothing in the pipeline can spend money on them.
