@@ -38,7 +38,7 @@ BASE = os.environ.get("FORM5500_URL") or "https://askebsa.dol.gov/FOIA%20Files/{
 FORMS = ["F_5500", "F_5500_SF"]
 FIRST_YEAR = 2020
 REFRESH_DAYS = 30
-CACHE_VERSION = 4   # bump when the row filter changes: the cache only holds rows that passed it
+CACHE_VERSION = 5   # bump when the row filter or kept columns change: the cache only holds rows that passed it (5: plan_eff)
 # Staffing firms report every temp worker they've placed nationwide (hundreds of thousands); those
 # aren't the business's own employees.
 MAX_PARTICIPANTS = 25_000
@@ -46,7 +46,7 @@ MAX_PARTICIPANTS = 25_000
 # 3 = multiple-employer), 1 on the 5500-SF (2 = multiple-employer).
 SINGLE_EMPLOYER = {"F_5500": ("", "2"), "F_5500_SF": ("", "1")}
 CACHE_COLS = ["year", "form", "ein", "plan_num", "name", "dba", "address", "city", "zip", "naics", "active",
-              "ack_id", "signer"]
+              "ack_id", "signer", "plan_eff"]
 SCH_H = "https://askebsa.dol.gov/FOIA%20Files/{year}/Latest/F_SCH_H_{year}_Latest.zip"
 
 csv.field_size_limit(sys.maxsize)
@@ -70,6 +70,8 @@ FIELDS = {
     "ack_id": [r"^ACK_ID$"],
     # Who signed the filing for the employer (often the owner, CFO or head of HR).
     "signer": [r"^SPONS_SIGNED_NAME$", r"^SF_SPONS_SIGNED_NAME$"],
+    # When the plan began: the business is at least that old (a lower bound on years in business).
+    "plan_eff": [r"^(SF_)?PLAN_EFF_DATE$"],
     # Active participants at year end; the 5500-SF only has it on newer layouts, else total at year end.
     "active": [r"^TOT_ACTIVE_PARTCP_CNT$", r"^SF_TOT_ACT_PARTCP_EOY_CNT$", r"^SF_TOT_PARTCP_EOY_CNT$"],
     "pension": [r"^(SF_)?TYPE_PENSION_BNFT_CODE$"],
@@ -154,7 +156,7 @@ def read_csv(f, year, form, state):
             "year": year, "form": form, "ein": get(r, "ein"), "plan_num": get(r, "plan_num"),
             "name": get(r, "name"), "dba": get(r, "dba"), "address": get(r, pre + "address"),
             "city": get(r, pre + "city"), "zip": get(r, pre + "zip")[:5], "naics": get(r, "naics"),
-            "active": active, "ack_id": get(r, "ack_id"), "signer": get(r, "signer"),
+            "active": active, "ack_id": get(r, "ack_id"), "signer": get(r, "signer"), "plan_eff": get(r, "plan_eff")[:10],
         })
     print(f"Form 5500: {form} {year}: {kept:,} {state} retirement plans of {seen:,} filings; "
           f"in-state filings by type: {dict(why.most_common(8))}", flush=True)
@@ -199,6 +201,10 @@ def sponsors_by_year(rows):
                 s["names"].add(n.upper())
         s["places"].add((r["address"].upper(), r["city"].upper(), r["zip"]))
         s.setdefault("filings", []).append((r["year"], r.get("ack_id") or "", (r.get("signer") or "").strip()))
+        # The earliest plan start date on any filing (YYYY-MM-DD; older layouts may leave it out).
+        m = re.match(r"^(\d{4})", r.get("plan_eff") or "")
+        if m and 1900 <= int(m.group(1)) <= date.today().year:
+            s["plan_started"] = min(s.get("plan_started", 9999), int(m.group(1)))
     return out
 
 
@@ -241,7 +247,7 @@ def load_auditors(years, ack_ids):
 
 
 def people(sponsor, auditors):
-    """Newest signer and audit firm for one sponsor's filings."""
+    """Newest signer, audit firm and the year its retirement plan began, for one sponsor's filings."""
     filings = sorted(sponsor.get("filings", []), reverse=True)
     signer = next(((y, n) for y, _, n in filings if n and len(n.split()) >= 2), None)
     auditor = next(((y, auditors[a]) for y, a, _ in filings if a in auditors), None)
@@ -250,6 +256,8 @@ def people(sponsor, auditors):
         out["signer"] = {"name": signer[1].title() if signer[1].isupper() else signer[1], "year": signer[0]}
     if auditor:
         out["auditor"] = {"firm": auditor[1], "year": auditor[0]}
+    if sponsor.get("plan_started"):
+        out["plan_started"] = sponsor["plan_started"]
     return out
 
 

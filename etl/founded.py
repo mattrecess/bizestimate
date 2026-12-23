@@ -2,8 +2,8 @@
 
     DATABASE_URL=... python etl/founded.py --state OK
 
-Evidence, all lower bounds on age: FDIC "established" date, DOT registration, an SBA loan to a
-startup ("loan funds will open business"), and when the business's website domain was registered
+Evidence, all lower bounds on age: FDIC "established" date, DOT registration, the start date of its
+retirement plan (Form 5500), an SBA loan to a startup ("loan funds will open business"), and when the business's website domain was registered
 (RDAP, the public successor to WHOIS). The earliest wins. Domain lookups are cached and capped per
 run, so the first few runs fill in gradually.
 """
@@ -85,13 +85,15 @@ def main():
               f"{sum(1 for v in cache.values() if v):,} with a registration year cached", flush=True)
 
         cur.execute("""select biz_key, source, data from business_sources
-                       where source in ('fdic', 'fmcsa', 'sba') and biz_key in
+                       where source in ('fdic', 'fmcsa', 'sba', 'form5500_people') and biz_key in
                          (select biz_key from businesses where state = %s)""", (state,))
         evidence = {}
         for key, source, data in cur.fetchall():
             ev = evidence.setdefault(key, {})
             if source == "fdic" and data.get("founded"):
                 ev["FDIC charter"] = data["founded"]
+            elif source == "form5500_people" and data.get("plan_started"):
+                ev["Retirement plan started"] = data["plan_started"]
             elif source == "fmcsa" and data.get("registered"):
                 ev["DOT registration"] = data["registered"]
             elif source == "sba":

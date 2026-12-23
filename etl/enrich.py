@@ -159,7 +159,8 @@ SELL_POINTS = {"age40": 30, "age25": 22, "age15": 12, "founder": 20, "no_success
 
 def _years_in_business(src):
     years = [y for y in ((src.get("founded") or {}).get("year"), (src.get("fdic") or {}).get("founded"),
-                         (src.get("fmcsa") or {}).get("registered"), (src.get("website_profile") or {}).get("founded_year"))
+                         (src.get("fmcsa") or {}).get("registered"), (src.get("website_profile") or {}).get("founded_year"),
+                         (src.get("form5500_people") or {}).get("plan_started"))
              if isinstance(y, int) and 1850 < y <= 2026]
     return min(years) if years else None
 
@@ -167,6 +168,23 @@ def _years_in_business(src):
 def _parts(name):
     words = [w for w in (name or "").upper().replace(".", " ").split() if len(w) > 1 and w not in ("JR", "SR", "II", "III")]
     return (words[0], words[-1]) if len(words) >= 2 else None
+
+
+# Surnames that are also ordinary words in business names; a match on these says nothing about the family.
+_NAME_WORDS = {"AMERICAN", "NATIONAL", "GENERAL", "UNITED", "STATE", "CITY", "WEST", "EAST", "NORTH", "SOUTH", "SERVICE",
+               "SERVICES", "BANK", "HOME", "PARK", "HILL", "LAKE", "RIVER", "STONE", "WOOD", "BROOK", "FIELD", "LANE",
+               "WELL", "WELLS", "GREEN", "WHITE", "BLACK", "BROWN", "GOLD", "SILVER", "STAR", "TRUE", "BEST", "GOOD",
+               "CHURCH", "CENTER", "CENTRAL", "FIRST", "SECOND", "GRAND", "GREAT", "ROYAL", "PRICE", "COST", "LONG"}
+
+
+def family_named(business, person):
+    """The person's surname is a word of the business name ("Smith Plumbing" / "John Smith"): a business still run by
+    the family it's named after (the founder or the next generation)."""
+    p = _parts(person)
+    if not p or len(p[1]) < 3 or p[1] in _NAME_WORDS:
+        return False
+    words = set(re.sub(r"[^A-Z ]", " ", (business or "").upper().replace("'S", "")).split())
+    return p[1] in words
 
 
 def sell_signals(row, src, headcounts, this_year):
@@ -187,6 +205,14 @@ def sell_signals(row, src, headcounts, this_year):
     if founder_led and age and age >= 20:
         points += SELL_POINTS["founder"]
         signals.append(f"Founder still runs it after {age} years")
+    elif age and age >= 20:
+        # Without a website reading (Oklahoma's paid step), the free evidence: the owner, or whoever signs its
+        # retirement-plan filings (Form 5500), carries the surname the business is named after.
+        signer = ((src.get("form5500_people") or {}).get("signer") or {}).get("name")
+        who = next((n for n in (row["owner_name"], signer) if family_named(row.get("name"), n)), None)
+        if who:
+            points += SELL_POINTS["founder"]
+            signals.append(f"Still run by the {_parts(who)[1].title()} family it's named after, {age} years on")
     team = [p for p in profile.get("team") or [] if _parts(p.get("name"))]
     if owner and team:
         family = [p for p in team if _parts(p["name"])[1] == owner[1] and _parts(p["name"])[0] != owner[0]]
@@ -222,7 +248,7 @@ def apply_signals(cur, state):
     import datetime
     this_year = datetime.date.today().year
     cur.execute("""
-        select b.biz_key, b.owner_name, b.owner_title, b.is_nonprofit, coalesce(b.est_method, ''),
+        select b.biz_key, b.owner_name, b.owner_title, b.is_nonprofit, coalesce(b.est_method, ''), b.name,
                (select jsonb_object_agg(s.source, s.data) from business_sources s where s.biz_key = b.biz_key),
                (select jsonb_agg(jsonb_build_array(h.year, h.employees) order by h.year) from headcounts h
                 where h.biz_key = b.biz_key and h.source = 'form5500'),
@@ -234,8 +260,8 @@ def apply_signals(cur, state):
     counts = {"scored": 0, "high": 0}
     cur.execute("create temp table sell_stage (biz_key text primary key, score smallint, signals jsonb) on commit drop")
     with cur.copy("copy sell_stage (biz_key, score, signals) from stdin") as cp:
-        for key, owner, title, nonprofit, method, src, heads, old, deal in rows:
-            row = {"owner_name": owner, "owner_title": title, "is_nonprofit": nonprofit, "est_method": method}
+        for key, owner, title, nonprofit, method, name, src, heads, old, deal in rows:
+            row = {"owner_name": owner, "owner_title": title, "is_nonprofit": nonprofit, "est_method": method, "name": name}
             src = {**(src or {}), **({"deal": deal} if deal else {})}
             score, signals = sell_signals(row, src, [tuple(h) for h in heads or []], this_year)
             counts["scored"] += score is not None

@@ -98,6 +98,8 @@ jobs:
           STATES: ${{ steps.pick.outputs.states }}
           PHASES: ${{ steps.pick.outputs.phases }}
           MODULES: ${{ inputs.modules }}
+          # The weekly refresh dates more websites per state (founded.py; free public registry lookups).
+          RDAP_MAX_LOOKUPS: ${{ github.event_name == 'schedule' && '15000' || '4000' }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
