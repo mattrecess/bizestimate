@@ -1,5 +1,5 @@
-// "Oklahoma's 100 most valuable private companies": the businesses with the highest estimated value, leaving out
-// what isn't a privately owned, independent Oklahoma company: SEC filers we matched, holding companies and family
+// "<State>'s 100 most valuable private companies": the businesses with the highest estimated value, leaving out
+// what isn't a privately owned, independent company based in the state: SEC filers we matched, holding companies and family
 // offices (valued off a group's whole 401(k) plan), tribal and public enterprises, hospitals, cooperatives and
 // mutual insurers, banks and nonprofits, map-only listings on industry averages, and repeats of the same company.
 // What filters can't catch (an unmatched public company, an out-of-state company's division) the admin removes
@@ -16,7 +16,7 @@ async function tables() {
   await sql`create table if not exists top100_hidden (id bigint primary key, hidden_at timestamptz not null default now())`;
 }
 
-// Oklahoma only: the page is Oklahoma's list (it took every launched state's companies once others launched).
+// One state's companies only.
 export async function topCompanies(state = "OK"): Promise<TopRow[]> {
   await tables();
   const rows = await sql<TopRow[]>`
@@ -44,8 +44,10 @@ export async function topCompanies(state = "OK"): Promise<TopRow[]> {
   return out.map((r) => ({ ...r, extras: extras[Number(r.id)] }));
 }
 
-export async function top100Published() {
-  const [row] = await sql`select value #>> '{}' as v from etl_state where key = 'top100_published'`.catch(() => []);
+// Each state's list is published separately, after the admin's review (Oklahoma keeps its original key).
+export const top100Key = (state = "OK") => (state.toUpperCase() === "OK" ? "top100_published" : `top100_published_${state.toUpperCase()}`);
+export async function top100Published(state = "OK") {
+  const [row] = await sql`select value #>> '{}' as v from etl_state where key = ${top100Key(state)}`.catch(() => []);
   return row?.v === "true";
 }
 

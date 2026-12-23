@@ -25,7 +25,7 @@ export async function StateIndex({ state }: { state: string }) {
   const home = `/${stateSlug(state)}`;
   const rows = (await industryCounts(state)).sort((a, b) => a.ind.label.localeCompare(b.ind.label));
   const total = rows.reduce((n, r) => n + r.count, 0);
-  const top100 = state === "OK" && await top100Published().catch(() => false);
+  const top100 = await top100Published(state).catch(() => false);
   const others = LAUNCHED.filter((c) => c !== state).sort((a, b) => stateName(a).localeCompare(stateName(b)));
   return (
     <>
@@ -34,7 +34,7 @@ export async function StateIndex({ state }: { state: string }) {
         <p className="lede">Estimated revenue, EBITDA and value for {total.toLocaleString()} private companies across {name}, from
           public records. Pick an industry for a market report: what businesses are worth, typical revenue and margins,
           the largest companies and those likely to sell.</p>
-        {top100 && <p><Link href="/oklahoma/top-100"><b>Oklahoma&apos;s 100 most valuable private companies →</b></Link></p>}
+        {top100 && <p><Link href={`${home}/top-100`}><b>{name}&apos;s 100 most valuable private companies →</b></Link></p>}
         <div className="section">
           <ul className="link-grid">
             {rows.map(({ ind, count }) => (

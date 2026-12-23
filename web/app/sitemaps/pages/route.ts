@@ -9,10 +9,10 @@ export const dynamic = "force-dynamic";   // reads the database; the CDN caches 
 // Each launched state's page, its industry pages and industry-in-a-city pages.
 export async function GET() {
   const urls = [`${SITE_URL}/deals`, `${SITE_URL}/likely-to-sell`, `${SITE_URL}/value-my-business`, `${SITE_URL}/methodology`];
-  if (await top100Published().catch(() => false)) urls.push(`${SITE_URL}/oklahoma/top-100`);
   for (const st of LAUNCHED) {
     const home = `${SITE_URL}/${stateSlug(st)}`;
     urls.push(home);
+    if (await top100Published(st).catch(() => false)) urls.push(`${home}/top-100`);
     for (const { ind, cities } of await allIndustryCities(st)) {
       urls.push(`${home}/${slug(ind.label)}`);
       for (const city of cities) urls.push(`${home}/${slug(ind.label)}/${slug(city)}`);
