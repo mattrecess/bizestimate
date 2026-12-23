@@ -131,7 +131,7 @@ export function where(f: Filters, { fuzzy = true }: { fuzzy?: boolean } = {}) {
   if (f.maxEbitda !== undefined) conds.push(sql`est_ebitda_mid <= ${f.maxEbitda}`);
   if (f.minEmp !== undefined) conds.push(sql`${employeesSql} >= ${f.minEmp}`);
   if (f.maxEmp !== undefined) conds.push(sql`${employeesSql} <= ${f.maxEmp}`);
-  if (f.sell) conds.push(sql`(to_jsonb(businesses) ->> 'sell_score')::int >= ${f.sell}`);
+  if (f.sell) conds.push(sql`sell_score >= ${f.sell}`);   // the column (indexed), not to_jsonb(row): that read every row
   if (f.years) {
     const by = new Date().getFullYear() - f.years;
     conds.push(sql`exists (select 1 from business_sources s where s.biz_key = businesses.biz_key and (
@@ -140,9 +140,9 @@ export function where(f: Filters, { fuzzy = true }: { fuzzy?: boolean } = {}) {
       or (s.source = 'fdic' and (s.data ->> 'founded')::int <= ${by})))`);
   }
   if (f.owner) conds.push(sql`coalesce(owner_name, '') <> ''`);
-  if (f.phone) conds.push(sql`(coalesce(to_jsonb(businesses) ->> 'phone', '') <> '' or coalesce(to_jsonb(businesses) ->> 'site_phone', '') <> ''
+  if (f.phone) conds.push(sql`(coalesce(phone, '') <> '' or coalesce(site_phone, '') <> ''
     or exists (select 1 from business_sources s where s.biz_key = businesses.biz_key and s.source = 'fmcsa' and s.data ->> 'phone' is not null))`);
-  if (f.email) conds.push(sql`coalesce(to_jsonb(businesses) ->> 'site_email', '') <> ''`);
+  if (f.email) conds.push(sql`coalesce(site_email, '') <> ''`);
   if (f.website) conds.push(sql`coalesce(website, '') <> ''`);
   if (f.contractor) conds.push(hasSource("contracts"));
   if (f.basis?.length) conds.push(sql`est_method in ${sql(f.basis.flatMap((b) => BASIS[b]))}`);

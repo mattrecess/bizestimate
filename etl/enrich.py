@@ -96,7 +96,15 @@ OWNER_ROLES = ["owner", "co-owner", "founder", "co-founder", "president", "ceo",
 _PLATFORMS = {"facebook.com", "instagram.com", "linkedin.com", "yelp.com", "wixsite.com", "square.site", "godaddysites.com",
               "business.site", "weebly.com", "wordpress.com", "blogspot.com", "google.com", "squarespace.com", "myshopify.com",
               "yellowpages.com", "mapquest.com", "nextdoor.com", "x.com", "twitter.com", "tiktok.com", "youtube.com",
-              "wix.com", "site123.me", "ueniweb.com", "carrd.co", "linktr.ee", "bbb.org", "manta.com", "alignable.com"}
+              "wix.com", "site123.me", "ueniweb.com", "carrd.co", "linktr.ee", "bbb.org", "manta.com", "alignable.com",
+              # booking, ordering and directory sites (one page per business, run by someone else)
+              "glossgenius.com", "hub.biz", "edan.io", "placeweb.site", "poi.place", "amazon.com", "vagaro.com", "booksy.com",
+              "schedulicity.com", "setmore.com", "mindbodyonline.com", "squareup.com", "toasttab.com", "clover.com",
+              "doordash.com", "grubhub.com", "ubereats.com", "opentable.com", "homeadvisor.com", "angi.com", "thumbtack.com",
+              "houzz.com", "etsy.com", "ebay.com", "styleseat.com", "fresha.com", "zocdoc.com", "healthgrades.com",
+              "chownow.com", "menufy.com", "beyondmenu.com", "restaurantji.com", "business.page", "webnode.page",
+              "jimdosite.com", "strikingly.com", "mystrikingly.com", "godaddy.com", "netlify.app", "vercel.app",
+              "github.io", "sites.google.com", "page.link", "yolasite.com", "webs.com", "tripod.com", "ihoststudio.com"}
 CHAIN_MIN = 3   # listed businesses sharing one website before it counts as a chain's or franchisor's site
 
 
@@ -335,6 +343,7 @@ def apply_signals(cur, state):
         from businesses b where b.state = %s""", (state,))
     rows = cur.fetchall()
     counts = {"scored": 0, "high": 0}
+    cur.execute("drop table if exists sell_stage")   # (a caller running several states in one transaction)
     cur.execute("create temp table sell_stage (biz_key text primary key, score smallint, signals jsonb) on commit drop")
     with cur.copy("copy sell_stage (biz_key, score, signals) from stdin") as cp:
         for key, owner, title, nonprofit, method, name, website, src, heads, old, deal in rows:

@@ -29,6 +29,7 @@ with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
         cur.execute("""select count(*) filter (where sell_score >= 40), count(*) filter (where coalesce(owner_name, '') <> '')
                        from businesses where state = %s""", (st,))
         sell1, own1 = cur.fetchone()
+        conn.commit()
         print(f"== {st}: likely to sell {sell0:,} -> {sell1:,}; owners {own0:,} -> {own1:,}", flush=True)
     cur.execute("""select regexp_replace(sig, '[0-9]+', 'N', 'g'), count(*) from businesses b, jsonb_array_elements_text(b.sell_signals) sig
                    where b.state = 'OK' and b.sell_score >= 40 group by 1 order by 2 desc limit 6""")
