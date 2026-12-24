@@ -220,7 +220,10 @@ def main():
         else:
             print("owner_search: needs SERPER_API_KEY and ANTHROPIC_API_KEY; saving cached results only", flush=True)
         # Never anything found on a contact-data broker's page (brokers.py), including results saved before.
-        rows = {k: v for k, v in cache.items() if v and not is_broker(v.get("url"))}
+        # The cache holds every state's searches: save only this state's businesses.
+        cur.execute("select biz_key from businesses where state = %s", (state,))
+        mine = {r[0] for r in cur.fetchall()}
+        rows = {k: v for k, v in cache.items() if v and k in mine and not is_broker(v.get("url"))}
         print(f"owner_search: owners for {len(rows):,} of {len(cache):,} searched "
               f"({sum(1 for v in rows.values() if v.get('via') != 'result'):,} from Google's answer box or panel)", flush=True)
         for v in list(rows.values())[:12]:
