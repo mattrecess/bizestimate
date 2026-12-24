@@ -28,6 +28,7 @@ ${LAUNCHED.map((st) => `- [${stateName(st)} industries](${SITE_URL}/${stateSlug(
 - [What's my business worth?](${SITE_URL}/value-my-business): free calculator: business value from revenue, EBITDA and industry
 - [Recent deals](${SITE_URL}/deals): acquisitions and investments in ${COVERAGE} businesses
 - [SeeBITDA Pro](${SITE_URL}/pro): $99/month: full tables, owner contact info, unlimited owner searches, Excel export
+- [EBITDA multiples by industry](${SITE_URL}/ebitda-multiples): median sale multiples of private companies by industry and size
 - [Methodology](${SITE_URL}/methodology): how revenue, EBITDA and value are estimated
 
 ## Data sources

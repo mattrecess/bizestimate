@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";   // reads the database; the CDN caches 
 
 // Each launched state's page, its industry pages and industry-in-a-city pages.
 export async function GET() {
-  const urls = [`${SITE_URL}/deals`, `${SITE_URL}/likely-to-sell`, `${SITE_URL}/value-my-business`, `${SITE_URL}/methodology`];
+  const urls = [`${SITE_URL}/deals`, `${SITE_URL}/likely-to-sell`, `${SITE_URL}/value-my-business`, `${SITE_URL}/methodology`, `${SITE_URL}/ebitda-multiples`];
   for (const st of LAUNCHED) {
     const home = `${SITE_URL}/${stateSlug(st)}`;
     urls.push(home);

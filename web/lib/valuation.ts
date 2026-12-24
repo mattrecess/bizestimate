@@ -45,7 +45,7 @@ export function industryFactor(naics: string | null | undefined) {
 // No business is valued below this multiple of EBITDA (the owner's floor, Nov 4; etl/map_tables.py too).
 export const MIN_MULTIPLE = 3;
 
-function multipleFor(naics: string | null | undefined, ebitda: number) {
+export function multipleFor(naics: string | null | undefined, ebitda: number) {
   return Math.max(MIN_MULTIPLE, Math.round(sizeMultiple(ebitda) * industryFactor(naics) * 10) / 10);
 }
 
