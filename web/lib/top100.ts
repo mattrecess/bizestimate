@@ -4,6 +4,7 @@
 // mutual insurers, banks and nonprofits, map-only listings on industry averages, and repeats of the same company.
 // What filters can't catch (an unmatched public company, an out-of-state company's division) the admin removes
 // on the page (top100_hidden); the list is shown to search engines once the admin publishes it.
+import { unstable_cache } from "next/cache";
 import { sql } from "./db";
 import { extrasFor, type Extras } from "./extras";
 
@@ -31,7 +32,11 @@ async function tables() {
 }
 
 // One state's companies only.
-export async function topCompanies(state = "OK"): Promise<TopRow[]> {
+// Cached an hour (the ranking took ~4 s per visit); the admin's hide and publish clear it (revalidateTag "top100").
+export const topCompanies = unstable_cache(async (state: string = "OK") => topCompaniesUncached(state), ["top100-companies"],
+  { revalidate: 3600, tags: ["top100"] });
+
+async function topCompaniesUncached(state = "OK"): Promise<TopRow[]> {
   await tables();
   const rows = await sql<TopRow[]>`
     select b.id, b.name, b.city, b.naics, b.industry, b.owner_name, b.est_revenue_mid, b.est_ebitda_mid, b.est_value_mid

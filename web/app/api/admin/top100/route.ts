@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/admin";
 import { isLaunched, stateSlug } from "@/lib/states";
@@ -22,6 +22,7 @@ export async function POST(req: NextRequest) {
   } else {
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   }
+  revalidateTag("top100");
   revalidatePath(`/${stateSlug(state)}/top-100`);
   return NextResponse.json({ ok: true });
 }
