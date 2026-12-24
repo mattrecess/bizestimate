@@ -240,6 +240,13 @@ def main():
                 headcount_estimates.apply_fleet(cur, state.upper())
         except psycopg.Error as e:
             print(f"Re-basing trucking companies on their fleets failed (non-fatal): {e}", flush=True)
+        # Counties from where each pin sits, where no record gave one (the location filter's county choice).
+        try:
+            import counties
+            with conn.transaction():
+                counties.fill(cur, state.upper())
+        except Exception as e:   # a download or boundary-file problem must not stop the load
+            print(f"Filling counties failed (non-fatal): {e}", flush=True)
         # Reported figures (SEC, bank call reports, Form 990) beat any estimate.
         try:
             with conn.transaction():
