@@ -54,14 +54,29 @@ def latest_release(fs):
     return sorted(i.base_name for i in infos if i.type == pafs.FileType.Directory)[-1]
 
 
-def _fetch(fs, release, theme, kind, columns, bounds, extra_filter=None):
+def _fetch(fs, release, theme, kind, columns, bounds, path, extra_filter=None):
+    """Stream one layer's rows inside the state's box to a parquet file, batch by batch: a big state's buildings
+    (tens of millions) held in memory at once crashed the runner (Texas). Written to a temporary name first, so an
+    interrupted download is never mistaken for a finished one."""
     west, south, east, north = bounds
     x, y = pc.field("bbox", "xmin"), pc.field("bbox", "ymin")
     flt = (x >= west) & (x <= east) & (y >= south) & (y <= north)
     if extra_filter is not None:
         flt = flt & extra_filter
     dataset = ds.dataset(f"{BUCKET}/release/{release}/theme={theme}/type={kind}/", filesystem=fs, format="parquet")
-    return dataset.to_table(columns=columns, filter=flt)
+    scanner = dataset.scanner(columns=columns, filter=flt, batch_size=200_000, batch_readahead=2, fragment_readahead=2)
+    tmp, writer, rows = path + ".part", None, 0
+    for batch in scanner.to_batches():
+        if batch.num_rows:
+            writer = writer or pq.ParquetWriter(tmp, batch.schema)
+            writer.write_batch(batch)
+            rows += batch.num_rows
+    if writer is None:
+        pq.write_table(scanner.projected_schema.empty_table(), tmp)
+    else:
+        writer.close()
+    os.replace(tmp, path)
+    print(f"  {rows:,} rows", flush=True)
 
 
 def load_layers(state):
@@ -74,18 +89,16 @@ def load_layers(state):
     bld_path = os.path.join(DATA_DIR, f"overture_{state.lower()}_buildings_{release}.parquet")
     if not os.path.exists(addr_path):
         print(f"Overture {release}: downloading {state} address points…", flush=True)
-        t = _fetch(fs, release, "addresses", "address", {
+        _fetch(fs, release, "addresses", "address", {
             "number": pc.field("number"), "street": pc.field("street"), "postcode": pc.field("postcode"),
             "lon": pc.field("bbox", "xmin"), "lat": pc.field("bbox", "ymin"),
-        }, box, pc.field("country") == "US")
-        pq.write_table(t, addr_path)
+        }, box, addr_path, pc.field("country") == "US")
     if not os.path.exists(bld_path):
         print(f"Overture {release}: downloading {state} building footprints…", flush=True)
-        t = _fetch(fs, release, "buildings", "building", {
+        _fetch(fs, release, "buildings", "building", {
             "xmin": pc.field("bbox", "xmin"), "xmax": pc.field("bbox", "xmax"),
             "ymin": pc.field("bbox", "ymin"), "ymax": pc.field("bbox", "ymax"),
-        }, box)
-        pq.write_table(t, bld_path)
+        }, box, bld_path)
     places_path = os.path.join(DATA_DIR, f"overture_{state.lower()}_places_v5_{release}.parquet")
     if not os.path.exists(places_path):
         print(f"Overture {release}: downloading {state} places…", flush=True)
@@ -102,9 +115,9 @@ def load_layers(state):
             "locality": pc.struct_field(pc.list_element(pc.field("addresses"), 0), "locality"),
             "region": pc.struct_field(pc.list_element(pc.field("addresses"), 0), "region"),
             "lon": pc.field("bbox", "xmin"), "lat": pc.field("bbox", "ymin"),
-        }, box)
-        pq.write_table(t, places_path)
-    return release, pq.read_table(addr_path), pq.read_table(bld_path), pq.read_table(places_path)
+        }, box, places_path)
+    # Buildings stay on disk (a ParquetFile, read in batches by BuildingIndex); the other layers are small enough.
+    return release, pq.read_table(addr_path), pq.ParquetFile(bld_path), pq.read_table(places_path)
 
 
 def _meters(lat):
@@ -118,9 +131,12 @@ class BuildingIndex:
         """near: cells (as from cell_of) to keep buildings for; None keeps all. A big state has tens of millions
         of footprints, far more than fit in memory as Python objects, and only those near a business matter."""
         self.cells = defaultdict(list)
-        cols = [table.column(c).to_pylist() for c in ("xmin", "xmax", "ymin", "ymax")]
         kept = 0
-        for x0, x1, y0, y1 in zip(*cols):
+        # A ParquetFile is read a batch at a time (a big state's footprints don't fit in memory as Python floats).
+        batches = table.iter_batches(batch_size=500_000, columns=["xmin", "xmax", "ymin", "ymax"]) \
+            if isinstance(table, pq.ParquetFile) else table.to_batches(max_chunksize=500_000)
+        for x0, x1, y0, y1 in (row for b in batches
+                               for row in zip(*(b.column(c).to_pylist() for c in ("xmin", "xmax", "ymin", "ymax")))):
             if near is not None and not any((cx, cy) in near
                                             for cx in range(int(x0 // self.CELL), int(x1 // self.CELL) + 1)
                                             for cy in range(int(y0 // self.CELL), int(y1 // self.CELL) + 1)):
