@@ -82,6 +82,12 @@ def lines():
 
 
 def tick():
+    # Started by a pilot run's last step: wait for that run to finish so its lane counts as free.
+    finished = os.environ.get("FINISHED_RUN", "").strip()
+    for _ in range(40 if finished.isdigit() else 0):
+        if gh(f"/runs/{finished}")["status"] == "completed":
+            break
+        time.sleep(15)
     with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
         cur.execute("select value from etl_state where key = %s", (KEY,))
         row = cur.fetchone()
