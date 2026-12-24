@@ -27,14 +27,17 @@ export default async function EbitdaMultiples() {
   const pages = (label: string) => states.filter((s) => (perState[LAUNCHED.indexOf(s)] ?? []).some((c) => c.ind.label === label && c.count >= MIN_LISTED));
   const list = INDUSTRIES.map((ind) => ({ ind, r: byLabel.get(ind.label) }))
     .filter(({ r }) => r && r.count >= 50 && r.multiple_median)
-    .sort((a, b) => (b.r!.multiple_median ?? 0) - (a.r!.multiple_median ?? 0));
+    .map((row) => ({ ...row, at1m: multipleFor(row.ind.naics[0], 1e6) }))
+    // Most small businesses sit at the 3x floor, so industries differ by what larger companies fetch: sort by the
+    // typical multiple at $1M of EBITDA, then the $500K–$2M median.
+    .sort((a, b) => b.at1m - a.at1m || (b.r!.mid ?? 0) - (a.r!.mid ?? 0));
   const total = list.reduce((n, { r }) => n + r!.count, 0);
-  const top = list.slice(0, 3).map(({ ind, r }) => `${ind.label.toLowerCase()} (${x(r!.multiple_median)})`).join(", ");
-  const bottom = list.slice(-2).map(({ ind, r }) => `${ind.label.toLowerCase()} (${x(r!.multiple_median)})`).join(" and ");
+  const top = list.slice(0, 3).map(({ ind, at1m }) => `${ind.label.toLowerCase()} (${x(at1m)})`).join(", ");
+  const bottom = list.slice(-2).map(({ ind, at1m }) => `${ind.label.toLowerCase()} (${x(at1m)})`).join(" and ");
   const faq = [
     { q: "What is an EBITDA multiple?", a: "A business's sale price divided by its EBITDA (earnings before interest, taxes, depreciation and amortization). A company with $1 million of EBITDA that sells for $4.5 million sold for 4.5x." },
     { q: "What multiple do small businesses sell for?", a: `Most private businesses with under $500,000 of EBITDA sell for roughly ${x(SIZE[1][1])}–${x(SIZE[2][1])} EBITDA; size matters more than industry. Larger companies earn higher multiples: about ${x(SIZE[3][1])} at $1 million of EBITDA and ${x(SIZE[5][1])} at $5 million, before the industry adjustment.` },
-    { q: "Which industries sell for the highest multiples?", a: `Among the industries below, the highest medians are ${top}; the lowest are ${bottom}.` },
+    { q: "Which industries sell for the highest multiples?", a: `For a company with $1 million of EBITDA, the highest typical multiples are ${top}; the lowest are ${bottom}. Below about $500,000 of EBITDA most industries sell near the 3x floor.` },
     { q: "Where do these numbers come from?", a: `Medians of SeeBITDA's estimated value ÷ estimated EBITDA for ${total.toLocaleString()} private companies in ${COVERAGE}. Estimates are built from public records (retirement-plan filings, PPP and SBA loans, federal registrations) and published sale multiples; see the methodology.` },
   ];
   const jsonLd = {
@@ -56,21 +59,20 @@ export default async function EbitdaMultiples() {
           {" "}{total.toLocaleString()} private companies in {COVERAGE}.</p>
 
         <div className="section">
-          <h2>Median multiple by industry</h2>
+          <h2>Multiples by industry and size</h2>
           <div style={{ overflowX: "auto" }}>
             <table>
-              <thead><tr><th>Industry</th><th className="num">Median</th><th className="num hide-sm">EBITDA under $500K</th>
-                <th className="num hide-sm">$500K–$2M</th><th className="num hide-sm">$2M+</th><th className="num">Typical at $1M EBITDA</th>
+              <thead><tr><th>Industry</th><th className="num">Typical at $1M EBITDA</th><th className="num hide-sm">EBITDA under $500K</th>
+                <th className="num">$500K–$2M</th><th className="num hide-sm">$2M+</th>
                 <th className="num hide-sm">Median EBITDA</th><th className="num hide-sm">Businesses</th></tr></thead>
               <tbody>
-                {list.map(({ ind, r }) => (
+                {list.map(({ ind, r, at1m }) => (
                   <tr key={ind.label}>
                     <td>{ind.label}</td>
-                    <td className="num"><strong>{x(r!.multiple_median)}</strong></td>
+                    <td className="num"><strong>{x(at1m)}</strong></td>
                     <td className="num hide-sm">{x(r!.small)}</td>
-                    <td className="num hide-sm">{x(r!.mid)}</td>
+                    <td className="num">{x(r!.mid)}</td>
                     <td className="num hide-sm">{x(r!.large)}</td>
-                    <td className="num">{x(multipleFor(ind.naics[0], 1e6))}</td>
                     <td className="num hide-sm">{money(r!.ebitda_median)}</td>
                     <td className="num hide-sm">{r!.count.toLocaleString()}</td>
                   </tr>
@@ -78,8 +80,8 @@ export default async function EbitdaMultiples() {
               </tbody>
             </table>
           </div>
-          <p className="disclaimer">Medians of estimated value ÷ estimated EBITDA. &ldquo;Typical at $1M EBITDA&rdquo; is the multiple our
-            model gives a company of that size in the industry. Estimates, not appraisals. <Link href="/methodology">How estimates work</Link>.</p>
+          <p className="disclaimer">&ldquo;Typical at $1M EBITDA&rdquo; is the multiple our model gives a company of that size in the
+            industry; the EBITDA columns are medians of estimated value ÷ estimated EBITDA for the companies of that size we list. Estimates, not appraisals. <Link href="/methodology">How estimates work</Link>.</p>
         </div>
 
         <div className="section">
