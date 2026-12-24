@@ -208,12 +208,14 @@ def sponsors_by_year(rows):
     return out
 
 
-def load_auditors(years, ack_ids):
+def load_auditors(years, ack_ids, state=""):
     """{ack_id: audit firm} from Schedule H (plans with 100+ participants must be audited by an
     independent accountant, usually the employer's CPA firm). Cached per year."""
     out = {}
     for year in years:
-        path = os.path.join(CACHE_DIR, f"auditors_{year}_v1.json")
+        # Per state, over all of its sponsors' filings (v2: v1 was shared by every state and filtered to the
+        # first run's matches, which in a new state's first pass were none).
+        path = os.path.join(CACHE_DIR, f"{state.lower()}_auditors_{year}_v2.json")
         recent = year >= date.today().year - 2
         if os.path.exists(path) and not (recent and time.time() - os.path.getmtime(path) > REFRESH_DAYS * 86400):
             with open(path) as f:
@@ -286,7 +288,7 @@ def load_insurance(state, eins):
     this_year = date.today().year
     by_year = {}
     for year in range(this_year - INSURANCE_YEARS, this_year + 1):
-        path = os.path.join(CACHE_DIR, f"{state.lower()}_insurance_{year}_v1.json")
+        path = os.path.join(CACHE_DIR, f"{state.lower()}_insurance_{year}_v2.json")   # v2: all sponsors' EINs
         recent = year >= this_year - 2
         if os.path.exists(path) and not (recent and time.time() - os.path.getmtime(path) > REFRESH_DAYS * 86400):
             with open(path) as f:
@@ -412,8 +414,10 @@ def main():
                     cp.write_row((key, year, n, "form5500", ein, sponsors[ein]["naics"]))
         cur.execute("analyze headcounts")
         # People on the filings: who signed for the employer, and the plan's audit firm.
-        ack_ids = {a for e in matches for _, a, _ in sponsors[e].get("filings", []) if a}
-        auditors = load_auditors(range(FIRST_YEAR, date.today().year + 1), ack_ids)
+        # Cached per state over every sponsor's filings, not just matched ones: the first pass of a new state's load
+        # runs before its businesses exist (nothing matches), and must not cache an empty result.
+        ack_ids = {a for s in sponsors.values() for _, a, _ in s.get("filings", []) if a}
+        auditors = load_auditors(range(FIRST_YEAR, date.today().year + 1), ack_ids, state) if matches else {}
         found = {}
         for ein, key in matches.items():
             p = people(sponsors[ein], auditors)
@@ -425,7 +429,7 @@ def main():
         conn.commit()
         try:
             norm = lambda e: re.sub(r"\D", "", e or "")   # noqa: E731
-            ins, brk = load_insurance(state, {norm(e) for e in matches})
+            ins, brk = load_insurance(state, {norm(e) for e in sponsors}) if matches else ({}, {})
             insurance, brokers = {}, {}
             money = ("premium", "broker_commissions", "broker_fees")
             for raw, key in matches.items():
