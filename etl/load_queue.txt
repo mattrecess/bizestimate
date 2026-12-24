@@ -19,3 +19,55 @@ KY all 2
 AL all 2
 TN all 3
 AZ all 3
+
+# Wave 5 (hidden until launched)
+GA load records 3.5
+GA reload 1.5
+NC load records 3.5
+NC reload 1.5
+VA load records 3
+VA reload 1.5
+SC all 2.5
+IN all 2.5
+WI all 2.5
+MN all 2.5
+NV all 2
+ID all 1.5
+WV all 1.5
+
+# Wave 6 (hidden until launched)
+FL load 3.5
+FL records 3.5
+FL reload 3.5
+OH load records 3.5
+OH reload 1.5
+MI load records 3.5
+MI reload 1.5
+PA load records 4
+PA reload 2
+WA load records 3
+WA reload 1.5
+OR all 2.5
+MD all 3
+NJ load records 3.5
+NJ reload 1.5
+
+# Wave 7 (hidden until launched)
+CA load 4.5
+CA records 4.5
+CA reload 4.5
+NY load 3.5
+NY records 3.5
+NY reload 3.5
+IL load records 4
+IL reload 2
+MA load records 3
+MA reload 1.5
+CT all 2
+NH all 1.5
+ME all 1.5
+RI all 1.5
+DE all 1.5
+VT all 1
+HI all 1.5
+AK all 1.5

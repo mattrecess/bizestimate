@@ -16,6 +16,9 @@ on:
       modules:
         description: "Optional: only these public-records modules in the records phase (e.g. sec)"
         default: ""
+      lane:
+        description: "1 or 2: a second lane loads another state alongside (etl/load_queue.py starts it on a large enough database)"
+        default: "1"
   # Weekly refresh of the other launched states (etl/rotation.py): each night, the states refreshed longest ago.
   # 21:23 UTC is clear of the Oklahoma load and public records (09:10 to about 12:30) and GitHub's late
   # scheduled runs of them, so this never waits in the queue where a newer run could cancel it.
@@ -24,8 +27,10 @@ on:
 permissions:
   contents: write
 # Shares the data load's queue, so it never runs alongside the Oklahoma load or public records.
+run-name: ${{ github.event_name == 'schedule' && 'Weekly refresh' || format('Pilot {0} ({1}) lane {2}', inputs.states, inputs.phases, inputs.lane || '1') }}
 concurrency:
-  group: etl
+  # Lane 1 waits for the nightly update and other loads (the "etl" group); lane 2 runs one more state alongside it.
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.lane == '2' && 'etl-lane2' || 'etl' }}
   cancel-in-progress: false
 jobs:
   pilot:

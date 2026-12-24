@@ -113,7 +113,24 @@ def comparables(conn, state):
         print(f"Comparables: nearest similar businesses stored for {len(out):,} businesses", flush=True)
 
 
+MAP_LOCK = 7_310_001   # advisory lock: two loads running at once (two lanes) take turns on the shared map tables
+
+
 def refresh(conn, state):
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute("select pg_advisory_lock(%s)", (MAP_LOCK,))
+        conn.commit()
+    try:
+        _refresh(conn, state)
+    finally:
+        conn.rollback()
+        with conn.cursor() as cur:
+            cur.execute("select pg_advisory_unlock(%s)", (MAP_LOCK,))
+        conn.commit()
+
+
+def _refresh(conn, state):
     with conn.cursor() as cur:
         cur.execute("select naics_prefix, multiple from industry_overrides where multiple > 0 and naics_prefix ~ '^[0-9]{2,6}$'")
         v = value_sql(cur.fetchall())

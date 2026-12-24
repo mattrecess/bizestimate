@@ -35,13 +35,30 @@ def gh(path, data=None):
         return json.loads(body) if body else {}
 
 
-def busy():
-    """Any etl, enrich or pilot run queued, waiting or running."""
-    for wf in ("etl.yml", "enrich.yml", "pilot.yml"):
+def lanes_allowed(cur):
+    """Two loads at once only on a database with 16 GB or more of memory (Supabase XL and up: shared_buffers >= 4GB);
+    on a smaller one a second load would slow the live site."""
+    cur.execute("show shared_buffers")
+    v = cur.fetchone()[0].strip().upper()
+    gb = float(v[:-2]) / (1 if v.endswith("GB") else 1024 if v.endswith("MB") else 1024 ** 2)
+    return 2 if gb >= 4 else 1
+
+
+def free_lanes(lanes):
+    """Lanes free to start a load in, or (None, reason) to wait: never while the nightly etl/enrich runs or any
+    run waits in a queue (a newer pending run in a concurrency group cancels an older one)."""
+    for wf in ("etl.yml", "enrich.yml"):
         for run in gh(f"/workflows/{wf}/runs?per_page=10")["workflow_runs"]:
             if run["status"] != "completed":
-                return f"{wf} run {run['id']} is {run['status']}"
-    return None
+                return None, f"{wf} run {run['id']} is {run['status']}"
+    used = set()
+    for run in gh("/workflows/pilot.yml/runs?per_page=20")["workflow_runs"]:
+        if run["status"] == "in_progress":
+            used.add("2" if run.get("display_title", "").endswith("lane 2") else "1")
+        elif run["status"] != "completed":
+            return None, f"pilot run {run['id']} is {run['status']}"
+    free = [l for l in ("1", "2")[:lanes] if l not in used]
+    return free, None if free else f"all {lanes} lane(s) busy"
 
 
 def clear_of_nightly(hours, now=None):
@@ -82,21 +99,29 @@ def tick():
                     s["status"] = "done" if ok else ("failed" if s.get("tries", 1) >= 2 else "retry")
                     print(f"{line}: run {s['run']} {run['conclusion']} -> {s['status']}")
         save()
-        reason = busy()
-        if reason:
-            print(f"Waiting: {reason}")
+        lanes = lanes_allowed(cur)
+        free, reason = free_lanes(lanes)
+        if not free:
+            print(f"Waiting ({lanes} lane(s)): {reason}")
             return
-        todo = [l for l in lines() if state.get(l[3], {}).get("status") not in ("done", "failed", "started")]
-        if not todo:
-            print("Queue empty: nothing to start")
-            return
-        states, phases, hours, line = todo[0]
-        if not clear_of_nightly(hours):
-            print(f"Waiting: {line} ({hours}h) would overlap the nightly update")
-            return
+        for lane in free:
+            if not start_next(state, save, lane):
+                break
+
+
+def start_next(state, save, lane):
+    todo = [l for l in lines() if state.get(l[3], {}).get("status") not in ("done", "failed", "started")]
+    if not todo:
+        print("Queue empty: nothing to start")
+        return False
+    states, phases, hours, line = todo[0]
+    if not clear_of_nightly(hours):
+        print(f"Waiting: {line} ({hours}h) would overlap the nightly update")
+        return False
+    if True:
         before = gh("/workflows/pilot.yml/runs?per_page=1")["workflow_runs"]
         before = before[0]["id"] if before else 0
-        gh("/workflows/pilot.yml/dispatches", {"ref": "main", "inputs": {"states": states, "phases": phases}})
+        gh("/workflows/pilot.yml/dispatches", {"ref": "main", "inputs": {"states": states, "phases": phases, "lane": lane}})
         run_id = None
         for _ in range(20):
             time.sleep(6)
@@ -105,12 +130,13 @@ def tick():
                 run_id = latest[0]["id"]
                 break
         tries = state.get(line, {}).get("tries", 0) + 1
-        state[line] = {"run": run_id, "status": "started", "tries": tries,
+        state[line] = {"run": run_id, "status": "started", "tries": tries, "lane": lane,
                        "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")}
         save()
-        print(f"Started {line}: run {run_id} (try {tries})")
+        print(f"Started {line} in lane {lane}: run {run_id} (try {tries})")
         left = [l[3] for l in todo[1:]]
         print(f"Still queued ({len(left)}): {', '.join(left)}")
+        return True
 
 
 if __name__ == "__main__":
