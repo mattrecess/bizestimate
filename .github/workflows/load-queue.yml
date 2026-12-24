@@ -1,0 +1,30 @@
+name: Load queue
+# Starts the next run from etl/load_queue.txt (etl/load_queue.py) after each pilot run and every 30 minutes, so state
+# loads continue one after another on their own. Never two loads at once, never into the nightly update.
+on:
+  workflow_run:
+    workflows: ["Pilot states"]
+    types: [completed]
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: load-queue
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install "psycopg[binary]==3.2.3"
+      - run: cd etl && python load_queue.py tick
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}

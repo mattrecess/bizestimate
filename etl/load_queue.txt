@@ -1,0 +1,21 @@
+# The loading queue (etl/load_queue.py, run by .github/workflows/load-queue.yml). One run per line, in order:
+#   <states> <phases> <hours>
+# phases as in pilot.yml (all, or any of load records reload); hours = how long it usually takes, so a run never
+# starts if it would still be going at the nightly update (08:45-13:00 UTC). Lines already done are skipped;
+# add new waves at the end. A line starting with # is ignored.
+
+# Pin reloads (building-level pins) still to do
+CO load 2
+TX load 3
+
+# Wave 4 (hidden until launched)
+WY all 1.5
+SD all 1.5
+ND all 1.5
+MT all 1.5
+UT all 2
+MS all 2
+KY all 2
+AL all 2
+TN all 3
+AZ all 3
