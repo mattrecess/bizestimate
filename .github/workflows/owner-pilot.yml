@@ -24,6 +24,9 @@ permissions:
 concurrency:
   group: owner-pilot
   cancel-in-progress: false
+defaults:
+  run:
+    shell: bash -o pipefail {0}   # a failing step fails the job, even piped through tee
 env:
   PYTHONUNBUFFERED: "1"
   DATABASE_URL: ${{ secrets.DATABASE_URL }}
