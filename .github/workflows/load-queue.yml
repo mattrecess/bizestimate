@@ -1,6 +1,6 @@
 name: Load queue
 # Starts the next run from etl/load_queue.txt (etl/load_queue.py) after each pilot run and every 30 minutes, so state
-# loads continue one after another on their own. Never two loads at once, never into the nightly update.
+# loads continue one after another on their own. At most one load per lane, never into the nightly update.
 on:
   workflow_run:
     workflows: ["Pilot states"]
