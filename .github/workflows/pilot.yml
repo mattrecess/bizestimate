@@ -58,7 +58,12 @@ jobs:
         id: pick
         run: |
           if [ "${{ github.event_name }}" = schedule ]; then
-            echo "states=$(python etl/rotation.py pick)" >> "$GITHUB_OUTPUT"
+            # GitHub can start a scheduled run hours late: skip one that would still be running at the nightly load
+            # (09:10 UTC). Only the last line is the state list (the database helper may print a note first).
+            h=$(date -u +%-H)
+            if [ "$h" -ge 6 ] && [ "$h" -lt 13 ]; then picked=""; else picked=$(python etl/rotation.py pick | tail -n 1); fi
+            echo "Tonight's states: ${picked:-none}"
+            echo "states=$picked" >> "$GITHUB_OUTPUT"
             echo "phases=records reload" >> "$GITHUB_OUTPUT"
           else
             echo "states=${{ inputs.states }}" >> "$GITHUB_OUTPUT"
