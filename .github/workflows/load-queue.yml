@@ -12,6 +12,9 @@ on:
       finished_run:
         description: "The pilot run that just finished (the queue waits for it to complete first)"
         default: ""
+      retry_line:
+        description: "Queue line marked failed to try again after a fix (e.g. 'TX load 3')"
+        default: ""
 permissions:
   actions: write
   contents: read
@@ -33,3 +36,4 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           GITHUB_TOKEN: ${{ github.token }}
           FINISHED_RUN: ${{ inputs.finished_run }}
+          RETRY_LINE: ${{ inputs.retry_line }}

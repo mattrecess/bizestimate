@@ -98,6 +98,11 @@ def tick():
                            on conflict (key) do update set value = excluded.value, updated_at = now()""", (KEY, json.dumps(state)))
             conn.commit()
 
+        # A line given to retry (after a fix): two more tries.
+        retry = os.environ.get("RETRY_LINE", "").strip()
+        if retry and state.get(retry, {}).get("status") == "failed":
+            state[retry] = {"status": "retry", "tries": 0}
+            print(f"{retry}: queued again")
         # Finished runs: done, or retried once.
         for line, s in state.items():
             if s.get("status") == "started":
