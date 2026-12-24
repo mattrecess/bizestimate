@@ -260,6 +260,11 @@ def main():
             print(f"Applying verified figures failed (non-fatal): {e}", flush=True)
         try:
             with conn.transaction():
+                enrich.apply_found_websites(cur, state.upper())
+        except psycopg.Error as e:
+            print(f"Applying found websites failed (non-fatal): {e}", flush=True)
+        try:
+            with conn.transaction():
                 enrich.apply_owners(cur, state.upper())
         except psycopg.Error as e:
             print(f"Filling owners failed (non-fatal): {e}", flush=True)

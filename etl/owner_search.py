@@ -23,6 +23,7 @@ import anthropic
 import psycopg
 
 import enrich
+import states
 from load import database_url
 from matching import ordered_name_tokens
 from netutil import urlopen
@@ -37,6 +38,7 @@ STATE_KEY = "owner_search_cache"
 # Businesses already searched a second time (OWNER_SEARCH_RETRY_MISSES=1): those that came up empty before
 # LinkedIn profile titles counted (Nov 4), searched once more and never again.
 RETRIED_KEY = "owner_search_retried"
+STATE = "OK"   # set by main(): the state being searched
 # A LinkedIn profile counts only by the title Google lists for it ("Steven Lampson - President/CEO Vantage Point
 # ITAD | LinkedIn"), never LinkedIn's page, and only with an owner-level role and the company's full name (Nov 4,
 # as the site's owner search button does). Other LinkedIn pages, and contact-data brokers (brokers.py), are skipped.
@@ -111,7 +113,7 @@ def ask(client, biz, results):
     msg = client.messages.create(
         model=MODEL, max_tokens=512, system=INSTRUCTIONS,
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-        messages=[{"role": "user", "content": f"Business: {biz['name']} ({biz['city']}, OK)\n\n{body}"}])
+        messages=[{"role": "user", "content": f"Business: {biz['name']} ({biz['city']}, {STATE})\n\n{body}"}])
     usage = (msg.usage.input_tokens, msg.usage.output_tokens)
     if msg.stop_reason != "end_turn":
         return {}, usage
@@ -123,7 +125,7 @@ def ask(client, biz, results):
     text = r["text"].upper()
     words = set(re.sub(r"[^A-Z0-9 ]", " ", text).split())
     lead = next((t for t in ordered_name_tokens(biz["name"]) if len(t) >= 3), None)
-    local = {"OKLAHOMA", "OK"} | set(re.sub(r"[^A-Z0-9 ]", " ", (biz["city"] or "").upper()).split())
+    local = set(states.name(STATE).upper().split()) | {STATE} | set(re.sub(r"[^A-Z0-9 ]", " ", (biz["city"] or "").upper()).split())
     if name.upper() not in text or not _valid_name(name, biz["name"]):
         return {}, usage
     # An answer box answers our exact question; a knowledge panel must be about this business;
@@ -151,6 +153,10 @@ def main():
     # Stop searching after this many minutes (0 = no limit), leaving time to save before the job's limit.
     minutes = float(os.environ.get("OWNER_SEARCH_MINUTES") or 0)
     deadline = time.time() + 60 * minutes if minutes > 0 else None
+    run_limit = int(os.environ.get("OWNER_SEARCH_LIMIT") or 0)
+    global STATE
+    STATE = state
+    state_name = states.name(state)
     with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
         cache = enrich.state_get(cur, STATE_KEY, {})
         retry = os.environ.get("OWNER_SEARCH_RETRY_MISSES") == "1"
@@ -168,13 +174,15 @@ def main():
             else:
                 todo = [dict(zip(["biz_key", "name", "city"], r)) for r in cur.fetchall() if r[0] not in cache]
                 todo = todo[:max(max_total - len(cache), 0)]
+                if run_limit:   # per-run cap (a pilot in another state; max_total counts every state's searches)
+                    todo = todo[:run_limit]
                 print(f"owner_search: {len(todo):,} businesses to search ({len(cache):,} of {max_total:,} done)", flush=True)
             client = anthropic.Anthropic(api_key=key, max_retries=6)
             tokens, searched, stop = [0, 0], 0, False
 
             def work(biz):
                 try:
-                    results = google(serper, f"who owns {biz['name']} {biz['city'] or ''} Oklahoma")
+                    results = google(serper, f"who owns {biz['name']} {biz['city'] or ''} {state_name}")
                 except Exception as e:  # noqa: BLE001
                     return biz, "search", repr(e), (0, 0)
                 if not results:
@@ -186,7 +194,7 @@ def main():
                     return biz, None, repr(e), (0, 0)
 
             for start in range(0, len(todo), 100):
-                with ThreadPoolExecutor(5) as pool:
+                with ThreadPoolExecutor(int(os.environ.get("OWNER_SEARCH_WORKERS") or 5)) as pool:
                     for biz, found, err, (t_in, t_out) in pool.map(work, todo[start:start + 100]):
                         tokens[0] += t_in
                         tokens[1] += t_out

@@ -186,6 +186,16 @@ def _owner_rank(title):
     return next((i for i, r in enumerate(OWNER_ROLES) if r in t), None)
 
 
+def apply_found_websites(cur, state):
+    """Websites confirmed by website_find.py, on listings that have none (a load rebuilds websites from map data,
+    so this runs after each load too). Returns how many listings got one."""
+    cur.execute("""update businesses b set website = s.data ->> 'website'
+                   from business_sources s
+                   where s.biz_key = b.biz_key and s.source = 'website_find' and b.state = %s
+                     and coalesce(b.website, '') = '' and coalesce(s.data ->> 'website', '') <> ''""", (state,))
+    return cur.rowcount
+
+
 def apply_owners(cur, state):
     """Fill in owners we don't have from people found since the load: the company's own website
     (website_profile team) and Google search results (owner_search). Never overwrites an owner."""

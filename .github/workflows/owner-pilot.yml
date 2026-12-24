@@ -1,0 +1,88 @@
+name: Owner pilot
+# Websites and owner names for one state's businesses (approved Dec 24: a Kansas pilot of about $100):
+# 1. website_find.py: a web search per business without a website, kept only when the site confirms it ($1/1,000);
+# 2. website_profile.py: read those sites for owner and team (Claude, batch API);
+# 3. owner_search.py: a web search for the owner of businesses still without one ($1/1,000 + Claude).
+# Then counts (tools/owner_pilot_report.py). Logs on the owner-pilot-logs branch: counts only, samples dropped.
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "State"
+        default: "KS"
+      website_limit:
+        description: "Most website searches"
+        default: "40000"
+      profile_limit:
+        description: "Most websites to read"
+        default: "30000"
+      owner_limit:
+        description: "Most owner searches"
+        default: "45000"
+permissions:
+  contents: write
+concurrency:
+  group: owner-pilot
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: "1"
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+jobs:
+  websites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r etl/requirements.txt
+      - name: Report before
+        run: PILOT_STATE=${{ inputs.state }} python tools/owner_pilot_report.py 2>&1 | tee -a "$RUNNER_TEMP/pilot.log"
+      - name: Find websites
+        run: python etl/website_find.py --state ${{ inputs.state }} 2>&1 | tee -a "$RUNNER_TEMP/pilot.log"
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          WEBSITE_FIND_LIMIT: ${{ inputs.website_limit }}
+          WEBSITE_FIND_MINUTES: "170"
+      - name: Read websites
+        run: python etl/website_profile.py --state ${{ inputs.state }} 2>&1 | tee -a "$RUNNER_TEMP/pilot.log"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WEBSITE_PROFILE_MAX_TOTAL: "1000000"
+          WEBSITE_PROFILE_LIMIT: ${{ inputs.profile_limit }}
+          WEBSITE_PROFILE_WAIT_MIN: "120"
+      - if: always()
+        name: Publish log
+        run: &publish |
+          cd "$RUNNER_TEMP" && rm -rf logs && mkdir logs && cd logs && git init -q -b owner-pilot-logs
+          grep -v "sample:" "$RUNNER_TEMP/pilot.log" > pilot.log 2>/dev/null || echo none > pilot.log
+          git add pilot.log && git -c user.name=etl-bot -c user.email=etl-bot@users.noreply.github.com commit -qm log
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" owner-pilot-logs
+  owners:
+    needs: websites
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r etl/requirements.txt
+      - name: Search for owners
+        run: python etl/owner_search.py --state ${{ inputs.state }} 2>&1 | tee -a "$RUNNER_TEMP/pilot.log"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          OWNER_SEARCH_MAX_TOTAL: "1000000"
+          OWNER_SEARCH_LIMIT: ${{ inputs.owner_limit }}
+          OWNER_SEARCH_MIN_REVENUE: "0"
+          OWNER_SEARCH_MINUTES: "300"
+          OWNER_SEARCH_WORKERS: "15"
+      - name: Report after
+        if: always()
+        run: PILOT_STATE=${{ inputs.state }} python tools/owner_pilot_report.py 2>&1 | tee -a "$RUNNER_TEMP/pilot.log"
+      - if: always()
+        name: Publish log
+        run: *publish
