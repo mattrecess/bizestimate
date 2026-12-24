@@ -117,7 +117,7 @@ def load_layers(state):
             "lon": pc.field("bbox", "xmin"), "lat": pc.field("bbox", "ymin"),
         }, box, places_path)
     # Buildings stay on disk (a ParquetFile, read in batches by BuildingIndex); the other layers are small enough.
-    return release, pq.read_table(addr_path), pq.ParquetFile(bld_path), pq.read_table(places_path)
+    return release, pq.ParquetFile(addr_path), pq.ParquetFile(bld_path), pq.ParquetFile(places_path)
 
 
 def _meters(lat):
@@ -171,19 +171,31 @@ class BuildingIndex:
         return (best[2] + best[3]) / 2, (best[0] + best[1]) / 2
 
 
+def _batches(table, columns, size=500_000):
+    """Rows of a table or parquet file a batch at a time, as tuples of the columns (a big state's layers don't fit
+    in memory as Python objects all at once)."""
+    it = table.iter_batches(batch_size=size, columns=columns) if isinstance(table, pq.ParquetFile) \
+        else table.select(columns).to_batches(max_chunksize=size)
+    for b in it:
+        yield from zip(*(b.column(c).to_pylist() for c in columns))
+
+
 class AddressIndex:
-    def __init__(self, table):
+    def __init__(self, table, wanted=None):
+        """wanted: (core street, zip) keys to keep; None keeps all. Texas has ~15 million address points; only
+        those on a business's street are ever looked up."""
         self.exact = {}
         self.loose = defaultdict(list)
         self.by_street = defaultdict(list)   # (core street, zip) -> [(number, lat, lon)]
-        rows = zip(*(table.column(c).to_pylist() for c in ("number", "street", "postcode", "lat", "lon")))
-        for number, street, postcode, lat, lon in rows:
+        for number, street, postcode, lat, lon in _batches(table, ["number", "street", "postcode", "lat", "lon"]):
             if not number or not street or lat is None:
                 continue
             m = re.match(r"^\d+", number.strip())
             if not m:
                 continue
             n, st, z = m.group(), normalize_street(street), (postcode or "")[:5]
+            if wanted is not None and (street_core(st), z) not in wanted:
+                continue
             self.exact.setdefault((n, st, z), (lat, lon))
             self.loose[(n, street_core(st), z)].append((lat, lon))
             self.by_street[(street_core(st), z)].append((int(n), lat, lon))
@@ -237,18 +249,20 @@ class PlaceIndex:
 
     def __init__(self, table):
         self.cells = defaultdict(list)
-        websites = table.column("websites").to_pylist() if "websites" in table.column_names else None
-        phones = table.column("phones").to_pylist() if "phones" in table.column_names else None
-        postcodes = table.column("postcode").to_pylist() if "postcode" in table.column_names else None
-        rows = zip(*(table.column(c).to_pylist() for c in ("name", "confidence", "lat", "lon")))
+        names = set(table.schema_arrow.names) if isinstance(table, pq.ParquetFile) else set(table.column_names)
+        cols = ["name", "confidence", "lat", "lon"] + [c for c in ("websites", "phones", "postcode") if c in names]
         n = 0
-        for idx, (name, conf, lat, lon) in enumerate(rows):
-            tokens = name_tokens(name)
-            if not tokens or lat is None or (conf or 0) < 0.4:
+        for row in _batches(table, cols, 200_000):
+            r = dict(zip(cols, row))
+            name, conf, lat, lon = r["name"], r["confidence"], r["lat"], r["lon"]
+            if lat is None or (conf or 0) < 0.4:
                 continue
-            site = pick_website(websites[idx]) if websites else None
-            zip5 = ((postcodes[idx] if postcodes else None) or "")[:5]
-            phone = pick_phone(phones[idx]) if phones else None
+            tokens = name_tokens(name)
+            if not tokens:
+                continue
+            site = pick_website(r["websites"]) if r.get("websites") else None
+            zip5 = (r.get("postcode") or "")[:5]
+            phone = pick_phone(r["phones"]) if r.get("phones") else None
             self.cells[(int(lon // self.CELL), int(lat // self.CELL))].append((tokens, lat, lon, site, zip5, phone))
             n += 1
         print(f"Indexed {n:,} Overture places", flush=True)
@@ -292,8 +306,15 @@ def place(state, rows):
     had no match; the ZIP centre is only used to search for same-name places nearby.
     """
     release, addr_tbl, bld_tbl, places_tbl = load_layers(state)
-    addresses, places = AddressIndex(addr_tbl), PlaceIndex(places_tbl)
+    wanted = set()
+    for _, _, address, zip5, *_ in rows:
+        parsed = parse_address(address)
+        if parsed:
+            wanted.add((street_core(parsed[1]), zip5))
+    addresses = AddressIndex(addr_tbl, wanted)
     del addr_tbl
+    places = PlaceIndex(places_tbl)
+    del places_tbl
     # First pass, without buildings: each business's candidate point(s). Then only the footprints near those
     # points are indexed (Texas has tens of millions), and the second pass snaps to them as before.
     plans = []

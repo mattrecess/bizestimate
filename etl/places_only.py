@@ -402,6 +402,7 @@ def main():
         if r.get("geo_precision") in LISTED and r.get("est_revenue_mid") and r.get("is_individual") != "True":
             by_brand[brand_key(r["name"], cities)][r["biz_key"]] = r
     _, _, _, places = load_layers(state)
+    places = places.read()   # a ParquetFile; this step reads the whole layer (it runs for small states only)
     cols = {c: places.column(c).to_pylist() for c in places.column_names}
     name_counts = defaultdict(int)
     for n in cols["name"]:
