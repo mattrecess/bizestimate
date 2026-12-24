@@ -141,7 +141,8 @@ export type SourceRecord = { source: string; data: Record<string, unknown> };
 const getSources = (id: string) => sql<SourceRecord[]>`
   -- Contact details stay out of the profile; they load on request from /api/contact.
   select s.source, s.data - 'phone' - 'email' as data from business_sources s join businesses b on b.biz_key = s.biz_key
-  where b.id = ${id} order by s.source`.catch(() => [] as SourceRecord[]);
+  where b.id = ${id} and s.source <> 'benefits_brokers'   -- premiums and brokers: Pro only (/api/benefits)
+  order by s.source`.catch(() => [] as SourceRecord[]);
 
 // The company's other locations (map listings rolled up to it).
 export type Location = { id: string; address: string | null; city: string };

@@ -246,6 +246,107 @@ def load_auditors(years, ack_ids):
     return out
 
 
+SCH_A = "https://askebsa.dol.gov/FOIA%20Files/{year}/Latest/{form}_{year}_Latest.zip"
+INSURANCE_YEARS = 3      # the newest filing within this many plan years
+_KINDS = [("WLFR_BNFT_HEALTH_IND", "health"), ("WLFR_BNFT_DENTAL_IND", "dental"), ("WLFR_BNFT_VISION_IND", "vision"),
+          ("WLFR_BNFT_DRUG_IND", "prescription drugs"), ("WLFR_BNFT_LIFE_INSUR_IND", "life"),
+          ("WLFR_BNFT_TEMP_DISAB_IND", "short-term disability"), ("WLFR_BNFT_LONG_TERM_DISAB_IND", "long-term disability"),
+          ("WLFR_BNFT_STOP_LOSS_IND", "stop-loss"), ("WLFR_BNFT_HMO_IND", "HMO"), ("WLFR_BNFT_PPO_IND", "PPO"),
+          ("WLFR_BNFT_INDEMNITY_IND", "indemnity"), ("WLFR_BNFT_UNEMP_IND", "unemployment")]
+
+
+def _zip_rows(url):
+    """(header, rows) of the CSV inside one DOL zip, streamed from a temporary file."""
+    tmp = tempfile.TemporaryFile()
+    with urlopen(url, timeout=900) as r:
+        while chunk := r.read(1 << 20):
+            tmp.write(chunk)
+    tmp.seek(0)
+    z = zipfile.ZipFile(tmp)
+    name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
+    reader = csv.reader(io.TextIOWrapper(z.open(name), encoding="latin-1", newline=""))
+    header = [h.strip().upper() for h in next(reader)]
+    return header, reader
+
+
+def _yes(v):
+    return (v or "").strip().upper() in ("1", "Y", "YES", "X", "T", "TRUE")
+
+
+def _num(v):
+    try:
+        return round(float(v)) if (v or "").strip() else None
+    except ValueError:
+        return None
+
+
+def load_insurance(state, eins):
+    """Schedule A (insurance contracts held by the employer's benefit plans), newest plan year per EIN:
+    ({ein: {"year", "contracts": [...]}}, {ein: {"year", "brokers": [...]}}). Cached per state and year."""
+    this_year = date.today().year
+    by_year = {}
+    for year in range(this_year - INSURANCE_YEARS, this_year + 1):
+        path = os.path.join(CACHE_DIR, f"{state.lower()}_insurance_{year}_v1.json")
+        recent = year >= this_year - 2
+        if os.path.exists(path) and not (recent and time.time() - os.path.getmtime(path) > REFRESH_DAYS * 86400):
+            with open(path) as f:
+                by_year[year] = json.load(f)
+            continue
+        contracts, brokers = defaultdict(list), defaultdict(list)
+        try:
+            header, reader = _zip_rows(SCH_A.format(year=year, form="F_SCH_A"))
+            ix = {h: i for i, h in enumerate(header)}
+            g = lambda row, k: row[ix[k]].strip() if k in ix and ix[k] < len(row) else ""   # noqa: E731
+            keys = {}
+            for row in reader:
+                ein = re.sub(r"\D", "", g(row, "SCH_A_EIN"))
+                if ein not in eins:
+                    continue
+                kinds = [label for col, label in _KINDS if _yes(g(row, col))]
+                if not kinds and (_num(g(row, "PENSION_EOY_BAL_AMT")) or _num(g(row, "PENSION_EOY_GEN_ACCT_AMT"))):
+                    kinds = ["retirement annuity"]
+                c = {"carrier": g(row, "INS_CARRIER_NAME").title() if g(row, "INS_CARRIER_NAME").isupper() else g(row, "INS_CARRIER_NAME"),
+                     "naic": g(row, "INS_CARRIER_NAIC_CODE") or None, "kinds": kinds,
+                     "covered": _num(g(row, "INS_PRSN_COVERED_EOY_CNT")),
+                     "premium": _num(g(row, "WLFR_TOT_EARNED_PREM_AMT")) or _num(g(row, "WLFR_PREMIUM_RCVD_AMT")),
+                     "broker_commissions": _num(g(row, "INS_BROKER_COMM_TOT_AMT")),
+                     "broker_fees": _num(g(row, "INS_BROKER_FEES_TOT_AMT")),
+                     "policy_from": g(row, "INS_POLICY_FROM_DATE")[:10] or None, "policy_to": g(row, "INS_POLICY_TO_DATE")[:10] or None,
+                     "plan_year_end": g(row, "SCH_A_PLAN_YEAR_END_DATE")[:10] or None}
+                if not c["carrier"]:
+                    continue
+                contracts[ein].append(c)
+                keys[(g(row, "ACK_ID"), g(row, "FORM_ID"))] = (ein, c["carrier"])
+            header, reader = _zip_rows(SCH_A.format(year=year, form="F_SCH_A_PART1"))
+            ix = {h: i for i, h in enumerate(header)}
+            for row in reader:
+                hit = keys.get((g(row, "ACK_ID"), g(row, "FORM_ID")))
+                if not hit or not g(row, "INS_BROKER_NAME"):
+                    continue
+                name = g(row, "INS_BROKER_NAME")
+                brokers[hit[0]].append({"name": name.title() if name.isupper() else name, "carrier": hit[1],
+                                        "city": g(row, "INS_BROKER_US_CITY").title() or None,
+                                        "state": g(row, "INS_BROKER_US_STATE") or None,
+                                        "commissions": _num(g(row, "INS_BROKER_COMM_PD_AMT")),
+                                        "fees": _num(g(row, "INS_BROKER_FEES_PD_AMT"))})
+        except Exception as e:  # noqa: BLE001
+            print(f"Form 5500: Schedule A {year} unavailable ({e!r})", flush=True)
+            continue
+        by_year[year] = {"contracts": contracts, "brokers": brokers}
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(path, "w") as f:
+            json.dump(by_year[year], f)
+        print(f"Form 5500: Schedule A {year}: insurance contracts for {len(contracts):,} {state} employers, "
+              f"brokers for {len(brokers):,}", flush=True)
+    ins, brk = {}, {}
+    for year in sorted(by_year, reverse=True):   # newest plan year wins
+        for ein, cs in by_year[year]["contracts"].items():
+            ins.setdefault(ein, {"year": year, "contracts": cs})
+        for ein, bs in by_year[year]["brokers"].items():
+            brk.setdefault(ein, {"year": year, "brokers": bs})
+    return ins, brk
+
+
 def people(sponsor, auditors):
     """Newest signer, audit firm and the year its retirement plan began, for one sponsor's filings."""
     filings = sorted(sponsor.get("filings", []), reverse=True)
@@ -319,6 +420,32 @@ def main():
             if p and (key not in found or len(p) > len(found[key])):
                 found[key] = p
         enrich.save(cur, state, "form5500_people", found)
+        # Insurance on the employer's benefit plans (Schedule A): carriers and people covered for everyone;
+        # premiums, brokers and their commissions are kept apart (Pro users only, web/app/api/benefits).
+        conn.commit()
+        try:
+            norm = lambda e: re.sub(r"\D", "", e or "")   # noqa: E731
+            ins, brk = load_insurance(state, {norm(e) for e in matches})
+            insurance, brokers = {}, {}
+            money = ("premium", "broker_commissions", "broker_fees")
+            for raw, key in matches.items():
+                ein = norm(raw)
+                if ein not in ins or (key in insurance and ins[ein]["year"] <= insurance[key]["year"]):
+                    continue
+                cs = ins[ein]["contracts"]
+                insurance[key] = {"year": ins[ein]["year"],
+                                  "contracts": [{k: v for k, v in c.items() if k not in money} for c in cs]}
+                pro = {"year": ins[ein]["year"],
+                       "contracts": [{"carrier": c["carrier"], **{k: c[k] for k in money}} for c in cs],
+                       "brokers": brk.get(ein, {}).get("brokers", [])}
+                if any(c[k] for c in cs for k in money) or pro["brokers"]:
+                    brokers[key] = pro
+            enrich.save(cur, state, "benefits_insurance", insurance)
+            enrich.save(cur, state, "benefits_brokers", brokers)
+            conn.commit()
+        except Exception as e:  # noqa: BLE001  (never lose the headcounts over the insurance step)
+            conn.rollback()
+            print(f"Form 5500: insurance step failed ({e!r})", flush=True)
         print(f"Form 5500: signers for {sum(1 for p in found.values() if 'signer' in p):,} businesses, "
               f"audit firms for {sum(1 for p in found.values() if 'auditor' in p):,}", flush=True)
         # Recent sponsors matching no business become listings of their own (sized from the plan).

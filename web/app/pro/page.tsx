@@ -19,6 +19,7 @@ const FEATURES: [string, string][] = [
   ["Likely sellers", "Owners most likely to sell: long-held companies with an owner of retirement age."],
   ["Export to Excel", "Download any list with estimates, owners and contact info."],
   ["Bankers", "Find commercial bankers at a company's banks in its city."],
+  ["Benefits brokers and premiums", "Who brokers a company's health, dental and life insurance, what they're paid, and the premiums, from its Form 5500 filings."],
 ];
 
 export default async function Pro() {

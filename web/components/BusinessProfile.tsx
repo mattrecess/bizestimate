@@ -14,6 +14,7 @@ import HeadcountChart from "./HeadcountChart";
 import ValueChart, { valueHistory } from "./ValueChart";
 import { CustomersSuppliers, WhatTheyDo } from "./Offering";
 import PublicRecords, { type SourceRecord } from "./PublicRecords";
+import BenefitsInsurance from "./BenefitsInsurance";
 import { estimateValue } from "@/lib/valuation";
 import { displayName } from "@/lib/seo";
 import { leadership } from "@/lib/leadership";
@@ -626,7 +627,8 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
               <p className="disclaimer">Revenue, EBITDA and value are for the whole company.</p>
             </div>
           ) : null}
-          <PublicRecords sources={b.sources ?? []} />
+          <BenefitsInsurance id={b.id} data={src.benefits_insurance} />
+          <PublicRecords sources={(b.sources ?? []).filter((s) => s.source !== "benefits_insurance")} />
           {!compact && b.lat != null && <div className="minimap"><MiniMap lat={Number(b.lat)} lon={Number(b.lon)} /></div>}
 
     </div>
