@@ -74,8 +74,10 @@ def lines():
     for raw in open(QUEUE):
         raw = raw.split("#")[0].strip()
         if raw:
-            *states, phases, hours = raw.split()
-            out.append((" ".join(states), phases, float(hours), raw))
+            *words, hours = raw.split()
+            states = [w for w in words if len(w) == 2 and w.isupper()]
+            phases = [w for w in words if w not in states]
+            out.append((" ".join(states), " ".join(phases), float(hours), raw))
     return out
 
 
