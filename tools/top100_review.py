@@ -26,12 +26,17 @@ HIDE = {
     "LA": [11744625, 11744652, 11745238, 11743920, 11733997, 11758398],
     "NM": [11885280, 11897949, 11899950, 11892267, 11883738, 11888713, 11912095, 11889009, 11884579],
 }
+PUBLISH = False   # set once the companies moving up into the gaps are reviewed too
+
 with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
     cur.execute("create table if not exists top100_hidden (id bigint primary key, hidden_at timestamptz not null default now())")
     for st, ids in HIDE.items():
         cur.execute("select count(*) from businesses where id = any(%s) and state = %s", (ids, st))
         found = cur.fetchone()[0]
         cur.executemany("insert into top100_hidden (id) values (%s) on conflict do nothing", [(i,) for i in ids])
+        if not PUBLISH:
+            print(f"{st}: hid {len(ids)} ({found} matched this state's businesses)")
+            continue
         key = "top100_published" if st == "OK" else f"top100_published_{st}"
         cur.execute("""insert into etl_state (key, value, updated_at) values (%s, 'true'::jsonb, now())
                        on conflict (key) do update set value = excluded.value, updated_at = now()""", (key,))
