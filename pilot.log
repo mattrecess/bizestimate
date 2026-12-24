@@ -1,0 +1,135 @@
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+owner_search: 46,662 businesses to search (80,000 of 1,000,000 done)
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: search failed (RuntimeError('Serper 400: {"message":"Not enough credits","statusCode":400}')); stopping for this run
+owner_search: 0 searches ≈ $0.00 (searches free within Serper's allowance)
+owner_search: owners for 11,624 of 80,000 searched (97 from Google's answer box or panel)
+Traceback (most recent call last):
+  File "/home/runner/work/bizestimate/bizestimate/etl/owner_search.py", line 233, in <module>
+    main()
+  File "/home/runner/work/bizestimate/bizestimate/etl/owner_search.py", line 228, in main
+    enrich.save(cur, state, "owner_search", rows)
+  File "/home/runner/work/bizestimate/bizestimate/etl/enrich.py", line 32, in save
+    with cur.copy("copy business_sources (biz_key, source, data) from stdin") as cp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg/cursor.py", line 275, in copy
+    raise ex.with_traceback(None)
+psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "business_sources_pkey"
+DETAIL:  Key (biz_key, source)=(9B|74106, owner_search) already exists.
+CONTEXT:  COPY business_sources, line 1
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+KS: 48,788 businesses (not nonprofits); 48,788 not sole proprietors or branches
+  website: 14,059 (28.8%)
+  owner name: 2,126 (4.4%)
+  records from form5500_people: 6,217
+  records from website_profile: 6,911
+  owner names by where they were found: [('https://kiddikollege.com/about/', 5), ('https://www.ehfarmsinc.com/about-us', 4), ('https://www.uhm.com/about-us/', 4), ('https://www.restorationcounselinglawrenc', 3), ('https://lycotitle.com/about-us/', 3), ('https://www.woodenspoonkc.com/our-story', 3), ('https://insuranceinckc.com/about', 3), ('https://barbarayeastdesign.wordpress.com', 3)]
+  by size (businesses, % website, % owner):
+    $5M+            8,351   43.1%    7.9%
+    $1-5M          20,195   33.4%    4.9%
+    $250K-1M       17,752   18.2%    2.3%
+    under $250K     2,490   19.6%    2.2%
+  Form 5500 signer vs owner found elsewhere: 195 businesses with both; same surname 74 (38%)
+  businesses with no owner but a Form 5500 signer: 1,594
