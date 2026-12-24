@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install "psycopg[binary]==3.2.3"
+      - run: pip install -r etl/requirements.txt
       - run: cd etl && python load_queue.py tick
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
