@@ -13,7 +13,7 @@ on:
     paths: ["etl/**", "db/**", ".github/workflows/etl.yml"]
 permissions:
   contents: write
-  actions: read
+  actions: write   # the last step starts the Load queue (loads wait while this runs)
 # A new run waits for the current one instead of cancelling it: a full load takes over an hour, and
 # a push part-way through used to throw that work away.
 concurrency:
@@ -91,3 +91,9 @@ jobs:
           cat "$RUNNER_TEMP/etl.log" >> etl.log 2>/dev/null || true
           git add etl.log && git -c user.name=etl-bot -c user.email=etl-bot@users.noreply.github.com commit -qm log
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" etl-logs
+      - name: Start the next queued load
+        if: always()
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/load-queue.yml/dispatches" \
+            -d '{"ref":"main","inputs":{"finished_run":"${{ github.run_id }}"}}' || echo "could not start the queue (it also runs every 30 minutes)"
