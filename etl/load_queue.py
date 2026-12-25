@@ -51,14 +51,18 @@ def free_lanes(lanes):
         for run in gh(f"/workflows/{wf}/runs?per_page=10")["workflow_runs"]:
             if run["status"] != "completed":
                 return None, f"{wf} run {run['id']} is {run['status']}"
-    used = set()
+    # A run waiting in a lane's concurrency group (e.g. the weekly refresh behind a lane-1 load) blocks only that
+    # lane: a newer pending run in the same group would cancel it. Lane 2 has its own group.
+    used, why = set(), []
     for run in gh("/workflows/pilot.yml/runs?per_page=20")["workflow_runs"]:
-        if run["status"] == "in_progress":
-            used.add("2" if run.get("display_title", "").endswith("lane 2") else "1")
-        elif run["status"] != "completed":
-            return None, f"pilot run {run['id']} is {run['status']}"
+        if run["status"] == "completed":
+            continue
+        lane = "2" if run.get("display_title", "").endswith("lane 2") else "1"
+        used.add(lane)
+        if run["status"] != "in_progress":
+            why.append(f"lane {lane}: pilot run {run['id']} is {run['status']}")
     free = [l for l in ("1", "2")[:lanes] if l not in used]
-    return free, None if free else f"all {lanes} lane(s) busy"
+    return free, None if free else "; ".join(why) or f"all {lanes} lane(s) busy"
 
 
 def clear_of_nightly(hours, now=None):
@@ -123,14 +127,33 @@ def tick():
 
 
 def start_next(state, save, lane):
-    todo = [l for l in lines() if state.get(l[3], {}).get("status") not in ("done", "failed", "started")]
+    """Start the first queued line that can run now: a state's lines run in order, never two at once (Dec 25:
+    Georgia's reload started in lane 2 while its load still ran in lane 1), and a line that would run into the
+    nightly update is skipped for a shorter one behind it. Returns whether one was started."""
+    all_lines = lines()
+    status = lambda l: state.get(l[3], {}).get("status")   # noqa: E731
+    todo = [l for l in all_lines if status(l) not in ("done", "failed", "started")]
     if not todo:
         print("Queue empty: nothing to start")
         return False
-    states, phases, hours, line = todo[0]
-    if not clear_of_nightly(hours):
-        print(f"Waiting: {line} ({hours}h) would overlap the nightly update")
+    pick, waits = None, []
+    for l in todo:
+        st = set(l[0].split())
+        earlier = [e for e in all_lines[:all_lines.index(l)] if st & set(e[0].split()) and status(e) not in ("done", "failed")]
+        if earlier:
+            waits.append(f"{l[3]} (after {earlier[0][3]})")
+            continue
+        if not clear_of_nightly(l[2]):
+            waits.append(f"{l[3]} ({l[2]}h, would overlap the nightly update)")
+            continue
+        pick = l
+        break
+    if not pick:
+        print(f"Waiting: nothing can start now; next: {', '.join(waits[:4])}")
         return False
+    if waits:
+        print(f"Skipping ahead of: {', '.join(waits[:4])}")
+    states, phases, hours, line = pick
     if True:
         before = gh("/workflows/pilot.yml/runs?per_page=1")["workflow_runs"]
         before = before[0]["id"] if before else 0
@@ -147,7 +170,7 @@ def start_next(state, save, lane):
                        "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")}
         save()
         print(f"Started {line} in lane {lane}: run {run_id} (try {tries})")
-        left = [l[3] for l in todo[1:]]
+        left = [l[3] for l in todo if l is not pick]
         print(f"Still queued ({len(left)}): {', '.join(left)}")
         return True
 

@@ -23,6 +23,7 @@ AZ all 3
 # Wave 5 (hidden until launched)
 GA load records 3.5
 GA reload 1.5
+GA reload 1.6   # again (Dec 25): the first ran before GA's load and records had finished
 NC load records 3.5
 NC reload 1.5
 VA load records 3
