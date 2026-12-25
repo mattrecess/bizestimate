@@ -62,9 +62,13 @@ memory should hold the whole database (that is what made Oklahoma-only fast). Mo
 size per wave, before loading it: about 3 GB for 10 states now (Large, 8 GB, recommended), about 15-16 GB for
 every state (2XL, 32 GB). Check with tools/db_size_check.py (db-probe) after each wave.
 
-## Wave 4 (prep started Dec 23, 2026; hidden until launch)
+## Wave 4 (launched Dec 25, 2026)
 Wyoming, South Dakota, North Dakota, Montana, Utah, Mississippi, Kentucky, Alabama, Tennessee, Arizona: about
 34 million people, so roughly 600,000 businesses and 1.5-2 GB more database (3.0 GB now). That keeps the whole
 database inside the Large server's memory (8 GB; about 6 GB for caching). Smallest states first, to catch any
 state-specific problem cheaply. One full pilot run per state (load, records, reload), queued so a run never
 overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same gates as before, then ask to launch.
+- Loaded Dec 24-25 by the GitHub load queue (etl/load_queue.py), two lanes on the 2XL database.
+- Gates (pilot_check, Dec 25): pins on ~100% of businesses, websites 27-35%, raw estimate within 1.5x of reported
+  revenue ~32-33% (Oklahoma 34%), public records loaded; owners none yet (as in the other new states).
+- Launched Dec 25 after the owner's OK; map rebuilt with tools/launch_map.py.
