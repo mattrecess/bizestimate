@@ -83,3 +83,5 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
 - Dec 26: South Carolina's rerun passed (pins ~100%, websites 33%, raw within 1.5x 37%) and was launched. Nevada's
   reruns failed at the schema step behind the weekly refresh's open transaction (fixed: founded.py commits before
   its lookups; loads skip an unchanged schema); queued again.
+- Dec 26: Nevada's rerun passed (schema step skipped as unchanged; one-city check passed; pins ~100%, websites 29%,
+  raw within 1.5x 33%) and was launched. Wave 5 complete.
