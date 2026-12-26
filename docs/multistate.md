@@ -72,3 +72,9 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
 - Gates (pilot_check, Dec 25): pins on ~100% of businesses, websites 27-35%, raw estimate within 1.5x of reported
   revenue ~32-33% (Oklahoma 34%), public records loaded; owners none yet (as in the other new states).
 - Launched Dec 25 after the owner's OK; map rebuilt with tools/launch_map.py.
+
+## Wave 5 (launched Dec 26, 2026: GA NC VA IN WI MN ID WV)
+- Gates (pilot_check, Dec 26): pins on ~100%, websites 29-36%, raw estimate within 1.5x of reported revenue
+  32-36% (Oklahoma 34%), Form 5500 and founding years loaded. Launched after the owner's OK.
+- South Carolina and Nevada held back: SC's pin step downloaded the whole country (a blank state on the first
+  row; fixed in geocode.py) and NV failed only the one-city check (Las Vegas; check fixed). Both queued again.
