@@ -74,6 +74,26 @@ def database_url():
     return url
 
 
+SCHEMA_KEY = "schema_sha256"
+
+
+def schema_unchanged(cur, schema):
+    """Whether db/schema.sql, exactly as it is now, was already applied. Its `alter table`s need an exclusive lock
+    that any open transaction on businesses blocks (Dec 26: Nevada and Florida failed waiting over an hour behind
+    the weekly refresh), so a load skips them when nothing in the file changed."""
+    import hashlib
+    try:
+        return enrich.state_get(cur, SCHEMA_KEY, "") == hashlib.sha256(schema.encode()).hexdigest()
+    except psycopg.Error:
+        cur.connection.rollback()
+        return False
+
+
+def schema_done(cur, schema):
+    import hashlib
+    enrich.state_set(cur, SCHEMA_KEY, hashlib.sha256(schema.encode()).hexdigest())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", default="OK")
@@ -87,11 +107,18 @@ def main():
         # attempts rather than queue page requests behind a long wait.
         with open(os.path.join(ROOT, "db", "schema.sql")) as f:
             schema = f.read()
+        unchanged = schema_unchanged(cur, schema)
+        conn.commit()
+        if unchanged:
+            print("Schema: unchanged since last applied; skipped", flush=True)
         for attempt in range(1, 61):
+            if unchanged:
+                break
             try:
                 with conn.transaction():
                     cur.execute("set local lock_timeout = '5s'")
                     cur.execute(schema)
+                schema_done(cur, schema)
                 break
             except (psycopg.errors.LockNotAvailable, psycopg.errors.DeadlockDetected) as e:
                 if attempt == 60:

@@ -70,6 +70,9 @@ def main():
     with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
         cur.execute("select biz_key, website from businesses where state = %s and coalesce(website, '') <> ''", (state,))
         sites = {k: domain_of(w) for k, w in cur.fetchall()}
+        # End the read before the slow domain lookups: an open transaction holds a lock on businesses that blocked
+        # other loads' schema step for over an hour (Nevada, Florida, Dec 26).
+        conn.commit()
         todo = sorted({d for d in sites.values() if d and d not in cache})[:MAX_LOOKUPS]
         t = time.time()
         with ThreadPoolExecutor(WORKERS) as pool:
