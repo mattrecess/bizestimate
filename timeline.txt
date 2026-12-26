@@ -1,0 +1,7 @@
+/                                             200 233 ms 19576 bytes 
+/api/points?bbox=-97.7,35.3,-97.3,35.6        200 424 ms 979678 bytes 
+/business/1333593                             200 336 ms 46069 bytes 
+/oklahoma                                     200 169 ms 44194 bytes 
+/search?q=plumbing                            200 328 ms 37094 bytes 
+/api/places?state=OK                          200 289 ms 16929 bytes 
+/robots.txt                                   200 81 ms 130 bytes 
