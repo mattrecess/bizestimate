@@ -78,3 +78,5 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
   32-36% (Oklahoma 34%), Form 5500 and founding years loaded. Launched after the owner's OK.
 - South Carolina and Nevada held back: SC's pin step downloaded the whole country (a blank state on the first
   row; fixed in geocode.py) and NV failed only the one-city check (Las Vegas; check fixed). Both queued again.
+- Dec 26: Ohio and Michigan (wave 6, loaded first) passed the same gates and were launched; the owner OK'd launching
+  South Carolina and Nevada too once their reruns pass the gates.
