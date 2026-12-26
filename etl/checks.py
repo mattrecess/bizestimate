@@ -46,6 +46,10 @@ def metrics(cur, state):
           order by est_revenue_mid desc nulls last limit 1000) t
         group by city order by 2 desc limit 1""", (state,))
     top_city, top_count = cur.fetchone() or ("", 0)
+    # The city's share of all the state's businesses: Las Vegas really holds most of Nevada's (Dec 25).
+    cur.execute("select count(*) filter (where city = %s)::float / greatest(count(*), 1) from businesses where state = %s",
+                (top_city, state))
+    city_share_all = cur.fetchone()[0] or 0
     cur.execute("select est_method, count(*) from businesses where state = %s group by 1 order by 2 desc", (state,))
     methods = {m or "": n for m, n in cur.fetchall()}
     cur.execute("""select name, city, est_method, jobs_reported, round(est_revenue_mid / 1e6) from businesses
@@ -53,7 +57,7 @@ def metrics(cur, state):
     for name, city, method, jobs, rev in cur.fetchall():
         print(f"Checks: over ${MAX_ESTIMATE / 1e9:.0f}B: {name} ({city}) ${rev:,.0f}M via {method}, {jobs or '?'} PPP jobs", flush=True)
     return {"total": total, "median_revenue": float(median or 0), "owners": owners, "websites": websites,
-            "phones": phones, "huge_estimates": huge, "top_city": top_city, "top_city_share": top_count / 1000,
+            "phones": phones, "huge_estimates": huge, "top_city": top_city, "top_city_share": top_count / 1000, "top_city_share_all": city_share_all,
             "methods": methods}
 
 
@@ -63,7 +67,9 @@ def problems(now, last):
         out.append(f"listed businesses fell from {last['total']:,} to {now['total']:,}")
     if last.get("median_revenue") and abs(now["median_revenue"] / last["median_revenue"] - 1) > MAX_MEDIAN_SHIFT:
         out.append(f"median revenue moved from ${last['median_revenue']:,.0f} to ${now['median_revenue']:,.0f}")
-    if now["top_city_share"] > MAX_CITY_SHARE:
+    # Skewed only when the city holds far more of the biggest businesses than of all of them (the old Tulsa
+    # skew); a state dominated by one city (Las Vegas, Honolulu) is not.
+    if now["top_city_share"] > max(MAX_CITY_SHARE, 1.5 * now.get("top_city_share_all", 0)):
         out.append(f"{now['top_city']} holds {now['top_city_share']:.0%} of the top 1,000 by revenue")
     if now["huge_estimates"]:
         out.append(f"{now['huge_estimates']} estimates above ${MAX_ESTIMATE / 1e9:.0f}B")

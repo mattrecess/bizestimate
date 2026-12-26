@@ -30,6 +30,8 @@ BUCKET = "overturemaps-us-west-2"
 def bounds(state):
     """(west, south, east, north) for the state, from states.py (every state, not only Oklahoma: other
     states failed here with KeyError and kept street-level pins)."""
+    if (state or "").upper() not in states._STATES:
+        raise ValueError(f"unknown state {state!r}: refusing to download Overture for the whole country")
     south, north, west, east = states.bbox(state)
     return west, south, east, north
 

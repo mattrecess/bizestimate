@@ -103,10 +103,10 @@ def tick():
             conn.commit()
 
         # A line given to retry (after a fix): two more tries.
-        retry = os.environ.get("RETRY_LINE", "").strip()
-        if retry and state.get(retry, {}).get("status") == "failed":
-            state[retry] = {"status": "retry", "tries": 0}
-            print(f"{retry}: queued again")
+        for retry in filter(None, (r.strip() for r in os.environ.get("RETRY_LINE", "").split(";"))):
+            if state.get(retry, {}).get("status") == "failed":
+                state[retry] = {"status": "retry", "tries": 0}
+                print(f"{retry}: queued again")
         # Finished runs: done, or retried once.
         for line, s in state.items():
             if s.get("status") == "started":
@@ -139,7 +139,7 @@ def start_next(state, save, lane):
     pick, waits = None, []
     for l in todo:
         st = set(l[0].split())
-        earlier = [e for e in all_lines[:all_lines.index(l)] if st & set(e[0].split()) and status(e) not in ("done", "failed")]
+        earlier = [e for e in all_lines[:all_lines.index(l)] if st & set(e[0].split()) and status(e) != "done"]
         if earlier:
             waits.append(f"{l[3]} (after {earlier[0][3]})")
             continue

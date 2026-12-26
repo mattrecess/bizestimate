@@ -14,7 +14,7 @@ import math
 import os
 import uuid
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 import overture
@@ -157,7 +157,10 @@ def main():
     # Building-level placement from Overture open data (address points, business places, footprints).
     placed = {}
     if os.environ.get("OVERTURE", "1") != "0" and eligible:
-        state = eligible[0][1]["state"]
+        # The state most rows carry, not the first row's: one blank first row (Florida, South Carolina, Dec 25)
+        # made Overture download the whole country and the runner ran out of memory.
+        state = Counter(r["state"].strip().upper() for _, r in eligible if r["state"].strip()).most_common(1)
+        state = state[0][0] if state else ""
         try:
             placed = overture.place(state, [
                 (r["biz_key"], r["name"], r["address"], r["zip"], *(

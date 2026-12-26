@@ -39,6 +39,7 @@ WV all 1.5
 # Wave 6 (hidden until launched)
 FL load 3.5
 FL records 3.5
+FL records 3.6   # again (Dec 26): the first ran after FL's load had failed
 FL reload 3.5
 OH load records 3.5
 OH reload 1.5
