@@ -80,3 +80,6 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
   row; fixed in geocode.py) and NV failed only the one-city check (Las Vegas; check fixed). Both queued again.
 - Dec 26: Ohio and Michigan (wave 6, loaded first) passed the same gates and were launched; the owner OK'd launching
   South Carolina and Nevada too once their reruns pass the gates.
+- Dec 26: South Carolina's rerun passed (pins ~100%, websites 33%, raw within 1.5x 37%) and was launched. Nevada's
+  reruns failed at the schema step behind the weekly refresh's open transaction (fixed: founded.py commits before
+  its lookups; loads skip an unchanged schema); queued again.

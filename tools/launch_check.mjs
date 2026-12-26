@@ -3,7 +3,7 @@
 const SITE = process.env.SITE || "https://www.seebitda.com";
 const get = async (u) => { const s = performance.now(); const r = await fetch(SITE + u, { headers: { "user-agent": "seebitda-launch-check" } }); const b = await r.text(); return { status: r.status, body: b, ms: Math.round(performance.now() - s) }; };
 // Latest launch: one city per state.
-const cities = { OH: ["Columbus", "-83.02,39.94,-82.97,39.99"], MI: ["Detroit", "-83.08,42.32,-83.02,42.36"] };
+const cities = { SC: ["Columbia", "-81.06,33.98,-81.0,34.03"], SCG: ["Greenville", "-82.42,34.83,-82.37,34.87"] };
 for (const [st, [city, bbox]] of Object.entries(cities)) {
   await get(`/api/points?bbox=${bbox}`); const pts = await get(`/api/points?bbox=${bbox}`); const okc = await get("/api/points?bbox=-97.7,35.3,-97.3,35.6"); console.log(`  (Oklahoma City points for comparison: ${okc.ms} ms, ${okc.body.length} bytes)`);
   const list = await get(`/api/businesses?bbox=${bbox}`);
@@ -25,5 +25,5 @@ console.log(`home ${home.status} ${home.ms} ms  title: ${(home.body.match(/<titl
 let total = 0, pagesWithKSAR = 0;
 for (let n = 0; n < 30; n++) { const r = await get(`/sitemaps/${n}`); if (r.status !== 200) break; total += (r.body.match(/<loc>/g) || []).length; }
 console.log(`sitemap business URLs: ${total}`);
-for (const st of ["ohio", "michigan"]) { const r = await get(`/${st}`); console.log(`state page /${st}: ${r.status} ${r.ms} ms  robots: ${(r.body.match(/<meta name="robots" content="([^"]+)"/) || [])[1] || "(indexable)"}`); }
-for (const st of ["OH", "MI"]) { const r = await get(`/api/places?state=${st}`); console.log(`places ${st}: ${r.status} ${r.ms} ms ${r.body.length} bytes`); }
+for (const st of ["south-carolina"]) { const r = await get(`/${st}`); console.log(`state page /${st}: ${r.status} ${r.ms} ms  robots: ${(r.body.match(/<meta name="robots" content="([^"]+)"/) || [])[1] || "(indexable)"}`); }
+for (const st of ["SC"]) { const r = await get(`/api/places?state=${st}`); console.log(`places ${st}: ${r.status} ${r.ms} ms ${r.body.length} bytes`); }
