@@ -1,0 +1,545 @@
+run 51971575844 (0816a2b0d2afdd6d1900500447dd0d56a09cfcdf): success
+##### NV: first load
+Lean load for NV: free public records only (no paid lookups, no map-only listings)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema unchanged since last applied; skipped
+IRS margins: cache is recent; skipping download
+  562991 at $2,000,000: industry (0.1303, 'Waste management and remediation services') -> margin 16.1%
+  561720 at $1,000,000: industry (0.0952, 'Administrative and support services') -> margin 11.8%
+  238220 at $3,000,000: industry (0.094, 'Specialty trade contractors') -> margin 10.6%
+  722511 at $1,500,000: industry (0.08, 'Food services and drinking places') -> margin 9.9%
+  541330 at $5,000,000: industry (0.1453, 'Professional, scientific, and technical services') -> margin 14.4%
+adjust: FRED unavailable; built-in CPI figures through 2025 (TimeoutError('The read operation timed out'))
+adjust: NV employment growth 2020-2023 for 900 industries
+  inflation 2019 -> now: 1.259, 2022 -> now: 1.1
+  growth 561730: 1.101
+  growth 562991: 1.6
+  growth 423320: 1.224
+  growth 423430: 1.585
+  growth 238220: 1.209
+  growth 722511: 1.07
+size_factors: cache is recent; skipping download
+  423320 41 employees: benchmark $1,500,000 -> $1,032,535
+  561730 30 employees: benchmark $150,000 -> $135,681
+  423430 9 employees: benchmark $1,200,000 -> $1,071,227
+  562991 52 employees: benchmark $180,000 -> $183,783
+Form 5500: F_5500 2020: 31 MB in 1s
+Form 5500: F_5500 2020 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2020: 792 NV retirement plans of 249,326 filings; in-state filings by type: {'entity=2 pension=y active=y': 793, 'entity=2 pension=n active=y': 365, 'entity=2 pension=y active=n': 55, 'entity=1 pension=n active=y': 31, 'entity=4 pension=n active=n': 31, 'entity=2 pension=n active=n': 22, 'entity=3 pension=y active=y': 21, 'entity=1 pension=y active=y': 21}
+Form 5500: F_5500_SF 2020: 106 MB in 1s
+Form 5500: F_5500_SF 2020 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2020: 4,186 NV retirement plans of 640,557 filings; in-state filings by type: {'entity=1 pension=y active=y': 4186, 'entity=1 pension=y active=n': 300, 'entity=2 pension=y active=y': 10, 'entity=1 pension=n active=n': 6, 'entity=1 pension=n active=y': 4, 'entity=2 pension=y active=n': 1}
+Form 5500: F_5500 2021: 31 MB in 1s
+Form 5500: F_5500 2021 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2021: 800 NV retirement plans of 243,682 filings; in-state filings by type: {'entity=2 pension=y active=y': 801, 'entity=2 pension=n active=y': 396, 'entity=2 pension=y active=n': 59, 'entity=4 pension=n active=n': 33, 'entity=1 pension=n active=y': 29, 'entity=3 pension=n active=y': 20, 'entity=1 pension=y active=y': 20, 'entity=3 pension=y active=y': 16}
+Form 5500: F_5500_SF 2021: 110 MB in 1s
+Form 5500: F_5500_SF 2021 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2021: 4,698 NV retirement plans of 667,700 filings; in-state filings by type: {'entity=1 pension=y active=y': 4698, 'entity=1 pension=y active=n': 303, 'entity=2 pension=y active=y': 12, 'entity=1 pension=n active=n': 11, 'entity=1 pension=n active=y': 4, 'entity=2 pension=y active=n': 4}
+Form 5500: F_5500 2022: 31 MB in 1s
+Form 5500: F_5500 2022 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2022: 815 NV retirement plans of 243,248 filings; in-state filings by type: {'entity=2 pension=y active=y': 816, 'entity=2 pension=n active=y': 405, 'entity=2 pension=y active=n': 34, 'entity=4 pension=n active=n': 33, 'entity=3 pension=n active=y': 28, 'entity=1 pension=n active=y': 27, 'entity=1 pension=y active=y': 20, 'entity=3 pension=y active=y': 17}
+Form 5500: F_5500_SF 2022: 117 MB in 1s
+Form 5500: F_5500_SF 2022 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2022: 5,106 NV retirement plans of 713,624 filings; in-state filings by type: {'entity=1 pension=y active=y': 5106, 'entity=1 pension=y active=n': 416, 'entity=2 pension=y active=y': 13, 'entity=1 pension=n active=n': 11, 'entity=1 pension=n active=y': 7, 'entity=2 pension=y active=n': 2}
+Form 5500: F_5500 2023: 29 MB in 1s
+Form 5500: F_5500 2023 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2023: 750 NV retirement plans of 232,307 filings; in-state filings by type: {'entity=2 pension=y active=y': 751, 'entity=4 pension=n active=n': 663, 'entity=2 pension=n active=y': 477, 'entity=2 pension=y active=n': 49, 'entity=1 pension=n active=y': 29, 'entity=2 pension=n active=n': 27, 'entity=3 pension=n active=y': 26, 'entity=1 pension=y active=y': 20}
+Form 5500: F_5500_SF 2023: 131 MB in 1s
+Form 5500: F_5500_SF 2023 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2023: 5,625 NV retirement plans of 764,885 filings; in-state filings by type: {'entity=1 pension=y active=y': 5625, 'entity=1 pension=y active=n': 470, 'entity=2 pension=y active=y': 13, 'entity=1 pension=n active=y': 6, 'entity=1 pension=n active=n': 3, 'entity=2 pension=y active=n': 3}
+Form 5500: F_5500 2024: 29 MB in 1s
+Form 5500: F_5500 2024 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2024: 716 NV retirement plans of 227,233 filings; in-state filings by type: {'entity=4 pension=n active=n': 788, 'entity=2 pension=y active=y': 718, 'entity=2 pension=n active=y': 420, 'entity=2 pension=y active=n': 55, 'entity=3 pension=n active=y': 33, 'entity=1 pension=n active=y': 25, 'entity=3 pension=y active=y': 22, 'entity=1 pension=y active=y': 20}
+Form 5500: F_5500_SF 2024: 137 MB in 1s
+Form 5500: F_5500_SF 2024 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2024: 6,175 NV retirement plans of 801,289 filings; in-state filings by type: {'entity=1 pension=y active=y': 6175, 'entity=1 pension=y active=n': 497, 'entity=2 pension=y active=y': 11, 'entity=1 pension=n active=y': 5, 'entity=1 pension=n active=n': 4, 'entity=2 pension=y active=n': 2}
+Form 5500: F_5500 2025: 24 MB in 1s
+Form 5500: F_5500 2025 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2025: 682 NV retirement plans of 191,015 filings; in-state filings by type: {'entity=4 pension=n active=n': 906, 'entity=2 pension=y active=y': 684, 'entity=2 pension=n active=y': 308, 'entity=2 pension=y active=n': 44, 'entity=3 pension=y active=y': 20, 'entity=3 pension=n active=y': 14, 'entity=1 pension=y active=y': 13, 'entity=1 pension=n active=y': 10}
+Form 5500: F_5500_SF 2025: 133 MB in 1s
+Form 5500: F_5500_SF 2025 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2025: 7,400 NV retirement plans of 787,922 filings; in-state filings by type: {'entity=1 pension=y active=y': 7400, 'entity=1 pension=y active=n': 501, 'entity=2 pension=y active=y': 13, 'entity=1 pension=n active=y': 4, 'entity=1 pension=n active=n': 3, 'entity=2 pension=y active=n': 1}
+Form 5500: F_5500 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: 10,295 NV sponsors with retirement plans
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Form 5500: matched 7,236 of 10,295 sponsors to 7,123 listed businesses
+Form 5500: largest unmatched sponsors: [(14818, 'BOYD GAMING CORPORATION', 'LAS VEGAS'), (9984, 'WYNN RESORTS, LIMITED', 'LAS VEGAS'), (8683, 'VENETIAN LAS VEGAS GAMING, LLC', 'LAS VEGAS'), (8406, 'CAESARS ENTERTAINMENT INC.', 'RENO'), (7163, 'ALLEGIANT TRAVEL COMPANY', 'LAS VEGAS'), (7092, 'BARRICK GOLD OF NORTH AMERICA, INC.', 'ELKO'), (6004, 'RESORTS WORLD LAS VEGAS, LLC', 'LAS VEGAS'), (5968, 'UNITED CALL CENTER SOLUTIONS, LLC', 'HENDERSON'), (5617, 'RENOWN HEALTH', 'RENO'), (5342, 'NEVADA PROPERTY 1 LLC', 'LAS VEGAS'), (4728, 'DIAMOND RESORTS CORPORATION', 'LAS VEGAS'), (3919, 'VACASA LLC', 'LAS VEGAS'), (2952, 'TAO GROUP OPERATING, LLC', 'LAS VEGAS'), (2811, 'MERCEDES BENZ', 'LAS VEGAS'), (2727, 'NV ENERGY, INC.', 'RENO'), (2704, 'FINDLAY MANAGEMENT GROUP', 'HENDERSON'), (2458, 'SOUTHWEST GAS CORPORATION', 'LAS VEGAS'), (2335, 'IGT', 'LAS VEGAS'), (1900, 'WHITTLESEA-BELL', 'RENO'), (1845, 'TELUS INTERNATIONAL (U.S.) CORP.', 'LAS VEGAS'), (1746, 'AMERICAN HOMES 4 RENT, L.P.', 'LAS VEGAS'), (1617, 'GLOBAL EXPERIENCE SPECIALISTS, LLC', 'LAS VEGAS'), (1516, 'AXOS FINANCIAL, INC.', 'LAS VEGAS'), (1467, 'LEGACY SUPPLY CHAIN SERVICES', 'RENO'), (1204, 'AFFINITY GAMING', 'LAS VEGAS'), (1194, 'WESTFALL TECHNIK, INC.', 'LAS VEGAS'), (1166, 'EDGEWOOD COMPANIES', 'ZEPHYR COVE'), (1124, 'RIVERSIDE RESORT AND CASINO', 'LAUGHLIN'), (1121, 'REDWOOD MATERIALS', 'CARSON CITY'), (988, 'CASHMAN EQUIPMENT COMPANY', 'HENDERSON'), (967, 'CREDIT ONE BANK, NATIONAL ASSOCIATION', 'LAS VEGAS'), (957, 'MICHELS DEVELOPMENT, LLC', 'NORTH LAS VEGAS'), (906, 'AMERICAN WAGERING, INC. DBA WILL', 'LAS VEGAS'), (876, 'ELLIS ISLAND', 'LAS VEGAS'), (811, 'SANDSTONE HEALTHCARE GROUP', 'LAS VEGAS'), (798, 'GREEN VALLEY GROCERY 401K', 'LAS VEGAS'), (789, 'GOETTL HOME SERVICES, LLC', 'LAS VEGAS'), (677, 'ROSEMAN UNIVERSITY OF HEALTH SCIENCES', 'HENDERSON'), (664, 'CREDIT ONE BANK, NATIONAL ASSOCIATION', 'LAS VEGAS'), (656, 'DESIGNATED DEFENSE SECURITY SE', 'HENDERSON')]
+  sample: RED ROCK FRANCHISE GROUP INC -> 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 2, 2025: 3 (sponsor RED ROCK FRANCHISE GROUP, INC.)
+  sample: THOMAS MELENDREZ DDS PLLC -> 2020: 16, 2021: 16, 2022: 17, 2023: 15, 2024: 19, 2025: 20 (sponsor THOMAS MELENDREZ DDS PLLC)
+  sample: LIPPARELLI & ASSOCIATES, INC. -> 2020: 6, 2021: 6, 2022: 6, 2023: 6, 2024: 6, 2025: 6 (sponsor LIPPARELLI & ASSOCIATES, INC.)
+  sample: EAGLES WINGS, LLC -> 2020: 3, 2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 3 (sponsor EAGLES WINGS, LLC)
+  sample: NORTHERN NEVADA REGIONAL MLS, INC. -> 2020: 10, 2021: 11, 2022: 12, 2023: 12, 2024: 12, 2025: 12 (sponsor NORTHERN NEVADA REGIONAL MLS, INC.)
+  sample: 684 INCORPORATED -> 2020: 3, 2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 4 (sponsor 684 INCORPORATED)
+  sample: DALY DOUBLE, INC. -> 2020: 5, 2021: 4, 2022: 2, 2023: 2 (sponsor DALY DOUBLE, INC.)
+  sample: COMFORT MASTERS COMPANY -> 2020: 9, 2021: 9, 2022: 10, 2023: 10, 2024: 10, 2025: 11 (sponsor COMFORT MASTERS COMPANY)
+  sample: FGT CONSULTING INC -> 2020: 2, 2021: 2, 2022: 1, 2023: 1, 2024: 1, 2025: 1 (sponsor FGT CONSULTING, INC.)
+  sample: GHOLDENPHISH, INC -> 2020: 1 (sponsor DELIZIOSO GLOBAL COFFEE ESPRESSO)
+  sample: AMY FRENCH DMD MS PLLC -> 2020: 4, 2021: 3, 2022: 3, 2023: 4, 2024: 5, 2025: 5 (sponsor AMY FRENCH DMD MS PLLC)
+  sample: PERFORMANCE TOOLS PLUS INC -> 2020: 1, 2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2 (sponsor PERFORMANCE TOOLS PLUS, INC.)
+  sample: SOUTHWEST VETERINARY HOSPITAL, LTD. - RASMUSSON & MARTINI -> 2020: 11, 2021: 15, 2022: 14, 2023: 14, 2024: 12, 2025: 17 (sponsor SOUTHWEST VETERINARY HOSPITAL, LTD -RASMUSSON & MARTINI)
+  sample: BROWN DOG ENTERPRISES -> 2020: 1 (sponsor BROWN DOG ENTERPRISES, INC.)
+  sample: MICHAEL J. LONGI LLC -> 2020: 1, 2021: 1 (sponsor MICHAEL J. LONGI, LLC)
+Form 5500: Schedule H 2020: audit firms for 354 37,745-filing plans
+Form 5500: Schedule H 2021: audit firms for 357 37,745-filing plans
+Form 5500: Schedule H 2022: audit firms for 384 37,745-filing plans
+Form 5500: Schedule H 2023: audit firms for 299 37,745-filing plans
+Form 5500: Schedule H 2024: audit firms for 305 37,745-filing plans
+Form 5500: Schedule H 2025: audit firms for 328 37,745-filing plans
+Form 5500: Schedule H 2026 unavailable (<HTTPError 404: 'Not Found'>)
+form5500_people: saved records for 7,123 businesses
+Form 5500: Schedule A 2023: insurance contracts for 394 NV employers, brokers for 359
+Form 5500: Schedule A 2024: insurance contracts for 397 NV employers, brokers for 354
+Form 5500: Schedule A 2025: insurance contracts for 317 NV employers, brokers for 269
+Form 5500: Schedule A 2026 unavailable (<HTTPError 404: 'Not Found'>)
+benefits_insurance: saved records for 332 businesses
+benefits_brokers: saved records for 303 businesses
+Form 5500: signers for 828 businesses, audit firms for 394
+form5500: 3,366 unmatched companies saved as record-only listings
+Estimates re-based on recent retirement-plan headcounts: 5,370 updated (11 staffing firms/PEOs skipped)
+Form 5500: headcounts saved
+Wrote 2052 benchmarks from Economic Census 2022 to /home/runner/work/bizestimate/bizestimate/etl/../data/benchmarks.csv (896 using NV figures)
+CKAN API failed (HTTP Error 404: Not Found); falling back to the dataset page
+Found 13 PPP files
+public_150k_plus_240930.csv: 8,260 NV loans
+public_up_to_150k_10_240930.csv: 0 NV loans
+public_up_to_150k_11_240930.csv: 0 NV loans
+public_up_to_150k_12_240930.csv: 0 NV loans
+public_up_to_150k_1_240930.csv: 1 NV loans
+public_up_to_150k_2_240930.csv: 0 NV loans
+public_up_to_150k_3_240930.csv: 0 NV loans
+public_up_to_150k_4_240930.csv: 0 NV loans
+public_up_to_150k_5_240930.csv: 0 NV loans
+public_up_to_150k_6_240930.csv: 0 NV loans
+public_up_to_150k_7_240930.csv: 0 NV loans
+public_up_to_150k_8_240930.csv: 109,962 NV loans
+public_up_to_150k_9_240930.csv: 0 NV loans
+Wrote 118,223 loans to /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_nv.csv
+NAICS corrections: 12,747
+Merged 3,790 duplicate listings
+Built 91,363 businesses from /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_nv.csv
+40,359 addresses to place, 0 already cached
+geocoded 2,500/40,359
+geocoded 5,000/40,359
+geocoded 7,500/40,359
+geocoded 10,000/40,359
+geocoded 12,500/40,359
+geocoded 15,000/40,359
+geocoded 17,500/40,359
+geocoded 20,000/40,359
+geocoded 22,500/40,359
+geocoded 25,000/40,359
+geocoded 27,500/40,359
+geocoded 30,000/40,359
+geocoded 32,500/40,359
+geocoded 35,000/40,359
+geocoded 37,500/40,359
+geocoded 40,000/40,359
+geocoded 40,359/40,359
+GEOCODIO_API_KEY not set; using cached rooftop results only
+Overture 2026-12-16.0: downloading NV address points…
+  1,114,685 rows
+Overture 2026-12-16.0: downloading NV building footprints…
+  2,381,056 rows
+Overture 2026-12-16.0: downloading NV places…
+  329,202 rows
+Indexed 11 Overture address points
+Indexed 300,906 Overture places
+Indexed 825,300 building footprints
+Overture 2026-12-16.0 placement: {'business name match': 17245, 'street point + building': 20879, 'no building found': 2235}; websites found: 12,535; phones: 13,287
+Located 91,173/91,363 businesses: {'place': 17245, 'building': 20879, 'address': 257, 'zip': 52792, 'none': 190}
+LOOKUP 'TRU SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUE SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUSOLUTION': 0 PPP loan(s)
+LOOKUP 'JK JANITORIAL': 1 PPP loan(s)
+  - JK JANITORIAL AND MAINTENANCE | 8181 Manor Shores Rd., Henderson 89002 | type=Subchapter S Corporation | jobs=13 | loan=$46200 | LISTED (zip)
+LOOKUP 'J K JANITORIAL': 1 PPP loan(s)
+  - J K JANITORIAL AND MAINTENANCE INC | 818 Manor Shores Rd, Henderson 89002-9156 | type=Subchapter S Corporation | jobs=8 | loan=$47118 | LISTED (building)
+LOOKUP 'J&K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J & K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J.K. JANITORIAL': 0 PPP loan(s)
+LOOKUP 'JK CLEANING': 0 PPP loan(s)
+LOOKUP 'J K CLEANING': 0 PPP loan(s)
+LOOKUP 'CANDY CREEK': 0 PPP loan(s)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema: unchanged since last applied; skipped
+skipped (sole proprietors or no location): 51,104
+record-only listings: skipped VENETIAN LAS VEGAS GAMING, LLC (form5500, 6,353 employees, $1.4B estimated)
+record-only listings: skipped BOYD GAMING CORPORATION (form5500, 14,785 employees, $3.2B estimated)
+record-only listings: skipped NV ENERGY, INC. (form5500, 2,702 employees, $1.5B estimated)
+record-only listings: skipped ALLEGIANT TRAVEL COMPANY (form5500, 6,035 employees, $3.0B estimated)
+record-only listings: skipped RESORTS WORLD LAS VEGAS, LLC (form5500, 6,004 employees, $1.4B estimated)
+record-only listings: 3,273 staged (73 already listed or not placeable)
+Simple estimate: 40,258 businesses from their PPP headcount, grown 8% a year
+Growth: 1 PPP-era estimates brought up to date at 8% a year
+Calibration: 0 estimates adjusted; 1 moved 50% of the way up their range
+Pins outside Nevada taken off the map: 29
+listed at an approximate (ZIP) location: 5,151
+businesses added or changed: 6,478
+businesses removed: 3
+ppp_loans added or changed: 0
+Estimates re-based on recent retirement-plan headcounts: 2,778 updated (11 staffing firms/PEOs skipped)
+Estimates re-based on current FMCSA fleets: 0 trucking companies
+Counties filled from map pins: 3,259 of 3,261 without one (17 counties in the boundary file)
+Nonprofits flagged from Form 990 filings: 179
+Reported financials applied: 569 updated
+Verified figures applied: 0
+Owners filled from websites and search results: 0
+Owners entered by hand applied: 0
+Lenders: 54,657 business-bank links across 698 lenders
+Sell signals: 3,929 businesses scored, 55 at 40+ (1 changed)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Map tables: stored values changed for 159 businesses
+Map tables: 2,712,791 map points, 1,402,398 map squares
+Comparables: nearest similar businesses stored for 41,428 businesses
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Site pages refreshed: {"refreshed":true,"load":"2026-12-26T16:10:12.957986+00:00"}
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+IndexNow: submitted 10,000 new or changed pages (HTTP 200)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Checks: over $2B: LAS VEGAS SANDS CORP. (Las Vegas) $13,017M via reported, ? PPP jobs
+Checks: over $2B: LIGHT & WONDER, INC. (Las Vegas) $3,314M via reported, ? PPP jobs
+Checks: 43,531 businesses, median revenue $1,576,405, owners 0, websites 12,535, phones 13,287; top-1,000 biggest city Las Vegas 59%
+Checks: estimate methods {'employees': 37058, 'retirement_plan': 5903, 'reported': 569, 'payroll': 1}
+Checks: passed
+##### NV: free public records
+=== irs990
+irs990: 2,695 NV exempt organizations with revenue of $50,000+
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  sample: COVENANT OF LOVE UUL CORPORATION <- COVENANT OF LOVE UUL CORP revenue $521,620
+  sample: SIERRA NEVADA JOURNEYS <- SIERRA NEVADA JOURNEYS revenue $7,698,146
+  sample: GIRLS ON THE RUN-SIERRAS <- GIRLS ON THE RUN-SIERRAS revenue $311,606
+  sample: URBAN ROOTS GARDEN CLASSROOMS <- URBAN ROOTS GARDEN CLASSROOMS revenue $1,103,635
+  sample: HEALTHY COMMUNITIES COALITION OF LYON AND STOREY COUNTIES <- HEALTHY COMMUNITIES COALITION OF LYON AND STOREY COUNTIES revenue $5,536,639
+  sample: SAFE HAVEN WILDLIFE SANCTUARY <- SAFE HAVEN WILDLIFE SANCTUARY revenue $646,010
+  sample: AUSTIN'S HOUSE <- AUSTINS HOUSE revenue $774,102
+  sample: BELIEVERS IN CHRIST TABERNACLE <- BELIEVERS IN CHRIST TABERNACLE revenue $503,798
+  sample: LAS VEGAS SPORTS INITIATIVE <- LAS VEGAS SPORTS INITIATIVE revenue $2,103,902
+  sample: RENO BIKE PROJECT, INC. <- RENO BIKE PROJECT INC revenue $970,701
+  sample: A BETTER CHOICE PREGNANCY SERVICES <- A BETTER CHOICE PREGNANCY SERVICES revenue $461,237
+  sample: NORTHERN NEVADA DENTAL SOCIETY <- NORTHERN NEVADA DENTAL SOCIETY revenue $244,505
+irs990: saved records for 541 businesses
+Reported financials applied: 0 updated
+=== irs990_people
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+irs990_people: 541 matched nonprofits
+irs990_people: e-filed returns found for 537
+irs990_people: batch 2024_TEOS_XML_06a: 2 returns
+irs990_people: batch 2024_TEOS_XML_07A: 1 returns
+irs990_people: batch 2024_TEOS_XML_11A: 3 returns
+irs990_people: batch 2024_TEOS_XML_12A: 1 returns
+irs990_people: batch 2025_TEOS_XML_02A: 1 returns
+irs990_people: batch 2025_TEOS_XML_05A: 5 returns
+irs990_people: batch 2025_TEOS_XML_06A: 4 returns
+irs990_people: batch 2025_TEOS_XML_08A: 1 returns
+irs990_people: batch 2025_TEOS_XML_09A: 6 returns
+irs990_people: batch 2025_TEOS_XML_10A: 2 returns
+irs990_people: batch 2025_TEOS_XML_11A: 12 returns
+irs990_people: batch 2025_TEOS_XML_11B: 10 returns
+irs990_people: batch 2025_TEOS_XML_11C: 9 returns
+irs990_people: batch 2025_TEOS_XML_11D: 13 returns
+irs990_people: batch 2025_TEOS_XML_12A: 14 returns
+irs990_people: batch 2026_TEOS_XML_01A: 12 returns
+irs990_people: batch 2026_TEOS_XML_02A: 26 returns
+irs990_people: batch 2026_TEOS_XML_03A: 33 returns
+irs990_people: batch 2026_TEOS_XML_04A: 23 returns
+irs990_people: batch 2026_TEOS_XML_05A: 115 returns
+irs990_people: batch 2026_TEOS_XML_06A: 19 returns
+irs990_people: batch 2026_TEOS_XML_07A: 20 returns
+irs990_people: batch 2026_TEOS_XML_08A: 40 returns
+irs990_people: batch 2026_TEOS_XML_09A: 24 returns
+irs990_people: batch 2026_TEOS_XML_10A: 30 returns
+irs990_people: batch 2026_TEOS_XML_11A: 36 returns
+irs990_people: batch 2026_TEOS_XML_11B: 34 returns
+irs990_people: batch 2026_TEOS_XML_11C: 41 returns
+irs990_people: leadership for 406 nonprofits (131 unreadable)
+  sample: [('Frode Sandven', 'BOARD MEMBER'), ('Javier Mendez', 'BOARD MEMBER'), ('Jodi Reiter', 'PRESIDENT')] preparer=Frushon Accounting and Business Ser
+  sample: [('Arpedge Rolle', 'Founder'), ('Princess-Tiana', 'Rolle')] preparer=None
+  sample: [('Vanessa Robertson', 'Executive Dir.'), ('Mishkat S Al Moumin', 'Executive Dir.'), ('Michael Robertson', 'Executive Dir.')] preparer=TD Tax and Accounting Services
+  sample: [('Briana Padilla', 'Executive Dir.'), ('Deena Vallina', 'Treasurer'), ('Abigail Kaufmann', 'Secretary')] preparer=Vallina & Associates LLC
+  sample: [('Haruna Aminda', 'President'), ('Peter Choi', 'Treasurer'), ('Sunny Kang', 'Director')] preparer=Hilburn & Lein CPAs
+irs990_people: saved records for 406 businesses
+=== banks
+banks: 14 NV banks; year-end figures for 17 (20251231)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: NEVADA BANK & TRUST CO. <- Nevada Bank and Trust Company revenue $9,603,000 assets $218,922,000
+banks: unmatched: ['Beal Bank USA', 'Credit One Bank, National Association', 'Eaglemark Savings Bank', 'Farm Bureau Bank FSB', 'First Security Bank of Nevada', 'GBank', 'GenuBank', 'Lexicon Bank', 'The First National Bank of Ely', 'Town & Country Bank', 'Toyota Financial Savings Bank', 'Valley Bank of Nevada', 'Wells Fargo National Bank West']
+fdic: saved records for 1 businesses
+Reported financials applied: 0 updated
+=== ncua
+ncua: 13 NV credit unions (2026-09)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: THAI'S SIERRA PACIFIC PC <- Sierra Pacific revenue $9,983,865 assets $191,014,849
+  match: ELKO F.I.S.H <- Elko revenue $22,267,611 assets $354,163,663
+  match: P-R PLUS INC. <- Plus revenue $6,049,375 assets $124,927,585
+ncua: unmatched: ['Boulder Dam', 'Churchill County', 'Create', 'Financial Horizons', 'Great Basin', 'Greater Nevada', 'One Nevada', 'Pahranagat Valley', 'Silver State Schools', 'Weststar']
+ncua: saved records for 3 businesses
+Reported financials applied: 0 updated
+=== sec
+sec: 7,256 NV filers listed
+sec: 93 with recent annual revenue
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: JANONE INC <- AI Financial Corp ['AIFC'] FY2025 revenue $24,840,000
+  match: AMERICAN BATTERY METALS CORPORATION <- AMERICAN BATTERY METALS CORP ['ABAT'] FY2026 revenue $21,741,726
+  match: BOXABL INC <- BOXABL Corp. [] FY2025 revenue $1,514,000
+  match: CANNAE HOLDINGS, INC. <- Cannae Holdings, Inc. ['CNNE'] FY2025 revenue $423,600,000
+  match: COMSTOCK MINING INC. <- Comstock Inc. ['LODE'] FY2025 revenue $1,553,796
+  match: DESERT HAWK GOLD CORP <- Desert Hawk Gold Corp. [] FY2023 revenue $2,539,053
+  match: DRAGONFLY ENERGY CORP <- Chardan NexTech Acquisition 2 Corp. ['DFLI', 'DFLIW'] FY2025 revenue $58,630,000
+  match: EVERI PAYMENTS INC. <- Everi Holdings Inc. [] FY2024 revenue $757,903,000
+  match: SKILLZ INC. <- Firy Inc. ['FIRY'] FY2025 revenue $104,496,000
+  match: FULL HOUSE RESORTS, INC. <- FULL HOUSE RESORTS INC ['FLL'] FY2025 revenue $302,376,000
+  match: GALAXY GAMING, INC. <- BOOK CORP OF AMERICA ['GLXZ'] FY2025 revenue $30,873,552
+  match: GLOBAL INDUSTRY PRODUCTS CORP <- Global Industry Products, Corp. [] FY2025 revenue $2,828,272
+  match: HIGH ROLLER TECHNOLOGIES INC <- High Roller Technologies, Inc. ['ROLR'] FY2025 revenue $20,453,000
+  match: LAS VEGAS SANDS CORP. <- LAS VEGAS SANDS CORP ['LVS'] FY2025 revenue $13,017,000,000
+  match: LIGHT & WONDER, INC. <- AUTOTOTE CORP ['LAWIL', 'LNWO'] FY2025 revenue $3,314,000,000
+  match: LIVE DEAL, INC. <- LIVE VENTURES Inc ['LIVE'] FY2026 revenue $430,022,000
+  match: GREEN SOURCE PARTNERS <- Golden Matrix Group, Inc. ['MRDN'] FY2025 revenue $182,863,373
+  match: MONARCH CASINO & RESORT, INC. <- MONARCH CASINO & RESORT INC ['MCRI'] FY2025 revenue $545,125,000
+  match: MP MATERIALS CORP. <- Fortress Value Acquisition Corp. ['MP'] FY2025 revenue $224,441,000
+  match: PAYSIGN, INC. <- 3PEA INTERNATIONAL, INC. ['PAYS'] FY2025 revenue $82,028,176
+sec: unmatched (largest first): [(17537683000, 'MGM GRAND INC'), (11486000000, 'Caesars Entertainment, Inc.'), (7137924000, 'WYNN RESORTS LTD'), (6037819000, 'AMERCO'), (5433972000, 'Southwest Gas Holdings, Inc.'), (4091989000, 'BOYD GAMING CORP'), (3470704000, 'TRI Pointe Group, Inc.'), (2606579000, 'Allegiant Travel CO'), (2011483000, 'Red Rock Resorts, Inc.'), (1235000000, 'GBank Financial Holdings Inc.'), (1228282000, 'Atlantic Acquisition Corp.'), (1126769000, 'SCA Acquisition Holdings, LLC'), (989543000, 'ORMAT TECHNOLOGIES, INC.'), (858700000, 'Employers Holdings, Inc.'), (506865000, 'FT Intermediate, Inc.'), (434470000, 'CONSUMER PORTFOLIO SERVICES INC'), (394865000, 'AP Gaming Holdco, Inc.'), (235097000, 'Acies Acquisition Corp.'), (103378829, 'Planet 13 Holdings Inc.'), (102112000, 'Ault Alliance, Inc.'), (81254000, 'Axos Financial, Inc.'), (39177504, 'EBET, Inc.'), (22068599, 'GlobalTech Corp'), (20123616, 'CREDITRISKMONITOR COM INC'), (19961133, 'Adelt Design, Inc.')]
+sec: saved records for 25 businesses
+Reported financials applied: 0 updated
+=== public_companies
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+public_companies: 7,503 public companies (from 10,317 tickers)
+=== sba_loans
+sba_loans: CKAN API failed (HTTP Error 404: Not Found); reading the dataset page
+sba_loans: files ['https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY2010_Present_asof_260930.csv', 'https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2020_Present_asof_260930.csv']
+sba_loans: 504 columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'cdc_name', 'cdc_street', 'cdc_city', 'cdc_state', 'cdc_zip', 'thirdpartylender_name', 'thirdpartylender_city', 'thirdpartylender_state', 'thirdpartydollars', 'grossapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'jobssupported', 'collateralind']
+sba_loans: 830 NV 504 loans since FY2020 in FOIA_504_FY2010_Present_asof_260930.csv
+sba_loans: 7(a) columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'bankname', 'bankfdicnumber', 'bankncuanumber', 'bankstreet', 'bankcity', 'bankstate', 'bankzip', 'grossapproval', 'sbaguaranteedapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'initialinterestrate', 'fixedorvariableinterestind', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'revolverstatus', 'jobssupported', 'collateralind', 'soldsecmrktind']
+sba_loans: 4,109 NV 7(a) loans since FY2020 in FOIA_7a_FY2020_Present_asof_260930.csv
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+sba_loans: 4,317 borrowers; matched 1,142 to 1,097 businesses; 97 with a change of ownership
+  sample: LV QUIK TOW LLC: 1 loan(s), latest 504 $777,000 2019-10-08 via First Merchants Bank (Existing or more than 2 years old)
+  sample: CASEY NEILON INC: 1 loan(s), latest 504 $984,000 2019-11-13 via Wells Fargo Bank National Association (Existing or more than 2 years old)
+  sample: MY NEXT CAREER PATH STAFFING, LLC: 1 loan(s), latest 504 $434,000 2019-11-20 via Zions Bancorporation, National Association (Existing or more than 2 years old)
+  sample: XIBIT SOLUTIONS LIMITED LIABILITY COMPANY: 2 loan(s), latest 7(a) $106,700 2024-04-30 via Zions Bancorporation, National Association (Existing or more than 2 years old)
+  sample: LA FAMILIA AUTO REPAIR AND SALES LLC: 1 loan(s), latest 504 $206,000 2019-12-17 via Clark County CU (Existing or more than 2 years old)
+  sample: ERICKSON SPUTTERING LLC: 1 loan(s), latest 504 $3,465,000 2020-02-18 via BMO Bank National Association (Existing or more than 2 years old)
+  sample: AMUNDSON ROOFING, INC.: 1 loan(s), latest 504 $742,000 2020-02-24 via Glacier Bank (Existing or more than 2 years old)
+  sample: A HAIR STUDIO: 2 loan(s), latest 504 $165,000 2020-03-02 via Valley Bank of Nevada (Existing or more than 2 years old)
+  sample: CONNOLLY ENTERPRISES LLC DBA CONNOLLY CARE: 1 loan(s), latest 504 $109,000 2020-03-10 via JPMorgan Chase Bank, National Association (Startup, Loan Funds will Open Business)
+  sample: LINDSAY T. HANSEN, M.D., CHARTERED: 1 loan(s), latest 504 $820,000 2020-03-19 via City National Bank (Existing or more than 2 years old)
+sba: saved records for 1,097 businesses
+Lenders: 54,656 business-bank links across 697 lenders
+=== contracts
+contracts: FY2022: 697 recipients
+contracts: FY2023: 680 recipients
+contracts: FY2024: 695 recipients
+contracts: FY2025: 662 recipients
+contracts: FY2026: 574 recipients
+contracts: FY2027: 158 recipients
+contracts: 899 recipients with $25,000+ over 6 fiscal years
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: SIERRA NEVADA SC, INC. <- SIERRA NEVADA COMPANY, LLC $2,740,385,682 ['category_business', 'corporate_entity_not_tax_exempt', 'limited_liability_corporation', 'manufacturer_of_goods'] customers ['Department of the Air Force', 'U.S. Special Operations Command', 'Department of the Navy']
+  match: FLEET VEHICLE SOURCE, INC <- FLEET VEHICLE SOURCE INC $1,896,513,222 ['american_indian_owned_business', 'category_business', 'corporate_entity_not_tax_exempt', 'minority_owned_business'] customers ['Federal Acquisition Service', 'National Institutes of Health']
+  match: ADAMS & ASSOCIATES, INC. <- ADAMS AND ASSOCIATES INC $974,723,654 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Office of the Assistant Secretary for Administration and Management']
+  match: TRAX INTERNATIONAL CORPORATION <- TRAX INTERNATIONAL CORPORATION $919,861,565 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Department of the Army', 'National Aeronautics and Space Administration', 'USTRANSCOM']
+  match: TACTICAL AIR SUPPORT, INC. <- TACTICAL AIR SUPPORT, INC. $243,917,543 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Department of the Air Force', 'Department of the Navy', 'Defense Logistics Agency']
+  match: US ORDNANCE <- U.S. ORDNANCE $167,031,744 ['category_business', 'corporate_entity_not_tax_exempt', 'manufacturer_of_goods', 'small_business'] customers ['Department of the Army', 'Defense Logistics Agency', 'Defense Contract Management Agency']
+  match: PUYENPA CONSTRUCTION, LLC <- PUYENPA CONSTRUCTION, LLC $162,544,449 ['8a_program_participant', 'category_business', 'corporate_entity_tax_exempt', 'historically_underutilized_business_firm'] customers ['Department of the Air Force', 'Environmental Protection Agency', 'Department of the Army']
+  match: HAMILTON COMPANY <- HAMILTON COMPANY $154,066,226 ['category_business', 'corporate_entity_not_tax_exempt', 'manufacturer_of_goods', 'other_than_small_business'] customers ['Department of the Air Force', 'Department of the Navy', 'Centers for Disease Control and Prevention']
+  match: TRADE WEST CONSTRUCTION, INC <- TRADE WEST CONSTRUCTION, INC $132,364,198 ['category_business', 'corporate_entity_not_tax_exempt', 'self_certified_small_disadvanted_business', 'small_business'] customers ['Department of the Army']
+  match: PUYENPA SERVICES, LLC <- PUYENPA SERVICES, LLC $123,111,582 ['american_indian_owned_business', 'category_business', 'corporate_entity_not_tax_exempt', 'historically_underutilized_business_firm'] customers ['Department of the Army', 'Department of the Navy', 'U.S. Secret Service']
+  match: FIDELIS SUSTAINABILITY DISTRIBUTION LLC <- FIDELIS SUSTAINABILITY DISTRIBUTION LLC $113,200,098 ['category_business', 'dot_certified_disadvantaged_business_enterprise', 'limited_liability_corporation', 'partnership_or_limited_liability_partnership'] customers ['Department of Veterans Affairs', 'Defense Logistics Agency', 'Department of the Army']
+  match: BLUE AIR TRAINING, LLC <- BLUE AIR TRAINING CORP $83,589,757 ['category_business', 'corporate_entity_not_tax_exempt', 'service_disabled_veteran_owned_business', 'small_business'] customers ['Department of the Air Force']
+contracts: saved records for 345 businesses
+=== fmcsa
+fmcsa: rate limited, waiting 60s
+fmcsa: rate limited, waiting 120s
+Traceback (most recent call last):
+  File "/home/runner/work/bizestimate/bizestimate/etl/fmcsa.py", line 136, in <module>
+    main()
+  File "/home/runner/work/bizestimate/bizestimate/etl/fmcsa.py", line 62, in main
+    with urlopen(URL + q, timeout=300) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/bizestimate/bizestimate/etl/netutil.py", line 13, in urlopen
+    return urllib.request.urlopen(req, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+fmcsa failed (non-fatal)
+=== founded
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+founded: lookup errors {404: 279, 'TimeoutError': 2, 400: 1}
+founded: looked up 4,000 domains in 765s; 120,308 with a registration year cached
+founded: saved records for 10,526 businesses
+=== signals
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Sell signals: 3,926 businesses scored, 55 at 40+ (9 changed)
+##### NV: second load (matches records and headcounts to the new businesses)
+Lean load for NV: free public records only (no paid lookups, no map-only listings)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema unchanged since last applied; skipped
+IRS margins: cache is recent; skipping download
+  562991 at $2,000,000: industry (0.1303, 'Waste management and remediation services') -> margin 16.1%
+  561720 at $1,000,000: industry (0.0952, 'Administrative and support services') -> margin 11.8%
+  238220 at $3,000,000: industry (0.094, 'Specialty trade contractors') -> margin 10.6%
+  722511 at $1,500,000: industry (0.08, 'Food services and drinking places') -> margin 9.9%
+  541330 at $5,000,000: industry (0.1453, 'Professional, scientific, and technical services') -> margin 14.4%
+adjust: cache is recent; skipping download
+  inflation 2019 -> now: 1.259, 2022 -> now: 1.1
+  growth 561730: 1.101
+  growth 562991: 1.6
+  growth 423320: 1.224
+  growth 423430: 1.585
+  growth 238220: 1.209
+  growth 722511: 1.07
+size_factors: cache is recent; skipping download
+  423320 41 employees: benchmark $1,500,000 -> $1,032,535
+  561730 30 employees: benchmark $150,000 -> $135,681
+  423430 9 employees: benchmark $1,200,000 -> $1,071,227
+  562991 52 employees: benchmark $180,000 -> $183,783
+Form 5500: F_5500 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: 10,295 NV sponsors with retirement plans
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Form 5500: matched 7,238 of 10,295 sponsors to 7,125 listed businesses
+Form 5500: largest unmatched sponsors: [(14818, 'BOYD GAMING CORPORATION', 'LAS VEGAS'), (9984, 'WYNN RESORTS, LIMITED', 'LAS VEGAS'), (8683, 'VENETIAN LAS VEGAS GAMING, LLC', 'LAS VEGAS'), (8406, 'CAESARS ENTERTAINMENT INC.', 'RENO'), (7163, 'ALLEGIANT TRAVEL COMPANY', 'LAS VEGAS'), (7092, 'BARRICK GOLD OF NORTH AMERICA, INC.', 'ELKO'), (6004, 'RESORTS WORLD LAS VEGAS, LLC', 'LAS VEGAS'), (5968, 'UNITED CALL CENTER SOLUTIONS, LLC', 'HENDERSON'), (5617, 'RENOWN HEALTH', 'RENO'), (5342, 'NEVADA PROPERTY 1 LLC', 'LAS VEGAS'), (4728, 'DIAMOND RESORTS CORPORATION', 'LAS VEGAS'), (3919, 'VACASA LLC', 'LAS VEGAS'), (2952, 'TAO GROUP OPERATING, LLC', 'LAS VEGAS'), (2811, 'MERCEDES BENZ', 'LAS VEGAS'), (2727, 'NV ENERGY, INC.', 'RENO'), (2704, 'FINDLAY MANAGEMENT GROUP', 'HENDERSON'), (2458, 'SOUTHWEST GAS CORPORATION', 'LAS VEGAS'), (2335, 'IGT', 'LAS VEGAS'), (1900, 'WHITTLESEA-BELL', 'RENO'), (1845, 'TELUS INTERNATIONAL (U.S.) CORP.', 'LAS VEGAS'), (1746, 'AMERICAN HOMES 4 RENT, L.P.', 'LAS VEGAS'), (1617, 'GLOBAL EXPERIENCE SPECIALISTS, LLC', 'LAS VEGAS'), (1516, 'AXOS FINANCIAL, INC.', 'LAS VEGAS'), (1467, 'LEGACY SUPPLY CHAIN SERVICES', 'RENO'), (1204, 'AFFINITY GAMING', 'LAS VEGAS'), (1194, 'WESTFALL TECHNIK, INC.', 'LAS VEGAS'), (1166, 'EDGEWOOD COMPANIES', 'ZEPHYR COVE'), (1124, 'RIVERSIDE RESORT AND CASINO', 'LAUGHLIN'), (1121, 'REDWOOD MATERIALS', 'CARSON CITY'), (988, 'CASHMAN EQUIPMENT COMPANY', 'HENDERSON'), (967, 'CREDIT ONE BANK, NATIONAL ASSOCIATION', 'LAS VEGAS'), (957, 'MICHELS DEVELOPMENT, LLC', 'NORTH LAS VEGAS'), (906, 'AMERICAN WAGERING, INC. DBA WILL', 'LAS VEGAS'), (876, 'ELLIS ISLAND', 'LAS VEGAS'), (811, 'SANDSTONE HEALTHCARE GROUP', 'LAS VEGAS'), (798, 'GREEN VALLEY GROCERY 401K', 'LAS VEGAS'), (789, 'GOETTL HOME SERVICES, LLC', 'LAS VEGAS'), (677, 'ROSEMAN UNIVERSITY OF HEALTH SCIENCES', 'HENDERSON'), (664, 'CREDIT ONE BANK, NATIONAL ASSOCIATION', 'LAS VEGAS'), (656, 'DESIGNATED DEFENSE SECURITY SE', 'HENDERSON')]
+  sample: RED ROCK FRANCHISE GROUP INC -> 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 2, 2025: 3 (sponsor RED ROCK FRANCHISE GROUP, INC.)
+  sample: THOMAS MELENDREZ DDS PLLC -> 2020: 16, 2021: 16, 2022: 17, 2023: 15, 2024: 19, 2025: 20 (sponsor THOMAS MELENDREZ DDS PLLC)
+  sample: LIPPARELLI & ASSOCIATES, INC. -> 2020: 6, 2021: 6, 2022: 6, 2023: 6, 2024: 6, 2025: 6 (sponsor LIPPARELLI & ASSOCIATES, INC.)
+  sample: EAGLES WINGS, LLC -> 2020: 3, 2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 3 (sponsor EAGLES WINGS, LLC)
+  sample: NORTHERN NEVADA REGIONAL MLS, INC. -> 2020: 10, 2021: 11, 2022: 12, 2023: 12, 2024: 12, 2025: 12 (sponsor NORTHERN NEVADA REGIONAL MLS, INC.)
+  sample: 684 INCORPORATED -> 2020: 3, 2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 4 (sponsor 684 INCORPORATED)
+  sample: DALY DOUBLE, INC. -> 2020: 5, 2021: 4, 2022: 2, 2023: 2 (sponsor DALY DOUBLE, INC.)
+  sample: COMFORT MASTERS COMPANY -> 2020: 9, 2021: 9, 2022: 10, 2023: 10, 2024: 10, 2025: 11 (sponsor COMFORT MASTERS COMPANY)
+  sample: FGT CONSULTING INC -> 2020: 2, 2021: 2, 2022: 1, 2023: 1, 2024: 1, 2025: 1 (sponsor FGT CONSULTING, INC.)
+  sample: GHOLDENPHISH, INC -> 2020: 1 (sponsor DELIZIOSO GLOBAL COFFEE ESPRESSO)
+  sample: AMY FRENCH DMD MS PLLC -> 2020: 4, 2021: 3, 2022: 3, 2023: 4, 2024: 5, 2025: 5 (sponsor AMY FRENCH DMD MS PLLC)
+  sample: PERFORMANCE TOOLS PLUS INC -> 2020: 1, 2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2 (sponsor PERFORMANCE TOOLS PLUS, INC.)
+  sample: SOUTHWEST VETERINARY HOSPITAL, LTD. - RASMUSSON & MARTINI -> 2020: 11, 2021: 15, 2022: 14, 2023: 14, 2024: 12, 2025: 17 (sponsor SOUTHWEST VETERINARY HOSPITAL, LTD -RASMUSSON & MARTINI)
+  sample: BROWN DOG ENTERPRISES -> 2020: 1 (sponsor BROWN DOG ENTERPRISES, INC.)
+  sample: MICHAEL J. LONGI LLC -> 2020: 1, 2021: 1 (sponsor MICHAEL J. LONGI, LLC)
+Form 5500: Schedule H 2026 unavailable (<HTTPError 404: 'Not Found'>)
+form5500_people: saved records for 7,125 businesses
+Form 5500: Schedule A 2026 unavailable (<HTTPError 404: 'Not Found'>)
+benefits_insurance: saved records for 332 businesses
+benefits_brokers: saved records for 303 businesses
+Form 5500: signers for 829 businesses, audit firms for 395
+form5500: 3,366 unmatched companies saved as record-only listings
+Estimates re-based on recent retirement-plan headcounts: 5 updated (11 staffing firms/PEOs skipped)
+Form 5500: headcounts saved
+Wrote 2052 benchmarks from Economic Census 2022 to /home/runner/work/bizestimate/bizestimate/etl/../data/benchmarks.csv (896 using NV figures)
+Reusing data/ppp_nv.csv
+NAICS corrections: 12,747
+Merged 3,790 duplicate listings
+Built 91,363 businesses from /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_nv.csv
+40,359 addresses to place, 40,359 already cached
+GEOCODIO_API_KEY not set; using cached rooftop results only
+Indexed 11 Overture address points
+Indexed 300,906 Overture places
+Indexed 825,300 building footprints
+Overture 2026-12-16.0 placement: {'business name match': 17245, 'street point + building': 20879, 'no building found': 2235}; websites found: 12,535; phones: 13,287
+Located 91,173/91,363 businesses: {'place': 17245, 'building': 20879, 'address': 257, 'zip': 52792, 'none': 190}
+LOOKUP 'TRU SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUE SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUSOLUTION': 0 PPP loan(s)
+LOOKUP 'JK JANITORIAL': 1 PPP loan(s)
+  - JK JANITORIAL AND MAINTENANCE | 8181 Manor Shores Rd., Henderson 89002 | type=Subchapter S Corporation | jobs=13 | loan=$46200 | LISTED (zip)
+LOOKUP 'J K JANITORIAL': 1 PPP loan(s)
+  - J K JANITORIAL AND MAINTENANCE INC | 818 Manor Shores Rd, Henderson 89002-9156 | type=Subchapter S Corporation | jobs=8 | loan=$47118 | LISTED (building)
+LOOKUP 'J&K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J & K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J.K. JANITORIAL': 0 PPP loan(s)
+LOOKUP 'JK CLEANING': 0 PPP loan(s)
+LOOKUP 'J K CLEANING': 0 PPP loan(s)
+LOOKUP 'CANDY CREEK': 0 PPP loan(s)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema: unchanged since last applied; skipped
+skipped (sole proprietors or no location): 51,104
+record-only listings: skipped BOYD GAMING CORPORATION (form5500, 14,785 employees, $3.2B estimated)
+record-only listings: skipped NV ENERGY, INC. (form5500, 2,702 employees, $1.5B estimated)
+record-only listings: skipped ALLEGIANT TRAVEL COMPANY (form5500, 6,035 employees, $3.0B estimated)
+record-only listings: skipped VENETIAN LAS VEGAS GAMING, LLC (form5500, 6,353 employees, $1.4B estimated)
+record-only listings: skipped RESORTS WORLD LAS VEGAS, LLC (form5500, 6,004 employees, $1.4B estimated)
+record-only listings: 3,273 staged (73 already listed or not placeable)
+Simple estimate: 40,258 businesses from their PPP headcount, grown 8% a year
+Growth: 1 PPP-era estimates brought up to date at 8% a year
+Calibration: 0 estimates adjusted; 1 moved 50% of the way up their range
+Pins outside Nevada taken off the map: 29
+listed at an approximate (ZIP) location: 5,151
+businesses added or changed: 6,461
+businesses removed: 1
+ppp_loans added or changed: 0
+Estimates re-based on recent retirement-plan headcounts: 2,781 updated (11 staffing firms/PEOs skipped)
+Estimates re-based on current FMCSA fleets: 0 trucking companies
+Counties filled from map pins: 3,259 of 3,261 without one (17 counties in the boundary file)
+Nonprofits flagged from Form 990 filings: 179
+Reported financials applied: 569 updated
+Verified figures applied: 0
+Owners filled from websites and search results: 0
+Owners entered by hand applied: 0
+Lenders: 54,656 business-bank links across 697 lenders
+Sell signals: 3,929 businesses scored, 55 at 40+ (3 changed)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Map tables: stored values changed for 5 businesses
+Map tables: 2,712,791 map points, 1,402,398 map squares
+Comparables: nearest similar businesses stored for 41,428 businesses
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Site pages refreshed: {"refreshed":true,"load":"2026-12-26T16:56:51.289981+00:00"}
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+IndexNow: submitted 10,000 new or changed pages (HTTP 200)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Checks: over $2B: LAS VEGAS SANDS CORP. (Las Vegas) $13,017M via reported, ? PPP jobs
+Checks: over $2B: LIGHT & WONDER, INC. (Las Vegas) $3,314M via reported, ? PPP jobs
+Checks: 43,531 businesses, median revenue $1,576,405, owners 0, websites 12,535, phones 13,287; top-1,000 biggest city Las Vegas 59%
+Checks: estimate methods {'employees': 37056, 'retirement_plan': 5905, 'reported': 569, 'payroll': 1}
+Checks: passed
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+/home/runner/work/bizestimate/bizestimate/etl/rotation.py:48: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  (KEY, json.dumps({st: __import__("datetime").datetime.utcnow().isoformat(timespec="minutes")})))
+rotation: NV refreshed
