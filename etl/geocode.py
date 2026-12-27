@@ -84,12 +84,27 @@ def census_batch(rows):
     return out
 
 
+MAX_FAILED_BATCHES = 6   # batches failing all their attempts in a row before Census is treated as down
+_failed_in_row = 0
+
+
 def census_batch_retry(rows, attempts=3):
+    """One batch, retried. After MAX_FAILED_BATCHES batches in a row fail every attempt, the rest are skipped
+    (left uncached, so the next run tries them): Census was unreachable for hours on Dec 27 and New York's reload
+    spent its whole 6 hours retrying. Businesses not placed here keep their earlier or ZIP-level pins."""
+    global _failed_in_row
+    if _failed_in_row >= MAX_FAILED_BATCHES:
+        return None
     for n in range(1, attempts + 1):
         try:
-            return census_batch(rows)
+            result = census_batch(rows)
+            _failed_in_row = 0
+            return result
         except Exception as e:  # noqa: BLE001
             print(f"batch of {len(rows)} failed (attempt {n}/{attempts}): {e}", flush=True)
+    _failed_in_row += 1
+    if _failed_in_row == MAX_FAILED_BATCHES:
+        print(f"Census geocoder: {MAX_FAILED_BATCHES} batches in a row failed; skipping the rest this run", flush=True)
     return None
 
 
