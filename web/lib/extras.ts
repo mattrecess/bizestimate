@@ -16,7 +16,7 @@ export async function extrasFor(ids: number[], contacts: { phones: boolean } | n
     select b.id, b.biz_key, b.name, b.owner_name, b.owner_title,
       (select min((s.data ->> 'year')::int) from business_sources s where s.biz_key = b.biz_key and s.source = 'founded'
          and (s.data ->> 'year') ~ '^[0-9]{4}$') as founded,
-      exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source = 'sec') as public,
+      exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'public_listed')) as public,
       (select s.data ->> 'family_owned' from business_sources s where s.biz_key = b.biz_key and s.source = 'website_profile') as family,
       (select jsonb_agg(jsonb_build_object('buyer', t.buyer, 'deal_type', t.deal_type, 'deal_date', to_char(t.deal_date, 'YYYY-MM-DD'),
                 'investor', t.source = 'portfolio' or exists (select 1 from investors i where lower(i.name) = lower(t.buyer)))

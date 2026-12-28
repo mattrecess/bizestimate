@@ -82,9 +82,9 @@ export function naicsQuery(q: string | undefined) {
 export const launchedSql = sql`state in ${sql(LAUNCHED)}`;
 export const launchedB = sql`b.state in ${sql(LAUNCHED)}`;
 
-export const notPublic = sql`biz_key not in (select biz_key from business_sources where source = 'sec')`;
+export const notPublic = sql`biz_key not in (select biz_key from business_sources where source in ('sec', 'public_listed'))`;
 // The same for map_points (ids, no biz_key): public companies stay off the map too unless asked for.
-export const notPublicId = sql`id not in (select b.id from business_sources s join businesses b on b.biz_key = s.biz_key where s.source = 'sec')`;
+export const notPublicId = sql`id not in (select b.id from business_sources s join businesses b on b.biz_key = s.biz_key where s.source in ('sec', 'public_listed'))`;
 
 /** The list's conditions: each company once (extra locations stay on the map only), and public companies
  *  only when searched for by name or asked for: the list is for private businesses, and a few

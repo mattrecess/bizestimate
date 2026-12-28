@@ -452,3 +452,43 @@ def apply_lenders(cur, state):
                 seen.add((bid, k, source, program, year))
                 cp.write_row((bid, k, names[k], source, program, year, amount))
     print(f"Lenders: {len(seen):,} business-bank links across {len(names):,} lenders", flush=True)
+
+
+_PUB_SUFFIX = {"THE", "INC", "LLC", "CO", "CORP", "CORPORATION", "COMPANY", "INCORPORATED", "LTD", "PLC", "LP", "LLP", "USA", "US",
+               "NA", "SA", "NV", "AG", "SE", "HOLDINGS", "HOLDING", "GROUP"}
+
+
+def apply_public_listed(cur, state):
+    """Mark businesses that are US-listed companies (or their units) the SEC step didn't match, as source
+    'public_listed', so the map, lists and Top 100 leave them out like SEC filers (Dec 28: Exxon Mobil, Phillips 66,
+    Devon Energy were on the map). Matched to public_companies (etl/public_companies.py) by the whole name over $5M
+    estimated revenue, or by its first two significant words over $25M; never nonprofits, and not blank-check
+    shells ("... Acquisition Corp"), whose names collide with ordinary ones. Small same-name businesses
+    ("Oracle LLC", $0.2M) are not public companies and stay."""
+    import re as _re
+    from public_companies import key as _key
+    norm = lambda n: "".join(w for w in _re.sub(r"[^A-Z0-9 ]", " ", (n or "").upper()).split() if w not in _PUB_SUFFIX)  # noqa: E731
+    try:
+        cur.execute("select key, name, ticker from public_companies where name !~* '\\m(acquisition|spac)\\M'")
+    except Exception:  # noqa: BLE001 (no table yet)
+        cur.connection.rollback()
+        return
+    pub = cur.fetchall()
+    keys, full = {}, {}
+    for k, n, t in pub:
+        keys[k] = keys[k.replace(" ", "")] = (n, t)
+        if norm(n):
+            full[norm(n)] = (n, t)
+    cur.execute("""select b.biz_key, b.name, coalesce(b.est_revenue_mid, 0) from businesses b
+                   where b.state = %s and not b.is_nonprofit and not b.is_individual
+                     and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source = 'sec')""", (state,))
+    rows = {}
+    for biz_key, name, rev in cur.fetchall():
+        rev = float(rev)
+        hit = full.get(norm(name)) if rev >= 5e6 else None
+        k = _key(name or "")
+        if not hit and k and rev >= 25e6:
+            hit = keys.get(k) or keys.get(k.replace(" ", ""))
+        if hit:
+            rows[biz_key] = {"listed_name": hit[0], "ticker": hit[1]}
+    save(cur, state, "public_listed", rows)

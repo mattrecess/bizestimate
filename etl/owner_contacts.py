@@ -106,7 +106,7 @@ def main():
             select b.biz_key, b.owner_name, b.name, b.city from businesses b
             where b.state = %s and coalesce(b.owner_name, '') <> '' and coalesce(b.est_method, '') <> 'branch'
               and not b.is_individual and not b.is_nonprofit
-              and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source = 'sec')
+              and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'public_listed'))
               and not exists (select 1 from owner_contacts o where o.biz_key = b.biz_key and o.fetched_at > now() - interval '180 days')
               {"and not exists (select 1 from contact_optouts x where x.biz_key = b.biz_key)" if optouts else ""}
             order by b.est_value_mid desc nulls last, b.est_revenue_mid desc nulls last

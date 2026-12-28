@@ -50,7 +50,7 @@ async function topCompaniesUncached(state = "OK"): Promise<TopRow[]> {
     where b.state = ${state} and b.est_value_mid > 0 and not b.is_nonprofit and not b.is_individual
       and coalesce(b.est_method, '') in ('employees', 'retirement_plan', 'fleet', 'verified')
       and not (coalesce(b.naics, '') ~ '^(551|92|813|5221|622|5241)')
-      and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'irs990'))
+      and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'public_listed', 'irs990'))
       and not exists (select 1 from top100_hidden h where h.id = b.id)
     order by b.est_value_mid desc limit 500`;
   const listed = await publicKeys();
@@ -95,7 +95,7 @@ export async function likelySellers(state = "OK"): Promise<SellerRow[]> {
     where b.state = ${state} and coalesce(b.owner_name, '') <> '' and (to_jsonb(b) ->> 'sell_score')::int >= 40 and b.est_revenue_mid >= 1000000
       and not b.is_nonprofit and not b.is_individual and coalesce(b.est_method, '') <> 'branch'
       and not (coalesce(b.naics, '') ~ '^(551|92|813|5221|622|5241)')
-      and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'irs990'))
+      and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source in ('sec', 'public_listed', 'irs990'))
     order by (to_jsonb(b) ->> 'sell_score')::int desc, b.est_value_mid desc nulls last limit 500`;
   const listed = await publicKeys();
   const out: SellerRow[] = [];
