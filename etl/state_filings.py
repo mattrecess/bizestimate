@@ -10,6 +10,7 @@ Free, from the states' own open-data portals (Socrata), for the states that publ
   CT  data.ct.gov n7gp-d28j + ka36-64k6  Business Master and Principals: registration date, officers and directors
   TX  data.texas.gov 9cir-efmm + jrea-zgmq  Comptroller franchise and sales-tax files: charter and first-sale dates
   FL  sftp.floridados.gov quarterly corporate file: filing date, up to six officers, registered agent
+  IA  idh-be.iowa.gov dataset 554     Active Iowa Business Entities: effective date, registered agent
 Other states: nothing to do (the step exits). Saved per business as source 'state_filing':
 {"formed": year, "people": [{"name", "role", "officer"}], "filing": id, "registry": "..."}. The formation year is
 evidence for etl/founded.py; officers feed the likely-to-sell score (enrich.sell_signals). A registered agent, an
@@ -303,7 +304,37 @@ def fl():
     return out
 
 
-READERS = {"NY": ny, "PA": pa, "CO": co, "OR": or_, "CT": ct, "TX": tx, "FL": fl}
+def ia():
+    """Iowa Data Hub "Active Iowa Business Entities" (dataset 554, CC BY): effective date and registered agent. Column
+    names are read from the file's header (printed), matched by meaning."""
+    import csv
+    import io
+    with urlopen("https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv", timeout=1800) as r:
+        rows = csv.DictReader(io.TextIOWrapper(r, encoding="utf-8", errors="replace"))
+        cols = rows.fieldnames or []
+        print(f"state_filings: IA columns {cols}", flush=True)
+        pick = lambda *keys, avoid=(): next((c for c in cols if all(k in c.lower() for k in keys)  # noqa: E731
+                                              and not any(a in c.lower() for a in avoid)), None)
+        c_id, c_name = pick("corp", "number") or pick("number"), pick("legal", "name") or pick("name", avoid=("agent", "type"))
+        c_date = pick("effective") or pick("date")
+        c_city = pick("home", "city") or pick("principal", "city") or pick("city", avoid=("agent", "ra_"))
+        c_zip = pick("home", "zip") or pick("principal", "zip") or pick("zip", avoid=("agent", "ra_"))
+        c_agent = pick("agent", "name") or pick("ra", "name")
+        print(f"state_filings: IA using id={c_id} name={c_name} date={c_date} city={c_city} zip={c_zip} agent={c_agent}", flush=True)
+        out = {}
+        for r_ in rows:
+            name = (r_.get(c_name) or "").strip()
+            if not c_id or not plausible(name):
+                continue
+            fid = r_.get(c_id) or name
+            e = out.get(fid) or out.setdefault(fid, new_entity(fid, name, "Iowa Secretary of State"))
+            e["formed"] = e["formed"] or year(r_.get(c_date)) or (fl_date(r_.get(c_date)) if c_date else None)
+            e["places"].add(("", (r_.get(c_city) or "").strip().upper(), str(r_.get(c_zip) or "")[:5]))
+            add_person(e, person(r_.get(c_agent)), "Registered Agent")
+    return out
+
+
+READERS = {"NY": ny, "PA": pa, "CO": co, "OR": or_, "CT": ct, "TX": tx, "FL": fl, "IA": ia}
 
 
 def main():
