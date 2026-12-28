@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db";
-import { SPECIFIC_SOURCES } from "@/lib/thin";
+import { isThin, RECORD_SOURCES } from "@/lib/thin";
 import Footer from "@/components/Footer";
 import { notFound } from "next/navigation";
 import { getBusinessRow, getProfile } from "@/lib/business";
@@ -20,12 +20,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const b = await getBusinessRow(id);
   if (!b) return { title: "Not found" };
   // The company's own description (read from its website) and whether anything specific is known about it.
-  const [x] = await sql<{ about: string | null; specific: boolean }[]>`
+  const [x] = await sql<{ about: string | null; sources: string[]; has_phone: boolean }[]>`
     select (select s.data ->> 'summary' from business_sources s join businesses bb on bb.biz_key = s.biz_key
               where bb.id = ${id} and s.source = 'website_offering') as about,
-           exists (select 1 from business_sources s join businesses bb on bb.biz_key = s.biz_key
-              where bb.id = ${id} and s.source in ${sql(SPECIFIC_SOURCES)}) as specific`.catch(() => [{ about: null, specific: true }]);
-  const thin = b.est_method === "industry_average" && !b.owner_name && !x?.specific;
+           array(select s.source from business_sources s join businesses bb on bb.biz_key = s.biz_key
+              where bb.id = ${id} and s.source in ${sql(RECORD_SOURCES)}) as sources,
+           -- whether a phone is listed (the number itself is Pro-only and never leaves this query)
+           exists (select 1 from businesses bb where bb.id = ${id}
+              and (coalesce(to_jsonb(bb) ->> 'phone', '') <> '' or coalesce(to_jsonb(bb) ->> 'site_phone', '') <> '')) as has_phone`
+    .catch(() => [{ about: null, sources: null, has_phone: false }]);
+  // On a failed lookup the page stays indexable, as before.
+  const thin = x?.sources ? isThin({ ...b, phone: x.has_phone ? "yes" : null, sources: x.sources.map((source) => ({ source })) }) : false;
   const about = x?.about ? x.about.replace(/\s+/g, " ").trim() : null;
   const where = [b.city, b.state || "OK"].filter(Boolean).join(", ");
   const name = displayName(b.name);
