@@ -237,7 +237,9 @@ def fl():
     """Florida Division of Corporations quarterly corporate file (fixed width, 1440 characters a record; layout on
     dos.fl.gov "Corporate File Definitions"), by SFTP with the public login Florida publishes for these downloads."""
     import io
-    import zipfile
+    import os
+    import subprocess
+    import tempfile
     import paramiko
     tr = paramiko.Transport(("sftp.floridados.gov", 22))
     tr.connect(username="Public", password="PubAccess1845!")
@@ -251,13 +253,14 @@ def fl():
         for f in files:
             path = f"{folder}/{f}"
             if f.lower().endswith(".zip"):
-                # Florida's server refuses many parallel reads ("insufficient resources"): a few at a time.
-                buf = io.BytesIO()
-                sf.getfo(path, buf, prefetch=True, max_concurrent_prefetch_requests=8)
-                with zipfile.ZipFile(buf) as z:
-                    for m in z.namelist():
-                        with z.open(m) as fh:
-                            yield from io.TextIOWrapper(fh, encoding="latin-1", newline="")
+                # Florida's server refuses many parallel reads ("insufficient resources"): a few at a time. The zip
+                # uses Deflate64, which Python's zipfile can't read; Info-ZIP's unzip can.
+                with tempfile.NamedTemporaryFile(suffix=".zip") as tmp:
+                    sf.get(path, tmp.name, prefetch=True, max_concurrent_prefetch_requests=8)
+                    print(f"state_filings: FL {f} downloaded ({os.path.getsize(tmp.name) / 1e6:,.0f} MB)", flush=True)
+                    proc = subprocess.Popen(["unzip", "-p", tmp.name], stdout=subprocess.PIPE)
+                    yield from io.TextIOWrapper(proc.stdout, encoding="latin-1", newline="")
+                    proc.wait()
             elif f.lower().endswith(".txt"):
                 with sf.open(path, "rb") as fh:
                     fh.prefetch(max_concurrent_requests=8)
