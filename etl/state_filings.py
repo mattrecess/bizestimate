@@ -309,8 +309,23 @@ def ia():
     names are read from the file's header (printed), matched by meaning."""
     import csv
     import io
-    with urlopen("https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv", timeout=1800) as r:
-        rows = csv.DictReader(io.TextIOWrapper(r, encoding="utf-8", errors="replace"))
+    import subprocess
+    import tempfile
+    # The "rows.csv" link serves a zip holding the CSV.
+    with tempfile.NamedTemporaryFile(suffix=".dat") as tmp:
+        with urlopen("https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv", timeout=1800) as r:
+            while chunk := r.read(1 << 20):
+                tmp.write(chunk)
+        tmp.flush()
+        with open(tmp.name, "rb") as fh:
+            is_zip = fh.read(2) == b"PK"
+        if is_zip:
+            text = subprocess.run(["unzip", "-p", tmp.name], check=True, capture_output=True).stdout.decode("utf-8", "replace")
+        else:
+            with open(tmp.name, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+    if True:
+        rows = csv.DictReader(io.StringIO(text))
         cols = rows.fieldnames or []
         print(f"state_filings: IA columns {cols}", flush=True)
         pick = lambda *keys, avoid=(): next((c for c in cols if all(k in c.lower() for k in keys)  # noqa: E731
@@ -319,7 +334,7 @@ def ia():
         c_date = pick("effective") or pick("date")
         c_city = pick("home", "city") or pick("principal", "city") or pick("city", avoid=("agent", "ra_"))
         c_zip = pick("home", "zip") or pick("principal", "zip") or pick("zip", avoid=("agent", "ra_"))
-        c_agent = pick("agent", "name") or pick("ra", "name")
+        c_agent = pick("agent", "name") or pick("ra", "name") or next((c for c in cols if c.lower().startswith("ra_") and "name" in c.lower()), None)
         print(f"state_filings: IA using id={c_id} name={c_name} date={c_date} city={c_city} zip={c_zip} agent={c_agent}", flush=True)
         out = {}
         for r_ in rows:
