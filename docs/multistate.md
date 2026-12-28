@@ -90,3 +90,7 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
 - Gates (pilot_check, Dec 27): pins ~100%, websites 31-37%, raw estimate within 1.5x 32-39% (Oklahoma 34%), public
   records loaded. Launched after the owner's OK. New York held for its reload (cancelled at 6h when its runner lost
   the connection to Census; geocode.py now stops after 6 failed batches in a row).
+
+## Wave 7 (launched Dec 28, 2026: NY IL MA NH ME HI RI DE AK): all 50 states live
+- Gates (pilot_check, Dec 28): pins ~100%, websites 32-41%, raw estimate within 1.5x 33-40% (Oklahoma 34%), public
+  records loaded. Launched after the owner's OK. Database 12 GB on the 2XL server (32 GB memory).
