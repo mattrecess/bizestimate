@@ -94,3 +94,5 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
 ## Wave 7 (launched Dec 28, 2026: NY IL MA NH ME HI RI DE AK): all 50 states live
 - Gates (pilot_check, Dec 28): pins ~100%, websites 32-41%, raw estimate within 1.5x 33-40% (Oklahoma 34%), public
   records loaded. Launched after the owner's OK. Database 12 GB on the 2XL server (32 GB memory).
+- Dec 28: every launched state's Top 100 published (owner's OK), after public companies matched by name were
+  marked public_listed and left out (Exxon had been in Texas's list).
