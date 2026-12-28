@@ -11,6 +11,7 @@ sba_loans
 contracts
 # state_payments   (off: the published tables are almost all payments between public bodies)
 fmcsa
+state_filings   (formation year and officers from state registration files: NY PA CO OR CT, free; others skip)
 website_profile paid   (AI reads company websites; runs in the Public records workflow only)
 website_offering paid   (AI reads company websites: what it does, products, markets, named customers/suppliers)
 naics_check paid   (AI checks filed industry codes against what each website says it does; after website_offering)

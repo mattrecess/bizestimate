@@ -1,0 +1,224 @@
+"""State business registrations: when each company was formed, and the officers named on its filing.
+
+    DATABASE_URL=... python etl/state_filings.py --state NY
+
+Free, from the states' own open-data portals (Socrata), for the states that publish them in bulk:
+  NY  data.ny.gov n9v6-gdp6       Active Corporations: initial filing date, chief executive, registered agent
+  PA  data.pa.gov xvd7-5r2c       Registered Businesses: creation date, officers by role
+  CO  data.colorado.gov 4ykn-tg5h Business Entities: formation date, registered agent
+  OR  data.oregon.gov tckn-sxa6   Active Businesses: registry date, authorized representative, registered agent
+  CT  data.ct.gov n7gp-d28j + ka36-64k6  Business Master and Principals: registration date, officers and directors
+Other states: nothing to do (the step exits). Saved per business as source 'state_filing':
+{"formed": year, "people": [{"name", "role", "officer"}], "filing": id, "registry": "..."}. The formation year is
+evidence for etl/founded.py; officers feed the likely-to-sell score (enrich.sell_signals). A registered agent, an
+organizer or an incorporator files for the company (often a lawyer or a filing service): kept with that role, never
+counted as running it. Logs print counts only.
+"""
+import argparse
+import json
+import re
+import time
+import urllib.error
+import urllib.parse
+from collections import defaultdict
+
+import psycopg
+
+import enrich
+from load import database_url
+from matching import match_entities, name_tokens
+from netutil import urlopen
+
+PAGE = 50_000
+NOT_OFFICER = {"registered agent", "organizer", "incorporator", "agent", "process agent"}
+COMPANY_WORDS = re.compile(r"\b(LLC|L\.L\.C|INC|CORP|CORPORATION|COMPANY|CO\.|SERVICES?|AGENTS?|LTD|LLP|LP|PC|PLLC|TRUST|"
+                           r"BANK|GROUP|HOLDINGS|PARTNERS|ASSOCIATES|SYSTEM|INCORPORATED|REGISTERED|FILINGS?)\b", re.I)
+
+
+def fetch(domain, dataset, select, where=None):
+    """Every row of a Socrata dataset, in pages, with retries for rate limits and dropped connections."""
+    url, offset = f"https://{domain}/resource/{dataset}.json?", 0
+    while True:
+        q = {"$select": select, "$limit": PAGE, "$offset": offset, "$order": ":id"}
+        if where:
+            q["$where"] = where
+        for attempt in range(1, 7):
+            try:
+                with urlopen(url + urllib.parse.urlencode(q), timeout=600) as r:
+                    batch = json.loads(r.read())
+                break
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                if attempt == 6:
+                    raise
+                print(f"state_filings: {dataset} offset {offset}: {type(e).__name__}, retrying", flush=True)
+                time.sleep(30 * attempt)
+        yield from batch
+        if len(batch) < PAGE:
+            return
+        offset += PAGE
+        if offset % 500_000 == 0:
+            print(f"state_filings: {dataset} {offset:,} rows read", flush=True)
+
+
+def year(v):
+    m = re.match(r"(\d{4})", str(v or ""))
+    y = int(m.group(1)) if m else None
+    return y if y and 1800 <= y <= time.gmtime().tm_year else None
+
+
+def person(*parts):
+    """A person's name from its parts, or None for a company or a blank."""
+    name = " ".join(p.strip() for p in parts if p and p.strip())
+    name = re.sub(r"\s+", " ", name).strip(" ,.")
+    if not name or COMPANY_WORDS.search(name) or any(c.isdigit() for c in name):
+        return None
+    words = name.split()
+    return name.title() if 2 <= len(words) <= 5 else None
+
+
+def add_person(e, name, role):
+    if not name:
+        return
+    role = (role or "Principal").strip().title()
+    if any(p["name"] == name and p["role"] == role for p in e["people"]):
+        return
+    e["people"].append({"name": name, "role": role, "officer": role.lower() not in NOT_OFFICER})
+
+
+# Every word of every listed business's name in the state (set by main). The states list millions of shell, dissolved
+# and unrelated names; a filing is read only if all its name's words appear here, so it could match.
+WORDS = set()
+
+
+def plausible(name):
+    toks = name_tokens(name)
+    return bool(toks) and toks <= WORDS
+
+
+def new_entity(filing, name, registry):
+    return {"names": {name}, "places": set(), "formed": None, "people": [], "filing": filing, "registry": registry}
+
+
+def ny():
+    out = {}
+    sel = ("dos_id, current_entity_name, initial_dos_filing_date, chairman_name, registered_agent_name, "
+           "location_city, location_zip, dos_process_city, dos_process_zip, chairman_address_1, location_address_1")
+    for r in fetch("data.ny.gov", "n9v6-gdp6", sel):
+        name = (r.get("current_entity_name") or "").strip()
+        if not plausible(name):
+            continue
+        e = out[r["dos_id"]] = new_entity(r["dos_id"], name, "New York Department of State")
+        e["formed"] = year(r.get("initial_dos_filing_date"))
+        for city, zip_, addr in ((r.get("location_city"), r.get("location_zip"), r.get("location_address_1")),
+                                 (r.get("dos_process_city"), r.get("dos_process_zip"), None)):
+            if city or zip_:
+                e["places"].add(((addr or "").strip(), (city or "").strip().upper(), str(zip_ or "")[:5]))
+        add_person(e, person(r.get("chairman_name")), "Chief Executive")
+        add_person(e, person(r.get("registered_agent_name")), "Registered Agent")
+    return out
+
+
+def pa():
+    out = {}
+    sel = "filing_number, business_name, creationdate, party_type, first_name, middle_name, last_name, address_line1, city, zip"
+    for r in fetch("data.pa.gov", "xvd7-5r2c", sel):
+        fid, name = r.get("filing_number"), (r.get("business_name") or "").strip()
+        if not fid or not plausible(name):
+            continue
+        e = out.get(fid) or out.setdefault(fid, new_entity(fid, name, "Pennsylvania Department of State"))
+        e["names"].add(name)
+        e["formed"] = e["formed"] or year(r.get("creationdate"))
+        if r.get("city") or r.get("zip"):
+            e["places"].add(((r.get("address_line1") or "").strip(), (r.get("city") or "").strip().upper(), str(r.get("zip") or "")[:5]))
+        if r.get("party_type"):
+            add_person(e, person(r.get("first_name"), r.get("middle_name"), r.get("last_name")), r["party_type"])
+    return out
+
+
+def co():
+    out = {}
+    sel = ("entityid, entityname, entityformdate, entitystatus, principalcity, principalzipcode, principaladdress1, "
+           "agentfirstname, agentmiddlename, agentlastname")
+    for r in fetch("data.colorado.gov", "4ykn-tg5h", sel):
+        name = (r.get("entityname") or "").strip()
+        if not plausible(name) or (r.get("entitystatus") or "").lower() not in ("good standing", "exists", "active", ""):
+            continue
+        e = out[r["entityid"]] = new_entity(r["entityid"], name, "Colorado Secretary of State")
+        e["formed"] = year(r.get("entityformdate"))
+        e["places"].add(((r.get("principaladdress1") or "").strip(), (r.get("principalcity") or "").strip().upper(),
+                         str(r.get("principalzipcode") or "")[:5]))
+        add_person(e, person(r.get("agentfirstname"), r.get("agentmiddlename"), r.get("agentlastname")), "Registered Agent")
+    return out
+
+
+def or_():
+    out = {}
+    sel = ("registry_number, business_name, registry_date, associated_name_type, first_name, middle_name, last_name, "
+           "address, city, zip")
+    for r in fetch("data.oregon.gov", "tckn-sxa6", sel):
+        fid, name = r.get("registry_number"), (r.get("business_name") or "").strip()
+        if not fid or not plausible(name):
+            continue
+        e = out.get(fid) or out.setdefault(fid, new_entity(fid, name, "Oregon Secretary of State"))
+        e["formed"] = e["formed"] or year(r.get("registry_date"))
+        kind = (r.get("associated_name_type") or "").upper()
+        if kind in ("PRINCIPAL PLACE OF BUSINESS", "MAILING ADDRESS"):
+            e["places"].add(((r.get("address") or "").strip(), (r.get("city") or "").strip().upper(), str(r.get("zip") or "")[:5]))
+        elif kind in ("REGISTERED AGENT", "AUTHORIZED REPRESENTATIVE"):
+            add_person(e, person(r.get("first_name"), r.get("middle_name"), r.get("last_name")), kind)
+    return out
+
+
+def ct():
+    out = {}
+    sel = "id, name, status, date_registration, billingstreet, billingcity, billingpostalcode"
+    for r in fetch("data.ct.gov", "n7gp-d28j", sel, where="status='Active'"):
+        name = (r.get("name") or "").strip()
+        if not plausible(name):
+            continue
+        e = out[r["id"]] = new_entity(r["id"], name, "Connecticut Secretary of the State")
+        e["formed"] = year(r.get("date_registration"))
+        e["places"].add(((r.get("billingstreet") or "").strip(), (r.get("billingcity") or "").strip().upper(),
+                         str(r.get("billingpostalcode") or "")[:5]))
+    for r in fetch("data.ct.gov", "ka36-64k6", "business_id, firstname, middlename, lastname, name__c, designation"):
+        e = out.get(r.get("business_id"))
+        if e:
+            role = (r.get("designation") or "Principal").split(";")[0]
+            add_person(e, person(r.get("firstname"), r.get("middlename"), r.get("lastname")) or person(r.get("name__c")), role)
+    return out
+
+
+READERS = {"NY": ny, "PA": pa, "CO": co, "OR": or_, "CT": ct}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--state", default="OK")
+    state = ap.parse_args().state.upper()
+    if state not in READERS:
+        print(f"state_filings: no free bulk registration file for {state}; skipped", flush=True)
+        return
+    t = time.time()
+    with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
+        biz = enrich.businesses(cur, state)
+    for b in biz:
+        WORDS.update(name_tokens(b["name"]))
+    entities = READERS[state]()
+    print(f"state_filings: {len(entities):,} {state} filings could match ({time.time() - t:,.0f}s)", flush=True)
+    matches = match_entities(entities, biz)
+    out = {}
+    for fid, key in matches.items():
+        e = entities[fid]
+        d = {"formed": e["formed"], "people": e["people"][:8], "filing": e["filing"], "registry": e["registry"]}
+        # Two filings for one business (an old corporation and a newer LLC): keep the older one.
+        if key not in out or (d["formed"] or 9999) < (out[key]["formed"] or 9999):
+            out[key] = d
+    officers = sum(1 for d in out.values() if any(p["officer"] for p in d["people"]))
+    print(f"state_filings: matched {len(out):,} of {len(biz):,} businesses; {sum(1 for d in out.values() if d['formed']):,} "
+          f"with a formation year, {officers:,} with an officer named", flush=True)
+    with psycopg.connect(database_url()) as conn, conn.cursor() as cur:
+        enrich.save(cur, state, "state_filing", out)
+
+
+if __name__ == "__main__":
+    main()

@@ -336,6 +336,12 @@ def sell_signals(row, src, headcounts, this_year):
     profile = {} if chain else (src.get("website_profile") or {})
     owner, founder = _parts(row["owner_name"]), _parts(profile.get("founder"))
     founder_led = (owner and founder and owner == founder) or (not chain and (row["owner_title"] or "").lower().startswith("founder"))
+    # The person who filed its formation decades ago is still one of its officers (a filing service or lawyer
+    # forms most companies, so a match is the founder).
+    filing = src.get("state_filing") or {}
+    formers = {_parts(p["name"]) for p in filing.get("people") or [] if p.get("role", "").lower() in ("organizer", "incorporator")} - {None}
+    if not founder_led and formers and age and age >= 20 and filing.get("formed") == founded:
+        founder_led = any(p.get("officer") and _parts(p["name"]) in formers for p in filing.get("people") or [])
     if founder_led and age and age >= 20:
         points += SELL_POINTS["founder"]
         signals.append(f"Founder still runs it after {age} years")
@@ -343,7 +349,9 @@ def sell_signals(row, src, headcounts, this_year):
         # Without a website reading (Oklahoma's paid step), the free evidence: the owner, or whoever signs its
         # retirement-plan filings (Form 5500), carries the surname the business is named after.
         signer = ((src.get("form5500_people") or {}).get("signer") or {}).get("name")
-        who = next((n for n in (row["owner_name"], signer) if family_named(row.get("name"), n)), None)
+        # and the officers on its state registration (etl/state_filings.py; not its agent or the filer)
+        officers = [p["name"] for p in (src.get("state_filing") or {}).get("people") or [] if p.get("officer")]
+        who = next((n for n in (row["owner_name"], signer, *officers) if family_named(row.get("name"), n)), None)
         if who:
             points += SELL_POINTS["founder"]
             signals.append(f"Still run by the {_parts(who)[1].title()} family it's named after, {age} years on")

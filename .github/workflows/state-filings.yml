@@ -1,0 +1,43 @@
+name: State filings
+# Formation year and officers from the states' free business-registration files (etl/state_filings.py), then the
+# founding year and likely-to-sell score that use them. The nightly public-record steps (etl/sources.txt) repeat it.
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: Space-separated state codes
+        default: "NY PA CO OR CT"
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      states: ${{ steps.s.outputs.states }}
+    steps:
+      - id: s
+        run: echo "states=$(echo '${{ inputs.states }}' | jq -Rc 'split(" ") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+  filings:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        state: ${{ fromJson(needs.plan.outputs.states) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r etl/requirements.txt
+      - run: python etl/state_filings.py --state ${{ matrix.state }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: python etl/founded.py --state ${{ matrix.state }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RDAP_MAX_LOOKUPS: "0"   # website ages come from the nightly run; this adds only the registrations
+      - run: python etl/signals.py --state ${{ matrix.state }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
