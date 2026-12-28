@@ -32,12 +32,14 @@ export async function GET(req: NextRequest) {
   if (!["accounts.google.com", "https://accounts.google.com"].includes(c.iss) || c.aud !== process.env.GOOGLE_CLIENT_ID
       || c.exp < Date.now() / 1000 || !c.email || !c.email_verified) return fail("google");
 
-  const [u] = await sql<{ id: number }[]>`
+  const [u] = await sql<{ id: number; created: boolean }[]>`
     insert into users (google_sub, email, name, picture) values (${c.sub}, ${c.email}, ${c.name ?? null}, ${c.picture ?? null})
     on conflict (google_sub) do update set email = excluded.email, name = excluded.name, picture = excluded.picture, last_sign_in = now()
-    returning id`;
+    returning id, (xmax = 0) as created`;
   await startSession(u.id);
   const res = NextResponse.redirect(new URL(saved.next, req.nextUrl.origin));
   res.cookies.delete({ name: "bizestimate_oauth", path: "/api/auth" });
+  // New account: lets the Google Ads tag count a sign-up (components/AdsTag.tsx).
+  if (u.created) res.cookies.set("conv", "signup", { path: "/", maxAge: 600, sameSite: "lax", secure: true });
   return res;
 }

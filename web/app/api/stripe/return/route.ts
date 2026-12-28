@@ -16,5 +16,7 @@ export async function GET(req: NextRequest) {
       if (s.client_reference_id === String(user.id) && s.subscription) await syncSubscription(s.subscription, user.id);
     } catch (e) { console.error("stripe return", e); }
   }
-  return NextResponse.redirect(`${SITE_URL}/account?welcome=1`, 303);
+  const res = NextResponse.redirect(`${SITE_URL}/account?welcome=1`, 303);
+  res.cookies.set("conv", "pro", { path: "/", maxAge: 600, sameSite: "lax", secure: true });   // Google Ads conversion (AdsTag)
+  return res;
 }

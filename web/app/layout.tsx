@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
+import AdsTag from "@/components/AdsTag";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/inter";
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <UpgradePrompt />
         {/* Page-view counts (no cookies); shows in Vercel once Web Analytics is enabled for the project. */}
         <Analytics />
+        <AdsTag />
       </body>
     </html>
   );

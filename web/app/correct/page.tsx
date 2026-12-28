@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Footer from "@/components/Footer";
@@ -36,6 +37,7 @@ async function submit(form: FormData) {
     values (${b.biz_key}, ${rel}, ${text("name", 200) || null}, ${email}, ${revenue}, ${ebitda}, ${employees}, ${year},
             ${form.get("show_publicly") === "on"},
             ${[claim.length ? `Claimed details. ${claim.join("; ")}` : "", text("message", 4000)].filter(Boolean).join("\n\n") || null})`;
+  (await cookies()).set("conv", "claim", { path: "/", maxAge: 600, sameSite: "lax", secure: true });   // Google Ads conversion (AdsTag)
   redirect(`/correct?sent=1&business=${id}`);
 }
 
