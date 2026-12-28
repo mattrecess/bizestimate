@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const indexable = unstable_cache(async () => {
   const [{ n }] = await sql`select count(*)::int as n from businesses b where ${launchedB} and not b.is_individual and coalesce(b.est_method, '') <> 'branch' and ${notThinSql}`;
   return n as number;
-}, ["sitemap-count", "thin-v2", LAUNCHED.join(",")], { revalidate: 86400 });   // bump "thin-v2" when lib/thin.ts changes
+}, ["sitemap-count", "thin-v3", LAUNCHED.join(",")], { revalidate: 86400 });   // bump "thin-v3" when lib/thin.ts changes
 
 export async function GET() {
   const n = await indexable();

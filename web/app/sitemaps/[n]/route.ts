@@ -15,7 +15,7 @@ const block = unstable_cache(async (n: number) => {
     select b.id from businesses b where ${launchedB} and not b.is_individual and coalesce(b.est_method, '') <> 'branch' and ${notThinSql}
     order by b.id limit ${PER_SITEMAP} offset ${n * PER_SITEMAP}`;
   return rows.map((r) => String(r.id));
-}, ["sitemap-block", LAUNCHED.join(",")], { revalidate: 86400 });
+}, ["sitemap-block", "thin-v3", LAUNCHED.join(",")], { revalidate: 86400 });
 
 export async function GET(_: Request, { params }: { params: Promise<{ n: string }> }) {
   const n = Number((await params).n);

@@ -114,6 +114,8 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
   const ownerTitle = fixed.owner ? fixed.owner.title : b.owner_name ? b.owner_title : ownerSearch.found?.title;
   const ownerSource = fixed.owner ? null : b.owner_name ? b.owner_source : ownerSearch.found?.url;
   // Earliest of the record-based year and the founding year the company's own site states.
+  // When its public records were last refreshed (each source's row is rewritten when its step runs).
+  const checked = (b.sources ?? []).map((s) => s.updated_at ?? "").sort().pop() || null;
   const founded = [src.founded?.year, src.fdic?.founded, src.fmcsa?.registered, src.website_profile?.founded_year]
     .filter((y): y is number => typeof y === "number").sort((a, b) => a - b)[0] ?? null;
   // Founder-owned, PE-backed, public... (lib/ownership.ts). Under a PE firm or parent company, the person we
@@ -355,7 +357,8 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
               ) : null;
             })()}
             {value && <div className="bp-hero-note">About {value.multiple}× its yearly EBITDA, typical for a company this size in its industry.</div>}
-            <div className="bp-hero-note"><Link href={`/correct?business=${b.id}`}>Own this business? Correct these figures →</Link></div>
+            <div className="bp-hero-note"><Link href={`/correct?business=${b.id}`}>Own this business? Claim it and correct these figures →</Link></div>
+            {checked && <div className="bp-hero-note muted">Public records last checked {new Date(checked + "T00:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>}
           </div>
 
           <div className="bp-facts">

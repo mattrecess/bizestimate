@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 import { money, parseDollars as dollars } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Correct a business's figures | SeeBITDA", robots: { index: false, follow: false } };
+export const metadata = { title: "Claim your business | SeeBITDA", robots: { index: false, follow: false } };
 
 const RELATIONSHIPS = { owner: "I own it", executive: "I'm an executive or manager there", advisor: "I'm its accountant or advisor", other: "Other" };
 
@@ -21,12 +21,21 @@ async function submit(form: FormData) {
   const revenue = dollars(text("revenue", 40));
   const ebitda = dollars(text("ebitda", 40));
   const employees = Number(text("employees", 10).replace(/,/g, "")) || null;
-  if (!revenue && !ebitda && !employees) redirect(`/correct?business=${id}&error=figures`);
+  // Details an owner claiming the page can add (reviewed by hand in /admin/corrections before they show).
+  const founded = Number(text("founded", 4)) || null;
+  const claim = [
+    founded && founded > 1800 && founded <= new Date().getFullYear() ? `Founded: ${founded}` : null,
+    text("owner_name", 120) ? `Owner/CEO: ${text("owner_name", 120)}${text("owner_title", 60) ? ` (${text("owner_title", 60)})` : ""}` : null,
+    text("site", 200) ? `Website: ${text("site", 200)}` : null,
+    text("about", 600) ? `What it does: ${text("about", 600)}` : null,
+  ].filter(Boolean);
+  if (!revenue && !ebitda && !employees && !claim.length) redirect(`/correct?business=${id}&error=figures`);
   const rel = text("relationship", 20) in RELATIONSHIPS ? text("relationship", 20) : "other";
   const year = Number(text("year", 4)) || null;
   await sql`insert into estimate_corrections (biz_key, relationship, name, email, revenue, ebitda, employees, year, show_publicly, message)
     values (${b.biz_key}, ${rel}, ${text("name", 200) || null}, ${email}, ${revenue}, ${ebitda}, ${employees}, ${year},
-            ${form.get("show_publicly") === "on"}, ${text("message", 4000) || null})`;
+            ${form.get("show_publicly") === "on"},
+            ${[claim.length ? `Claimed details. ${claim.join("; ")}` : "", text("message", 4000)].filter(Boolean).join("\n\n") || null})`;
   redirect(`/correct?sent=1&business=${id}`);
 }
 
@@ -38,12 +47,12 @@ export default async function Correct({ searchParams }: { searchParams: Promise<
   return (
     <>
       <main className="page">
-        <h1>Correct a business&apos;s figures</h1>
+        <h1>Claim your business</h1>
         {p.sent ? (
           <p>Thank you. We&apos;ll review your figures, usually within a few business days, and may email you to confirm.
             {id && <> <Link href={`/business/${id}`}>Back to the business</Link>.</>}</p>
         ) : !b ? (
-          <p>Open the business on SeeBITDA and use <b>Correct these figures</b> on its page.</p>
+          <p>Open the business on SeeBITDA and use <b>Claim it and correct these figures</b> on its page.</p>
         ) : (
           <>
             <p>For <b>{b.name}</b>{b.city ? ` (${b.city})` : ""}. We currently estimate revenue of about {money(b.est_revenue_mid)} and
@@ -52,7 +61,7 @@ export default async function Correct({ searchParams }: { searchParams: Promise<
               <b> By default we keep your figures private</b>: they only tune our estimates and are never shown. Tick the box
               below if you&apos;d like your page to show them as verified.</p>
             {p.error === "email" && <p className="badge warn">Please enter a valid email address so we can confirm.</p>}
-            {p.error === "figures" && <p className="badge warn">Please enter at least one figure: revenue, EBITDA or employees.</p>}
+            {p.error === "figures" && <p className="badge warn">Please enter at least one figure or detail about the business.</p>}
             <form action={submit} className="contact-form">
               <input type="hidden" name="business" value={id} />
               <input name="website" tabIndex={-1} autoComplete="off" style={{ position: "absolute", left: "-9999px" }} aria-hidden />
@@ -65,9 +74,15 @@ export default async function Correct({ searchParams }: { searchParams: Promise<
               <input name="ebitda" placeholder="EBITDA (optional), e.g. $650k" inputMode="decimal" />
               <input name="employees" placeholder="Employees (optional)" inputMode="numeric" />
               <input name="year" placeholder={`Year these are for, e.g. ${lastYear}`} inputMode="numeric" defaultValue={lastYear} />
+              <h3>About the business (optional)</h3>
+              <input name="founded" placeholder="Year founded, e.g. 1987" inputMode="numeric" />
+              <input name="owner_name" placeholder="Owner or CEO's name" />
+              <input name="owner_title" placeholder="Their title, e.g. President" />
+              <input name="site" placeholder="Company website" />
+              <textarea name="about" rows={2} placeholder="What the company does, in a sentence or two" />
               <textarea name="message" rows={3} placeholder="Anything else we should know (optional)" />
               <label className="check"><input type="checkbox" name="show_publicly" /> Show these figures on our page as verified</label>
-              <button className="btn primary">Send figures</button>
+              <button className="btn primary">Claim and send</button>
             </form>
             <p className="disclaimer">Figures are checked by hand before they&apos;re used. An email at the company&apos;s own web
               domain helps us confirm quickly.</p>

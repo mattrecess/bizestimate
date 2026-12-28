@@ -26,7 +26,10 @@ export function businessFacts(b: Profile) {
   const name = displayName(b.name);
   const industry = (industryLabel(b.naics) ?? b.industry ?? "business").toLowerCase();
   const where = b.city ? `${b.city}, ${stateName(b.state)}` : stateName(b.state);
-  const founded = [src.founded?.year, src.fdic?.founded, src.fmcsa?.registered, src.website_profile?.founded_year]
+  // Officers on its state registration, with the role the filing gives them (never "owner" unless it says so).
+  const officers: { name: string; role: string }[] = (src.state_filing?.people ?? []).filter((p: { officer?: boolean }) => p.officer).slice(0, 3);
+  const officerText = officers.map((p) => `${p.name} (${p.role})`).join(", ");
+  const founded = [src.founded?.year, src.fdic?.founded, src.fmcsa?.registered, src.website_profile?.founded_year, src.state_filing?.formed]
     .filter((y): y is number => typeof y === "number").sort((a, c) => a - c)[0] ?? null;
   const family = src.website_profile?.family_owned;
   const value = estimateValue({ ...b, public_company: !!src.sec || undefined, is_nonprofit: b.is_nonprofit || !!src.irs990 });
@@ -41,6 +44,7 @@ export function businessFacts(b: Profile) {
     about,
     `${name} is ${family ? "a family-owned" : /^[aeiou]/.test(industry) ? "an" : "a"} ${industry} company in ${where}${founded ? `, in business since ${founded}` : ""}.`,
     owner ? `It is owned by ${owner}.` : null,
+    officers.length ? `Its state registration with the ${src.state_filing!.registry}${src.state_filing!.formed ? `, first filed in ${src.state_filing!.formed},` : ""} lists ${officerText}.` : null,
     b.est_method === "branch" ? `It is a location of ${b.parent_name}.` : `${reported ? "Its reported" : "Its estimated"} annual revenue is about ${money(b.est_revenue_mid)}${b.est_ebitda_mid != null ? `, with roughly ${money(b.est_ebitda_mid)} of EBITDA` : ""}.`,
     employees ? `It has about ${Number(employees).toLocaleString()} employees.` : null,
     value ? `Its estimated business value is ${money(value.mid)} (likely range ${money(value.low)}–${money(value.high)}).` : null,
@@ -52,7 +56,9 @@ export function businessFacts(b: Profile) {
     q: `Who owns ${name}?`,
     a: owner
       ? `${name} is owned by ${owner}${b.owner_source ? ", according to public sources such as the company's website or filings" : ""}.`
-      : `The owner of ${name} isn't in public records we've found yet. If you own or run the business, you can add or correct its details on SeeBITDA.`,
+      : officers.length
+        ? `Public records we've found don't name an owner, but ${name}'s state registration lists ${officerText}. If you own or run the business, you can claim it and correct its details on SeeBITDA.`
+        : `The owner of ${name} isn't in public records we've found yet. If you own or run the business, you can add or correct its details on SeeBITDA.`,
   });
   if (b.est_method !== "branch") {
     faq.push({ q: `How much revenue does ${name} make?`,
@@ -65,5 +71,5 @@ export function businessFacts(b: Profile) {
   if (Number(b.sell_score) >= 40 && b.sell_signals?.length) {
     faq.push({ q: `Is ${name} for sale?`, a: `There's no public listing, but it shows signs that often come before a sale: ${b.sell_signals.slice(0, 3).join("; ").toLowerCase()}.` });
   }
-  return { name, summary, faq, owner };
+  return { name, summary, faq, owner, founded };
 }

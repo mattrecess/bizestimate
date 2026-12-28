@@ -7,7 +7,11 @@ import { money } from "@/lib/format";
 import BusinessProfile from "@/components/BusinessProfile";
 import { SITE_URL } from "@/lib/site";
 import { businessFacts, displayName } from "@/lib/seo";
-import { isLaunched } from "@/lib/states";
+import { isLaunched, stateName, stateSlug } from "@/lib/states";
+import Link from "next/link";
+import { allIndustryCities, slug } from "@/lib/landing";
+import { industryLabel } from "@/lib/industries";
+import { counties, countyLabel } from "@/lib/counties";
 
 // Rendered on first visit and kept a day (figures change only with the overnight load), so search
 // engines crawling thousands of these don't each cost a round of database queries.
@@ -55,6 +59,14 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
   const b = await getProfile((await params).id);
   if (!b) notFound();
   const facts = businessFacts(b);
+  const filing = (b.sources ?? []).find((s) => s.source === "state_filing")?.data;
+  const employees = [
+    ...(b.owner_name ? [{ "@type": "Person", name: b.owner_name, jobTitle: b.owner_title || "Owner" }] : []),
+    ...((filing?.people ?? []) as { name: string; role: string; officer: boolean }[])
+      .filter((p) => p.officer && p.name !== b.owner_name).slice(0, 3).map((p) => ({ "@type": "Person", name: p.name, jobTitle: p.role })),
+  ];
+  const checked = (b.sources ?? []).map((s) => s.updated_at ?? "").sort().pop() || null;
+  const crumbs = isLaunched(b.state) ? await breadcrumbs(b) : [];
   // Structured data: the business (with its owner) and the questions this page answers.
   const ld = [{
     "@context": "https://schema.org", "@type": "LocalBusiness", name: facts.name, url: `${SITE_URL}/business/${b.id}`,
@@ -62,8 +74,16 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
     address: { "@type": "PostalAddress", ...(b.address ? { streetAddress: b.address } : {}), addressLocality: b.city,
       addressRegion: b.state || "OK", postalCode: b.zip, addressCountry: "US" },
     ...(b.lat != null && b.geo_precision !== "zip" ? { geo: { "@type": "GeoCoordinates", latitude: Number(b.lat), longitude: Number(b.lon) } } : {}),
-    ...(b.owner_name ? { employee: { "@type": "Person", name: b.owner_name, jobTitle: b.owner_title || "Owner" } } : {}),
+    ...(employees.length ? { employee: employees } : {}),
+    ...(facts.founded ? { foundingDate: String(facts.founded) } : {}),
+    ...(b.naics ? { naics: b.naics } : {}),
     description: facts.summary,
+  }, ...(crumbs.length ? [{
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_URL}${c.href}` })),
+  }] : []), {
+    "@context": "https://schema.org", "@type": "WebPage", url: `${SITE_URL}/business/${b.id}`, name: `${facts.name}: owner, revenue & value`,
+    ...(checked ? { dateModified: checked } : {}),
   }, {
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: facts.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
@@ -72,6 +92,11 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <main className="page">
+        {crumbs.length > 0 && (
+          <nav className="crumbs" aria-label="Breadcrumb">
+            {crumbs.map((c, i) => <span key={c.href}>{i ? " › " : ""}<Link href={c.href}>{c.name}</Link></span>)}
+          </nav>
+        )}
         <BusinessProfile b={b} />
         <section className="bp-about" aria-labelledby="about-h">
           <h2 id="about-h">About {facts.name}</h2>
@@ -85,4 +110,26 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
       <Footer />
     </>
   );
+}
+
+// State > county > industry > industry in its city: the market pages this company belongs to (only those that exist
+// and are shown to search engines), so every company sits a few links from the state page.
+async function breadcrumbs(b: { state: string | null; county?: string | null; city: string | null; naics: string | null }) {
+  const st = b.state!;
+  const home = `/${stateSlug(st)}`;
+  const out = [{ name: stateName(st), href: home }];
+  if (b.county) {
+    const c = (await counties(st).catch(() => [])).find((x) => x.county === b.county);
+    if (c) out.push({ name: countyLabel(c.county), href: `${home}/county/${c.slug}` });
+  }
+  const ind = industryLabel(b.naics);
+  if (ind) {
+    const pages = await allIndustryCities(st).catch(() => []);
+    const page = pages.find((p) => p.ind.label === ind);
+    if (page) {
+      out.push({ name: `${ind} in ${stateName(st)}`, href: `${home}/${slug(ind)}` });
+      if (b.city && page.indexCities.includes(b.city)) out.push({ name: `${ind} in ${b.city}`, href: `${home}/${slug(ind)}/${slug(b.city)}` });
+    }
+  }
+  return out;
 }

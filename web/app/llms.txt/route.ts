@@ -26,6 +26,7 @@ unless a page says they are reported (SEC, IRS Form 990, bank call reports) or v
 ${LAUNCHED.map((st) => `- [${stateName(st)} industries](${SITE_URL}/${stateSlug(st)}): ${stateName(st)} market reports per industry and city: what businesses are worth, typical revenue and margins, largest companies, likely sellers`).join("\n")}
 - [Businesses likely to sell](${SITE_URL}/likely-to-sell): companies with signs of an upcoming sale (decades in business, founder still in charge, no successor)
 - [What's my business worth?](${SITE_URL}/value-my-business): free calculator: business value from revenue, EBITDA and industry
+- [Private Business Index](${SITE_URL}/research): the US private economy by state and industry, updated daily
 - [Recent deals](${SITE_URL}/deals): acquisitions and investments in ${COVERAGE} businesses
 - [SeeBITDA Pro](${SITE_URL}/pro): $99/month: full tables, owner contact info, unlimited owner searches, Excel export
 - [EBITDA multiples by industry](${SITE_URL}/ebitda-multiples): median sale multiples of private companies by industry and size

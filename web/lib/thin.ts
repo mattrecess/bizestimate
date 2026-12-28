@@ -11,7 +11,8 @@ export const SPECIFIC_SOURCES = ["website_offering", "website_profile", "founded
 // phone or other public record. The same kind of near-identical page, at 50 times the Nov 11 scale. A small company
 // (under $5M estimated revenue) with none of those stays on the site and the map but out of search engines until
 // one turns up; larger companies and those with any real fact stay indexed.
-export const RECORD_SOURCES = [...SPECIFIC_SOURCES, "form5500_people", "sba", "irs990", "benefits_insurance", "fdic", "ncua", "sec"];
+export const RECORD_SOURCES = [...SPECIFIC_SOURCES, "form5500_people", "sba", "irs990", "benefits_insurance", "fdic", "ncua", "sec",
+  "state_filing"];   // its state registration (year and officers, shown under Public records)
 const BIG_REVENUE = 5_000_000;
 
 type ThinInput = { est_method?: string | null; owner_name?: string | null; website?: string | null; phone?: string | null;

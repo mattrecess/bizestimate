@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // GitHub's keep-warm schedule was meant to do this but ran only every ~6 hours (Dec 26). The changing "warm"
 // value skips the CDN cache so each request reaches its function.
 const SITE = process.env.SITE_URL || "https://www.seebitda.com";
-const PATHS = ["/api/businesses?limit=1", "/api/points?bbox=-97.6,35.4,-97.5,35.5", "/api/businesses/1289747", "/api/cities"];
+const PATHS = ["/api/businesses?limit=1", "/api/points?bbox=-97.6,35.4,-97.5,35.5", "/api/businesses/1289747", "/api/cities", "/research"];
 
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;

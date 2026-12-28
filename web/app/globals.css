@@ -909,3 +909,5 @@ tr.ref-own td { background: #eef4ff; }
 .city-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
 .city-list li { line-height: 1.5; }
 .city-list b { margin-right: 6px; }
+.crumbs { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.crumbs a { color: var(--muted); }

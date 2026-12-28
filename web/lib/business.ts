@@ -137,10 +137,10 @@ const getLoans = (id: string) => sql<Loan[]>`
   from ppp_loans where business_id = ${id} order by date_approved`;
 
 // Public records matched to the business (SEC, Form 990, FDIC, SBA loans, contracts, DOT, OSHA).
-export type SourceRecord = { source: string; data: Record<string, unknown> };
+export type SourceRecord = { source: string; data: Record<string, unknown>; updated_at?: string };
 const getSources = (id: string) => sql<SourceRecord[]>`
   -- Contact details stay out of the profile; they load on request from /api/contact.
-  select s.source, s.data - 'phone' - 'email' as data from business_sources s join businesses b on b.biz_key = s.biz_key
+  select s.source, s.data - 'phone' - 'email' as data, to_char(s.updated_at, 'YYYY-MM-DD') as updated_at from business_sources s join businesses b on b.biz_key = s.biz_key
   where b.id = ${id} and s.source <> 'benefits_brokers'   -- premiums and brokers: Pro only (/api/benefits)
   order by s.source`.catch(() => [] as SourceRecord[]);
 

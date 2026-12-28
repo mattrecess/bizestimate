@@ -6,6 +6,7 @@ import { cities, cityBySlug, deals, INDEX_MIN_CITY, industryBySlug, industryCoun
 import { money } from "@/lib/format";
 import { LAUNCHED, stateName, stateSlug } from "@/lib/states";
 import { top100Published } from "@/lib/top100";
+import { counties } from "@/lib/counties";
 
 // The pages under /<state>: the state's industries, an industry statewide, and an industry in one city.
 // /oklahoma has its own route folder (with the Top 100 and likely-sellers lists); every other launched state
@@ -28,6 +29,7 @@ export async function StateIndex({ state }: { state: string }) {
   const top100 = await top100Published(state).catch(() => false);
   const others = LAUNCHED.filter((c) => c !== state).sort((a, b) => stateName(a).localeCompare(stateName(b)));
   const glance = await stateGlance(state).catch(() => null);
+  const countyList = (await counties(state).catch(() => [])).slice().sort((a, b) => a.label.localeCompare(b.label));
   const big = (n: number) => (n >= 1e12 ? `$${(n / 1e12).toFixed(1)} trillion` : money(n));
   return (
     <>
@@ -63,6 +65,13 @@ export async function StateIndex({ state }: { state: string }) {
             </ul>
           </div>
         )}
+        {countyList.length > 0 && (<>
+          <h2>Counties</h2>
+          <div className="section">
+            <ul className="link-grid">{countyList.map((c) => (
+              <li key={c.slug}><Link href={`${home}/county/${c.slug}`}>{c.label}</Link> <span className="muted">{c.count.toLocaleString()}</span></li>))}</ul>
+          </div>
+        </>)}
         <h2>All industries</h2>
         <div className="section">
           <ul className="link-grid">

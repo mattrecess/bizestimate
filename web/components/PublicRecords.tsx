@@ -2,7 +2,7 @@ import { money } from "@/lib/format";
 import Icon from "./Icon";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export type SourceRecord = { source: string; data: any };
+export type SourceRecord = { source: string; data: any; updated_at?: string };
 
 const ext = { target: "_blank", rel: "nofollow noopener noreferrer" } as const;
 const fmtDate = (d: string) => (d ? new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "—");
@@ -85,6 +85,15 @@ export default function PublicRecords({ sources }: { sources: SourceRecord[] }) 
             {Object.entries(by.contracts.by_year as Record<string, number>).reverse().slice(0, 4).map(([y, v]) => (
               <Fact key={y} k={`FY${y}`} v={money(v)} />
             ))}
+          </Record>
+        )}
+        {by.state_filing && (
+          <Record title="State business registration" sub={by.state_filing.registry}>
+            {by.state_filing.formed && <Fact k="Registered" v={String(by.state_filing.formed)} />}
+            {(by.state_filing.people || []).slice(0, 6).map((p: any, i: number) => (
+              <Fact key={i} k={p.role} v={p.name} />
+            ))}
+            {by.state_filing.filing && <Fact k="Filing number" v={String(by.state_filing.filing)} />}
           </Record>
         )}
         {by.fmcsa && (
