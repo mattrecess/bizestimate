@@ -9,6 +9,7 @@ Free, from the states' own open-data portals (Socrata), for the states that publ
   OR  data.oregon.gov tckn-sxa6   Active Businesses: registry date, authorized representative, registered agent
   CT  data.ct.gov n7gp-d28j + ka36-64k6  Business Master and Principals: registration date, officers and directors
   TX  data.texas.gov 9cir-efmm + jrea-zgmq  Comptroller franchise and sales-tax files: charter and first-sale dates
+  FL  sftp.floridados.gov quarterly corporate file: filing date, up to six officers, registered agent
 Other states: nothing to do (the step exits). Saved per business as source 'state_filing':
 {"formed": year, "people": [{"name", "role", "officer"}], "filing": id, "registry": "..."}. The formation year is
 evidence for etl/founded.py; officers feed the likely-to-sell score (enrich.sell_signals). A registered agent, an
@@ -220,7 +221,85 @@ def tx():
     return out
 
 
-READERS = {"NY": ny, "PA": pa, "CO": co, "OR": or_, "CT": ct, "TX": tx}
+FL_TITLES = {"P": "President", "T": "Treasurer", "C": "Chairman", "V": "Vice President", "S": "Secretary", "D": "Director",
+             "MGR": "Manager", "MGRM": "Managing Member", "AMBR": "Authorized Member", "MBR": "Member", "AP": "Authorized Person",
+             "CEO": "Chief Executive", "PRES": "President", "OWNE": "Owner", "GP": "General Partner"}
+
+
+def fl_date(v):
+    v = (v or "").strip()
+    if len(v) != 8 or not v.isdigit():
+        return None
+    return year(v[:4]) if 1800 <= int(v[:4]) <= 2100 else year(v[4:])
+
+
+def fl():
+    """Florida Division of Corporations quarterly corporate file (fixed width, 1440 characters a record; layout on
+    dos.fl.gov "Corporate File Definitions"), by SFTP with the public login Florida publishes for these downloads."""
+    import io
+    import zipfile
+    import paramiko
+    tr = paramiko.Transport(("sftp.floridados.gov", 22))
+    tr.connect(username="Public", password="PubAccess1845!")
+    sf = paramiko.SFTPClient.from_transport(tr)
+    folder = "/Public/doc/Quarterly/Cor"
+    files = sorted(a.filename for a in sf.listdir_attr(folder))
+    print(f"state_filings: FL quarterly files {files}", flush=True)
+    out, raw_people = {}, []
+
+    def lines():
+        for f in files:
+            path = f"{folder}/{f}"
+            if f.lower().endswith(".zip"):
+                buf = io.BytesIO()
+                sf.getfo(path, buf, prefetch=True)
+                with zipfile.ZipFile(buf) as z:
+                    for m in z.namelist():
+                        with z.open(m) as fh:
+                            yield from io.TextIOWrapper(fh, encoding="latin-1", newline="")
+            elif f.lower().endswith(".txt"):
+                with sf.open(path, "rb") as fh:
+                    fh.prefetch()
+                    yield from io.TextIOWrapper(fh, encoding="latin-1", newline="")
+
+    f_ = lambda line, start, length: line[start - 1:start - 1 + length].strip()  # noqa: E731
+    for line in lines():
+        if len(line) < 1000 or f_(line, 205, 1) != "A" or f_(line, 206, 15) not in ("DOMP", "FORP", "FLAL", "FORL", "DOMLP", "FORLP"):
+            continue
+        name = f_(line, 13, 192)
+        if not plausible(name):
+            continue
+        fid = f_(line, 1, 12)
+        e = out[fid] = new_entity(fid, name, "Florida Division of Corporations")
+        e["formed"] = fl_date(f_(line, 473, 8))
+        e["places"].add((f_(line, 221, 42), f_(line, 305, 28).upper(), f_(line, 335, 10)[:5]))
+        if f_(line, 587, 1) == "P":
+            raw_people.append((e, f_(line, 545, 42), "Registered Agent"))
+        for i in range(6):
+            base = 669 + 128 * i
+            if f_(line, base + 4, 1) == "P" and f_(line, base + 5, 42):
+                code = f_(line, base, 4).upper()
+                raw_people.append((e, f_(line, base + 5, 42), FL_TITLES.get(code, code.title() or "Officer")))
+    tr.close()
+    # Which order are the names in? Count, on businesses named after a family, whether the business's word is the
+    # name's first or its last word, and read every name in the order that matches more often.
+    first = last = 0
+    for e, n, _ in raw_people[:300_000]:
+        words, biz = n.upper().replace(",", " ").split(), set(next(iter(e["names"])).upper().split())
+        if len(words) >= 2:
+            first += words[0] in biz and len(words[0]) > 3
+            last += words[-1] in biz and len(words[-1]) > 3
+    surname_first = first > last
+    print(f"state_filings: FL names {'surname first' if surname_first else 'given name first'} ({first:,} vs {last:,})", flush=True)
+    for e, n, role in raw_people:
+        words = n.replace(",", " ").split()
+        if surname_first and len(words) >= 2:
+            words = words[1:] + words[:1]
+        add_person(e, person(" ".join(words)), role)
+    return out
+
+
+READERS = {"NY": ny, "PA": pa, "CO": co, "OR": or_, "CT": ct, "TX": tx, "FL": fl}
 
 
 def main():
