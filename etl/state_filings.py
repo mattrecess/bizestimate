@@ -243,7 +243,7 @@ def fl():
     tr.connect(username="Public", password="PubAccess1845!")
     sf = paramiko.SFTPClient.from_transport(tr)
     folder = "/Public/doc/Quarterly/Cor"
-    files = sorted(a.filename for a in sf.listdir_attr(folder))
+    files = sorted(a.filename for a in sf.listdir_attr(folder) if "event" not in a.filename.lower())   # events: not needed
     print(f"state_filings: FL quarterly files {files}", flush=True)
     out, raw_people = {}, []
 
