@@ -251,15 +251,16 @@ def fl():
         for f in files:
             path = f"{folder}/{f}"
             if f.lower().endswith(".zip"):
+                # Florida's server refuses many parallel reads ("insufficient resources"): a few at a time.
                 buf = io.BytesIO()
-                sf.getfo(path, buf, prefetch=True)
+                sf.getfo(path, buf, prefetch=True, max_concurrent_prefetch_requests=8)
                 with zipfile.ZipFile(buf) as z:
                     for m in z.namelist():
                         with z.open(m) as fh:
                             yield from io.TextIOWrapper(fh, encoding="latin-1", newline="")
             elif f.lower().endswith(".txt"):
                 with sf.open(path, "rb") as fh:
-                    fh.prefetch()
+                    fh.prefetch(max_concurrent_requests=8)
                     yield from io.TextIOWrapper(fh, encoding="latin-1", newline="")
 
     f_ = lambda line, start, length: line[start - 1:start - 1 + length].strip()  # noqa: E731
