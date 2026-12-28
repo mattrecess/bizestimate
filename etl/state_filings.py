@@ -334,7 +334,7 @@ def ia():
         c_date = pick("effective") or pick("date")
         c_city = pick("home", "city") or pick("principal", "city") or pick("city", avoid=("agent", "ra_"))
         c_zip = pick("home", "zip") or pick("principal", "zip") or pick("zip", avoid=("agent", "ra_"))
-        c_agent = pick("agent", "name") or pick("ra", "name") or next((c for c in cols if c.lower().startswith("ra_") and "name" in c.lower()), None)
+        c_agent = pick("registered_agent") or pick("agent", "name") or pick("ra", "name") or next((c for c in cols if c.lower().startswith("ra_") and "name" in c.lower()), None)
         print(f"state_filings: IA using id={c_id} name={c_name} date={c_date} city={c_city} zip={c_zip} agent={c_agent}", flush=True)
         out = {}
         for r_ in rows:
