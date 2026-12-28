@@ -99,5 +99,31 @@ def main():
         w.writerows(rows)
     print(f"{out}: {len(GROUPS)} ad groups, {sum(len(g['kw']) for g in GROUPS) * 2} keywords, {len(NEGATIVES)} negatives")
 
+def addon(campaign="Campaign #1"):
+    """Rows that add the other ad groups and negatives to a campaign made in Google's guided setup (no campaign settings)."""
+    check()
+    out = os.path.join(os.path.dirname(__file__), "..", "docs", "ads", "seebitda-add-to-campaign-1.csv")
+    cols = (["Campaign", "Ad Group", "Max CPC", "Ad Group Status", "Keyword", "Criterion Type", "Ad type", "Final URL", "Path 1",
+             "Path 2"] + [f"Headline {i}" for i in range(1, 16)] + [f"Description {i}" for i in range(1, 5)])
+    rows = []
+    for g in [g for g in GROUPS if g["name"] != "Off-market deal sourcing"]:   # that one was made in the guided setup
+        rows.append({"Campaign": campaign, "Ad Group": g["name"], "Max CPC": f"{g['cpc']:.2f}", "Ad Group Status": "Enabled"})
+        for k in g["kw"]:
+            for m in ("Phrase", "Exact"):
+                rows.append({"Campaign": campaign, "Ad Group": g["name"], "Keyword": k, "Criterion Type": m})
+        ad = {"Campaign": campaign, "Ad Group": g["name"], "Ad type": "Responsive search ad",
+              "Final URL": SITE + g["url"] + UTM.format(g=g["name"].lower().replace(" ", "-")), "Path 1": g["path"][0], "Path 2": g["path"][1]}
+        ad.update({f"Headline {i + 1}": t for i, t in enumerate(g["h"])})
+        ad.update({f"Description {i + 1}": t for i, t in enumerate(g["d"])})
+        rows.append(ad)
+    for n in NEGATIVES:
+        rows.append({"Campaign": campaign, "Keyword": n, "Criterion Type": "Campaign Negative Broad"})
+    with open(out, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    print(f"{out}: {len(rows)} rows")
+
 if __name__ == "__main__":
     main()
+    addon()
