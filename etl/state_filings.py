@@ -8,6 +8,7 @@ Free, from the states' own open-data portals (Socrata), for the states that publ
   CO  data.colorado.gov 4ykn-tg5h Business Entities: formation date, registered agent
   OR  data.oregon.gov tckn-sxa6   Active Businesses: registry date, authorized representative, registered agent
   CT  data.ct.gov n7gp-d28j + ka36-64k6  Business Master and Principals: registration date, officers and directors
+  TX  data.texas.gov 9cir-efmm + jrea-zgmq  Comptroller franchise and sales-tax files: charter and first-sale dates
 Other states: nothing to do (the step exits). Saved per business as source 'state_filing':
 {"formed": year, "people": [{"name", "role", "officer"}], "filing": id, "registry": "..."}. The formation year is
 evidence for etl/founded.py; officers feed the likely-to-sell score (enrich.sell_signals). A registered agent, an
@@ -188,7 +189,38 @@ def ct():
     return out
 
 
-READERS = {"NY": ny, "PA": pa, "CO": co, "OR": or_, "CT": ct}
+def tx():
+    """Texas publishes no officers in bulk, but the Comptroller's files date each company: its Secretary of State
+    charter (franchise taxpayers) and the first sale at each sales-tax location."""
+    out = {}
+    sel = ("taxpayer_number, taxpayer_name, taxpayer_address, taxpayer_city, taxpayer_zip, sos_charter_date, "
+           "responsibility_beginning_date")
+    for r in fetch("data.texas.gov", "9cir-efmm", sel):
+        fid, name = r.get("taxpayer_number"), (r.get("taxpayer_name") or "").strip()
+        if not fid or not plausible(name):
+            continue
+        e = out[fid] = new_entity(fid, name, "Texas Comptroller of Public Accounts")
+        e["formed"] = year(r.get("sos_charter_date")) or year(r.get("responsibility_beginning_date"))
+        e["places"].add(((r.get("taxpayer_address") or "").strip(), (r.get("taxpayer_city") or "").strip().upper(),
+                         str(r.get("taxpayer_zip") or "")[:5]))
+    sel = ("taxpayer_number, taxpayer_name, outlet_name, outlet_address, outlet_city, outlet_zip_code, outlet_first_sales_date, "
+           "outlet_permit_issue_date")
+    for r in fetch("data.texas.gov", "jrea-zgmq", sel):
+        fid = r.get("taxpayer_number")
+        names = [n.strip() for n in (r.get("taxpayer_name"), r.get("outlet_name")) if n and plausible(n.strip())]
+        if not fid or not names:
+            continue
+        e = out.get(fid) or out.setdefault(fid, new_entity(fid, names[0], "Texas Comptroller of Public Accounts"))
+        e["names"].update(names)
+        e["places"].add(((r.get("outlet_address") or "").strip(), (r.get("outlet_city") or "").strip().upper(),
+                         str(r.get("outlet_zip_code") or "")[:5]))
+        first = year(r.get("outlet_first_sales_date")) or year(r.get("outlet_permit_issue_date"))
+        if first and (not e["formed"] or first < e["formed"]):
+            e["formed"] = first
+    return out
+
+
+READERS = {"NY": ny, "PA": pa, "CO": co, "OR": or_, "CT": ct, "TX": tx}
 
 
 def main():
