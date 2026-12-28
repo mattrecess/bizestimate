@@ -7,6 +7,10 @@ on:
       states:
         description: Space-separated state codes
         default: "NY PA CO OR CT"
+      score_only:
+        description: Skip the download; redo only the founding year and likely-to-sell score
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -31,13 +35,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r etl/requirements.txt
-      - run: python etl/state_filings.py --state ${{ matrix.state }}
+      # The website registration years the state loads looked up (founded.py reads them; without them it would
+      # drop that evidence). Restore only: the loads keep it up to date.
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/cache
+          key: etl-cache-none
+          restore-keys: etl-cache-
+      - if: ${{ !inputs.score_only }}
+        run: python etl/state_filings.py --state ${{ matrix.state }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - run: python etl/founded.py --state ${{ matrix.state }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          RDAP_MAX_LOOKUPS: "0"   # website ages come from the nightly run; this adds only the registrations
+          RDAP_MAX_LOOKUPS: "0"   # cached website ages only; no new lookups
       - run: python etl/signals.py --state ${{ matrix.state }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
