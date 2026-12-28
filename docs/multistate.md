@@ -85,3 +85,8 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
   its lookups; loads skip an unchanged schema); queued again.
 - Dec 26: Nevada's rerun passed (schema step skipped as unchanged; one-city check passed; pins ~100%, websites 29%,
   raw within 1.5x 33%) and was launched. Wave 5 complete.
+
+## Wave 6 (launched Dec 28, 2026: CA FL PA NJ WA MD OR CT VT)
+- Gates (pilot_check, Dec 27): pins ~100%, websites 31-37%, raw estimate within 1.5x 32-39% (Oklahoma 34%), public
+  records loaded. Launched after the owner's OK. New York held for its reload (cancelled at 6h when its runner lost
+  the connection to Census; geocode.py now stops after 6 failed batches in a row).
