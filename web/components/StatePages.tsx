@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Footer from "@/components/Footer";
 import Landing from "@/components/Landing";
-import { cities, cityBySlug, deals, industryBySlug, industryCounts, MIN_LISTED, sellers, slug, summary, top } from "@/lib/landing";
+import { cities, cityBySlug, deals, industryBySlug, industryCounts, MIN_LISTED, sellers, slug, stateGlance, summary, top } from "@/lib/landing";
 import { money } from "@/lib/format";
 import { LAUNCHED, stateName, stateSlug } from "@/lib/states";
 import { top100Published } from "@/lib/top100";
@@ -27,6 +27,8 @@ export async function StateIndex({ state }: { state: string }) {
   const total = rows.reduce((n, r) => n + r.count, 0);
   const top100 = await top100Published(state).catch(() => false);
   const others = LAUNCHED.filter((c) => c !== state).sort((a, b) => stateName(a).localeCompare(stateName(b)));
+  const glance = await stateGlance(state).catch(() => null);
+  const big = (n: number) => (n >= 1e12 ? `$${(n / 1e12).toFixed(1)} trillion` : money(n));
   return (
     <>
       <main className="page landing">
@@ -35,6 +37,33 @@ export async function StateIndex({ state }: { state: string }) {
           public records. Pick an industry for a market report: what businesses are worth, typical revenue and margins,
           the largest companies and those likely to sell.</p>
         {top100 && <p><Link href={`${home}/top-100`}><b>{name}&apos;s 100 most valuable private companies →</b></Link></p>}
+        {glance && glance.total > 0 && (
+          <div className="section">
+            <h2>{name} at a glance</h2>
+            <p>{glance.total.toLocaleString()} private companies, with an estimated {big(glance.revenue)} in combined yearly
+              revenue and {big(glance.value)} in combined value (SeeBITDA estimates from public records).</p>
+            <h3>Most valuable industries</h3>
+            <div className="table-wrap ref-table"><table>
+              <thead><tr><th>Industry</th><th>Companies</th><th>Est. revenue</th><th>Est. value</th></tr></thead>
+              <tbody>
+                {glance.industries.map((r) => (
+                  <tr key={r.label}><td><Link href={`${home}/${slug(r.label)}`}>{r.label}</Link></td><td>{r.count.toLocaleString()}</td>
+                    <td>{big(r.revenue)}</td><td>{big(r.value)}</td></tr>
+                ))}
+              </tbody>
+            </table></div>
+            <h3>Largest business cities</h3>
+            <ul className="city-list">
+              {glance.cities.map((c) => (
+                <li key={c.city}><b>{c.city}</b> {c.count.toLocaleString()} companies
+                  {c.industries.length > 0 && <>: {c.industries.map((ind, i) => (
+                    <span key={ind}>{i ? " · " : ""}<Link href={`${home}/${slug(ind)}/${slug(c.city)}`}>{ind}</Link></span>))}</>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <h2>All industries</h2>
         <div className="section">
           <ul className="link-grid">
             {rows.map(({ ind, count }) => (

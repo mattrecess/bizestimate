@@ -120,3 +120,40 @@ async function industryCountsUncached(state: string) {
       .reduce((n, r) => n + r.count, 0),
   })).filter((r) => r.count >= MIN_LISTED);
 }
+
+// "<State> at a glance" on the state page: headline totals, the industries with the most estimated value, and the
+// largest cities with links to their industry pages (internal links for search engines, figures a reporter can
+// quote). Sums of public estimates only. Cached a day like the other market figures.
+export type StateGlance = {
+  total: number; revenue: number; value: number;
+  industries: { label: string; count: number; revenue: number; value: number }[];
+  cities: { city: string; count: number; industries: string[] }[];
+};
+export const stateGlance = unstable_cache(stateGlanceUncached, ["state-glance"], DAY);
+async function stateGlanceUncached(state: string): Promise<StateGlance> {
+  const byCode = await sql<{ naics: string; count: number; revenue: number; value: number }[]>`
+    select coalesce(naics, '') as naics, count(*)::int as count, coalesce(sum(est_revenue_mid), 0)::float8 as revenue,
+           coalesce(sum(est_value_mid), 0)::float8 as value
+    from businesses where ${listed(state)} group by 1`;
+  const cityRows = await sql<{ city: string; count: number }[]>`
+    select initcap(lower(city)) as city, count(*)::int as count from businesses
+    where ${listed(state)} and coalesce(city, '') <> '' group by 1 order by 2 desc limit 12`;
+  const match = (ind: Industry, naics: string) => ind.naics.some((c) => naics.startsWith(c) || (naics.length >= 4 && naics.length <= 5 && c.startsWith(naics)));
+  const industries = INDUSTRIES.map((ind) => {
+    const rows = byCode.filter((r) => match(ind, r.naics));
+    return { label: ind.label, count: rows.reduce((n, r) => n + r.count, 0), revenue: rows.reduce((n, r) => n + r.revenue, 0),
+      value: rows.reduce((n, r) => n + r.value, 0) };
+  }).filter((r) => r.count >= MIN_LISTED).sort((a, b) => b.value - a.value).slice(0, 10);
+  // Each big city's industries with a page there, biggest statewide first (industries is sorted by value).
+  const pages = await allIndustryCities(state);
+  const order = new Map(INDUSTRIES.map((ind) => [ind.label, -(industries.find((x) => x.label === ind.label)?.value ?? 0)]));
+  const cities = cityRows.map(({ city, count }) => ({
+    city, count,
+    industries: pages.filter((p) => p.cities.includes(city)).map((p) => p.ind.label)
+      .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).slice(0, 4),
+  }));
+  return {
+    total: byCode.reduce((n, r) => n + r.count, 0), revenue: byCode.reduce((n, r) => n + r.revenue, 0),
+    value: byCode.reduce((n, r) => n + r.value, 0), industries, cities,
+  };
+}

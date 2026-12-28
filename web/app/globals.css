@@ -905,3 +905,7 @@ tr.ref-own td { background: #eef4ff; }
   padding: 2px 5px 3px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
 .fm-tag::after { content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 5px solid transparent; border-bottom: 0; border-top-color: var(--c); }
 .fm-tag.hot { font-size: 13px; padding: 3px 6px 4px; }
+/* State page: largest cities with links to their industry pages */
+.city-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.city-list li { line-height: 1.5; }
+.city-list b { margin-right: 6px; }

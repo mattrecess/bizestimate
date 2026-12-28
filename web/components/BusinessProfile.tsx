@@ -355,6 +355,7 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
               ) : null;
             })()}
             {value && <div className="bp-hero-note">About {value.multiple}× its yearly EBITDA, typical for a company this size in its industry.</div>}
+            <div className="bp-hero-note"><Link href={`/correct?business=${b.id}`}>Own this business? Correct these figures →</Link></div>
           </div>
 
           <div className="bp-facts">
