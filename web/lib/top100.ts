@@ -22,10 +22,16 @@ export const publicKey = (name: string) => {
   const w = name.toUpperCase().replace(/[^A-Z0-9 ]/g, " ").split(/\s+/).filter((x) => x.length > 1 && !SKIP.has(x));
   return w.length >= 2 ? w.slice(0, 2).join(" ") : (w[0]?.length >= 4 ? w[0] : null);
 };
+// Compared without spaces too: the SEC lists "ExxonMobil" (key EXXONMOBIL) while its 401(k) filing says
+// "Exxon Mobil Corporation" (EXXON MOBIL), which put Exxon in Texas's Top 100 (Dec 28).
 async function publicKeys(): Promise<Set<string>> {
   const rows = await sql<{ key: string }[]>`select key from public_companies`.catch(() => [] as { key: string }[]);
-  return new Set(rows.map((r) => r.key));
+  return new Set(rows.flatMap((r) => [r.key, r.key.replace(/ /g, "")]));
 }
+const isListed = (listed: Set<string>, name: string) => {
+  const pk = publicKey(name);
+  return !!pk && (listed.has(pk) || listed.has(pk.replace(/ /g, "")));
+};
 
 async function tables() {
   await sql`create table if not exists top100_hidden (id bigint primary key, hidden_at timestamptz not null default now())`;
@@ -54,8 +60,7 @@ async function topCompaniesUncached(state = "OK"): Promise<TopRow[]> {
   const out: TopRow[] = [];
   for (const r of rows) {
     if (EXCLUDE_NAME.test(r.name)) continue;
-    const pk = publicKey(r.name);
-    if (pk && listed.has(pk)) continue;
+    if (isListed(listed, r.name)) continue;
     const k = key(r.name);
     if (seen.has(k)) continue;
     seen.add(k);
@@ -97,8 +102,7 @@ export async function likelySellers(state = "OK"): Promise<SellerRow[]> {
   const seen = new Set<string>();
   for (const r of rows) {
     if (EXCLUDE_NAME.test(r.name)) continue;
-    const pk = publicKey(r.name);
-    if (pk && listed.has(pk)) continue;
+    if (isListed(listed, r.name)) continue;
     const k = r.name.toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter((w) => w.length > 1).slice(0, 2).join(" ");
     if (seen.has(k)) continue;
     seen.add(k);
