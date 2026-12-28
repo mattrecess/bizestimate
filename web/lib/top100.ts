@@ -38,9 +38,9 @@ async function tables() {
 }
 
 // One state's companies only.
-// Cached an hour (the ranking took ~4 s per visit); the admin's hide and publish clear it (revalidateTag "top100").
+// Cached a day (the ranking took ~4 s per visit, 22 s for New York); the admin's hide and publish clear it (revalidateTag "top100").
 export const topCompanies = unstable_cache(async (state: string = "OK") => topCompaniesUncached(state), ["top100-companies"],
-  { revalidate: 3600, tags: ["top100"] });
+  { revalidate: 86400, tags: ["top100"] });
 
 async function topCompaniesUncached(state = "OK"): Promise<TopRow[]> {
   await tables();
