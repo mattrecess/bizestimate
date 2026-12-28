@@ -96,3 +96,8 @@ overlaps the Oklahoma load and public records (09:10 to about 13:00 UTC). Same g
   records loaded. Launched after the owner's OK. Database 12 GB on the 2XL server (32 GB memory).
 - Dec 28: every launched state's Top 100 published (owner's OK), after public companies matched by name were
   marked public_listed and left out (Exxon had been in Texas's list).
+- Dec 28: free state business registrations (etl/state_filings.py, source state_filing; nightly via
+  etl/sources.txt, on demand via the State filings workflow). Matched: NY 254K, FL 254K, TX 283K, PA 120K,
+  CO 77K, OR 44K, CT 42K businesses. Officers named in NY, FL, PA, CT (TX, CO, OR: dates only). Likely-to-sell
+  at 40+: NY 12.4K, FL 14.3K, PA 11.3K, CT 3.5K (were a few hundred). The formation year is founding
+  evidence ("State registration"), which also brings those pages back into the sitemap.
