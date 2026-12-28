@@ -13,7 +13,7 @@ export async function GET() {
     const home = `${SITE_URL}/${stateSlug(st)}`;
     urls.push(home);
     if (await top100Published(st).catch(() => false)) urls.push(`${home}/top-100`);
-    for (const { ind, cities } of await allIndustryCities(st)) {
+    for (const { ind, indexCities: cities } of await allIndustryCities(st)) {
       urls.push(`${home}/${slug(ind.label)}`);
       for (const city of cities) urls.push(`${home}/${slug(ind.label)}/${slug(city)}`);
     }

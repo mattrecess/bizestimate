@@ -9,6 +9,10 @@ import { isLaunched } from "./states";
 export { slug };
 export const industryBySlug = (s: string) => INDUSTRIES.find((i) => slug(i.label) === s) ?? null;
 export const MIN_LISTED = 5;   // fewer than this and a page has too little to show
+// An industry-in-a-city page is shown to search engines (and listed in the sitemap) only with at least this many
+// businesses: Dec 28, 150,000 such pages, many with 5-14 companies, read as near-empty template pages. Smaller
+// ones stay for visitors (noindex).
+export const INDEX_MIN_CITY = 15;
 
 // Only a launched state's businesses (an unlaunched one's pages 404 before getting here; this is a second guard).
 const listed = (state: string) => sql`state = ${isLaunched(state) ? state.toUpperCase() : ""} and not is_individual and coalesce(est_method, '') <> 'branch'`;
@@ -88,7 +92,7 @@ export async function cityBySlug(state: string, ind: Industry, s: string) {
 
 // Every industry's cities with enough businesses for a page, from one grouped query (the sitemap):
 // a query per industry took over a minute.
-export const allIndustryCities = unstable_cache(allIndustryCitiesUncached, ["landing-st-all-cities"], DAY);
+export const allIndustryCities = unstable_cache(allIndustryCitiesUncached, ["landing-st-all-cities-v2"], DAY);
 async function allIndustryCitiesUncached(state: string) {
   const byCodeCity = await sql<{ naics: string; city: string; count: number }[]>`
     select coalesce(naics, '') as naics, initcap(lower(city)) as city, count(*)::int as count from businesses
@@ -101,7 +105,8 @@ async function allIndustryCitiesUncached(state: string) {
       }
     }
     const total = [...counts.values()].reduce((n, x) => n + x, 0);
-    return { ind, total, cities: [...counts].filter(([, n]) => n >= MIN_LISTED).map(([city]) => city) };
+    return { ind, total, cities: [...counts].filter(([, n]) => n >= MIN_LISTED).map(([city]) => city),
+      indexCities: [...counts].filter(([, n]) => n >= INDEX_MIN_CITY).map(([city]) => city) };
   }).filter((r) => r.total >= MIN_LISTED);
 }
 
@@ -129,7 +134,7 @@ export type StateGlance = {
   industries: { label: string; count: number; revenue: number; value: number }[];
   cities: { city: string; count: number; industries: string[] }[];
 };
-export const stateGlance = unstable_cache(stateGlanceUncached, ["state-glance"], DAY);
+export const stateGlance = unstable_cache(stateGlanceUncached, ["state-glance-v2"], DAY);
 async function stateGlanceUncached(state: string): Promise<StateGlance> {
   const byCode = await sql<{ naics: string; count: number; revenue: number; value: number }[]>`
     select coalesce(naics, '') as naics, count(*)::int as count, coalesce(sum(est_revenue_mid), 0)::float8 as revenue,
@@ -149,7 +154,7 @@ async function stateGlanceUncached(state: string): Promise<StateGlance> {
   const order = new Map(INDUSTRIES.map((ind) => [ind.label, -(industries.find((x) => x.label === ind.label)?.value ?? 0)]));
   const cities = cityRows.map(({ city, count }) => ({
     city, count,
-    industries: pages.filter((p) => p.cities.includes(city)).map((p) => p.ind.label)
+    industries: pages.filter((p) => p.indexCities.includes(city)).map((p) => p.ind.label)
       .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).slice(0, 4),
   }));
   return {

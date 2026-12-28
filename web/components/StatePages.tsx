@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Footer from "@/components/Footer";
 import Landing from "@/components/Landing";
-import { cities, cityBySlug, deals, industryBySlug, industryCounts, MIN_LISTED, sellers, slug, stateGlance, summary, top } from "@/lib/landing";
+import { cities, cityBySlug, deals, INDEX_MIN_CITY, industryBySlug, industryCounts, MIN_LISTED, sellers, slug, stateGlance, summary, top } from "@/lib/landing";
 import { money } from "@/lib/format";
 import { LAUNCHED, stateName, stateSlug } from "@/lib/states";
 import { top100Published } from "@/lib/top100";
@@ -121,6 +121,7 @@ export async function cityMetadata(state: string, industry: string, city: string
     description: `${s.count.toLocaleString()} ${r.ind.label.toLowerCase()} businesses in ${r.city}, ${stateName(state)}, with estimated ` +
       `revenue, EBITDA and value. Typical revenue ${money(s.revenue_median)}.`,
     alternates: { canonical: `/${stateSlug(state)}/${slug(r.ind.label)}/${slug(r.city)}` },
+    ...(s.count < INDEX_MIN_CITY ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
