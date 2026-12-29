@@ -5,7 +5,7 @@ import { INDUSTRIES, slug } from "@/lib/industries";
 import { industryCounts, MIN_LISTED } from "@/lib/landing";
 import { industryMultiples } from "@/lib/multiples-page";
 import { SITE_URL } from "@/lib/site";
-import { COVERAGE, LAUNCHED, stateName, stateSlug } from "@/lib/states";
+import { COVERAGE, COVERAGE_IN, LAUNCHED, stateName, stateSlug } from "@/lib/states";
 import { multipleFor, SIZE } from "@/lib/valuation";
 
 export const revalidate = 86400;
@@ -13,7 +13,7 @@ export const revalidate = 86400;
 export const metadata = {
   title: "EBITDA multiples by industry (2026) | SeeBITDA",
   description: "What private businesses sell for, as a multiple of EBITDA, by industry and size: medians from SeeBITDA's estimates for " +
-    "private companies in " + COVERAGE + ", from public records.",
+    "private companies in " + COVERAGE_IN + ", from public records.",
   alternates: { canonical: "/ebitda-multiples" },
 };
 
@@ -38,7 +38,7 @@ export default async function EbitdaMultiples() {
     { q: "What is an EBITDA multiple?", a: "A business's sale price divided by its EBITDA (earnings before interest, taxes, depreciation and amortization). A company with $1 million of EBITDA that sells for $4.5 million sold for 4.5x." },
     { q: "What multiple do small businesses sell for?", a: `Most private businesses with under $500,000 of EBITDA sell for roughly ${x(SIZE[1][1])}–${x(SIZE[2][1])} EBITDA; size matters more than industry. Larger companies earn higher multiples: about ${x(SIZE[3][1])} at $1 million of EBITDA and ${x(SIZE[5][1])} at $5 million, before the industry adjustment.` },
     { q: "Which industries sell for the highest multiples?", a: `For a company with $1 million of EBITDA, the highest typical multiples are ${top}; the lowest are ${bottom}. Below about $500,000 of EBITDA most industries sell near the 3x floor.` },
-    { q: "Where do these numbers come from?", a: `Medians of SeeBITDA's estimated value ÷ estimated EBITDA for ${total.toLocaleString()} private companies in ${COVERAGE}. Estimates are built from public records (retirement-plan filings, PPP and SBA loans, federal registrations) and published sale multiples; see the methodology.` },
+    { q: "Where do these numbers come from?", a: `Medians of SeeBITDA's estimated value ÷ estimated EBITDA for ${total.toLocaleString()} private companies in ${COVERAGE_IN}. Estimates are built from public records (retirement-plan filings, PPP and SBA loans, federal registrations) and published sale multiples; see the methodology.` },
   ];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -56,7 +56,7 @@ export default async function EbitdaMultiples() {
       <main className="page">
         <h1>EBITDA multiples by industry</h1>
         <p className="lede">What private businesses are worth as a multiple of EBITDA, by industry and size: medians of our estimates for
-          {" "}{total.toLocaleString()} private companies in {COVERAGE}.</p>
+          {" "}{total.toLocaleString()} private companies in {COVERAGE_IN}.</p>
 
         <div className="section">
           <h2>Multiples by industry and size</h2>

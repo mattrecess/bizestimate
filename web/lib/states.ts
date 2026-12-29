@@ -24,10 +24,15 @@ export const isLaunched = (state?: string | null) => !!state && LAUNCHED.include
 export const stateName = (state?: string | null) => (state && STATE_NAMES[state.toUpperCase()]) || state || "";
 
 // "Oklahoma, Kansas and Arkansas": the launched states for site-wide wording (titles, descriptions, headings).
+// With more than 3 states it's "US" (all 50) or "12-state"; listing them all made 400-character headings and titles.
 export const COVERAGE: string = (() => {
   const names = LAUNCHED.map((c) => STATE_NAMES[c]);
+  if (names.length >= 50) return "US";
+  if (names.length > 3) return `${names.length}-state`;
   return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 })();
+// For "in ___": "in the US", "in 12 states", "in Oklahoma".
+export const COVERAGE_IN: string = LAUNCHED.length >= 50 ? "the US" : LAUNCHED.length > 3 ? `${LAUNCHED.length} states` : COVERAGE;
 
 // State landing pages (/oklahoma, /texas, /new-mexico): the state's name as a URL slug.
 export const stateSlug = (state: string) => (STATE_NAMES[state.toUpperCase()] || state).toLowerCase().replace(/[^a-z0-9]+/g, "-");

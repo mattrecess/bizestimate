@@ -1,5 +1,5 @@
 import { SITE_URL } from "@/lib/site";
-import { COVERAGE, LAUNCHED, stateName, stateSlug } from "@/lib/states";
+import { COVERAGE, COVERAGE_IN, LAUNCHED, stateName, stateSlug } from "@/lib/states";
 
 // A plain-text guide to the site for AI assistants and their crawlers (the llms.txt convention).
 export const dynamic = "force-static";
@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export function GET() {
   const body = `# SeeBITDA
 
-> SeeBITDA shows who owns private businesses in ${COVERAGE} and estimates each one's revenue, EBITDA
+> SeeBITDA shows who owns private businesses in ${COVERAGE_IN} and estimates each one's revenue, EBITDA
 > and business value, from public records. It covers about 275,000 companies.
 
 ## How to look up a company

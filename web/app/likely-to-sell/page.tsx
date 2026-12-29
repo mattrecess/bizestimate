@@ -36,7 +36,7 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
   return (
     <>
       <main className="page landing">
-        <h1>{COVERAGE} businesses likely to sell</h1>
+        <h1>Private businesses likely to sell soon</h1>
         <p className="lede">
           {count.toLocaleString()} businesses{ind ? ` in ${ind.label.toLowerCase()}` : ""}{city ? ` in ${city}` : ""} show
           several signs that an owner may be getting ready to sell: decades in business, the founder still running it, no
