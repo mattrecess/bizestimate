@@ -1,0 +1,29 @@
+name: Search Console check
+# Daily: search impressions vs the last 4 weeks, sitemap errors, sample pages indexed (tools/gsc_monitor.py).
+# A problem fails the run, and GitHub emails the repository owner. Totals only go to the gsc-logs branch.
+on:
+  schedule:
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install google-auth requests
+      - run: set -o pipefail; python tools/gsc_monitor.py 2>&1 | tee "$RUNNER_TEMP/gsc.log"
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_SITE: ${{ vars.GSC_SITE }}
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP" && mkdir logs && cd logs && git init -q -b gsc-logs
+          cp "$RUNNER_TEMP/gsc.log" gsc.log 2>/dev/null || echo none > gsc.log
+          git add gsc.log && git -c user.name=etl-bot -c user.email=etl-bot@users.noreply.github.com commit -qm log
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gsc-logs
