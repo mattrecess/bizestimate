@@ -24,4 +24,5 @@ linkedin paid   (LinkedIn links and company size via Google/Serper; Public recor
 people_search paid   (web search for CFOs and outside counsel; runs in the Public records workflow only)
 founded
 signals   (likely-to-sell score from the records above; runs after them)
+indexable   (which company pages go in the sitemaps; same test as web/lib/thin.ts; runs last)
 # osha  (needs a free DOL API key; the old bulk download site is retired)

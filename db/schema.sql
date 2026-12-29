@@ -402,3 +402,8 @@ alter table industry_overrides add column if not exists margin_scale jsonb;
 -- A chain or kiosk brand shown once on the map (etl/places_only.py collapse_mass_chains): its number of
 -- Oklahoma locations.
 alter table businesses add column if not exists chain_locations int;
+
+-- Search-engine indexable company pages (etl/indexable.py, the same test as web/lib/thin.ts), so sitemaps read a
+-- small partial index instead of re-testing millions of rows (a late sitemap block took 84 s, Dec 29).
+alter table businesses add column if not exists indexable boolean not null default false;
+create index if not exists businesses_indexable_id_idx on businesses (id) where indexable;
