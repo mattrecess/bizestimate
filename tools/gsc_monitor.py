@@ -2,7 +2,8 @@
 sample pages are indexed. Prints totals only (the log is public). Exits 1 on a problem, so GitHub emails the
 repository owner about the failed run.
 
-Needs GSC_SERVICE_ACCOUNT_JSON (a Google service account key added as a user on the Search Console property).
+Signs in as a Google service account that is a user on the Search Console property: keyless through GitHub's
+identity (Workload Identity Federation, set up by the workflow's auth step), or with a GSC_SERVICE_ACCOUNT_JSON key.
 GSC_SITE picks the property; by default it tries sc-domain:seebitda.com, then https://www.seebitda.com/."""
 import datetime as dt
 import json
@@ -11,6 +12,7 @@ import statistics
 import sys
 import urllib.parse
 
+import google.auth
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2 import service_account
 
@@ -22,12 +24,16 @@ DROP = 0.5        # alert when the last day is under half the 28-day median ...
 MIN_MEDIAN = 30   # ... and the median is big enough to mean something
 
 problems = []
+SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly"]
 key = os.environ.get("GSC_SERVICE_ACCOUNT_JSON", "").strip()
-if not key:
-    print("GSC_SERVICE_ACCOUNT_JSON is not set; see docs/search-console-monitoring.md")
-    sys.exit(1)
-creds = service_account.Credentials.from_service_account_info(json.loads(key),
-                                                              scopes=["https://www.googleapis.com/auth/webmasters.readonly"])
+if key:
+    creds = service_account.Credentials.from_service_account_info(json.loads(key), scopes=SCOPES)
+else:
+    try:
+        creds, _ = google.auth.default(scopes=SCOPES)   # keyless: the workflow's google-github-actions/auth step
+    except Exception as e:  # noqa: BLE001
+        print(f"No Google sign-in available ({type(e).__name__}); see docs/search-console-monitoring.md")
+        sys.exit(1)
 s = AuthorizedSession(creds)
 
 sites = [x for x in [os.environ.get("GSC_SITE", "").strip()] if x] or ["sc-domain:seebitda.com", "https://www.seebitda.com/"]
