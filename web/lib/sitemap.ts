@@ -4,7 +4,9 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 export function xml(body: string) {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${body}`, {
-    headers: { "Content-Type": "application/xml", "Cache-Control": "public, s-maxage=86400" },
+    // Vercel's CDN keeps it a day (it ignored s-maxage on these dynamic routes: every fetch was a MISS, Dec 29).
+    headers: { "Content-Type": "application/xml", "Cache-Control": "public, s-maxage=86400",
+      "Vercel-CDN-Cache-Control": "max-age=86400, stale-while-revalidate=86400" },
   });
 }
 
