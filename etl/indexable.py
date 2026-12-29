@@ -57,13 +57,16 @@ def mark(cur, state, launched):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", default="OK")
-    state = ap.parse_args().state.upper()
+    ap.add_argument("--from", dest="start", default="", help="with --state ALL: resume at this state code")
+    args = ap.parse_args()
+    state = args.state.upper()
     launched = json.load(open(os.path.join(ROOT, "web", "lib", "launched-states.json")))
     with psycopg.connect(database_url(), autocommit=True) as conn, conn.cursor() as cur:
         cur.execute("set statement_timeout = '60min'")
         if state == "ALL":
             cur.execute("select distinct state from businesses where state is not null")
             for (st,) in sorted(cur.fetchall()):
-                mark(cur, st, launched)
+                if st >= args.start.upper():
+                    mark(cur, st, launched)
         else:
             mark(cur, state, launched)
