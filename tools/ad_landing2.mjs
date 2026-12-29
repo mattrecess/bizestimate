@@ -1,11 +1,10 @@
 const { chromium } = await import("playwright");
 const br = await chromium.launch(); const pg = await br.newPage();
 const all = []; pg.on("request", (r) => all.push(r.url()));
+pg.on("console", (m) => { if (/Analytics|vercel/i.test(m.text())) console.log("console:", m.text().slice(0, 200)); });
 await pg.goto("https://www.seebitda.com/likely-to-sell?utm_source=google", { waitUntil: "networkidle" });
-console.log("h1:", await pg.evaluate(() => document.querySelector("h1")?.innerText));
-console.log("title:", (await pg.title()).slice(0, 120));
-console.log("insights script tags:", await pg.evaluate(() => [...document.scripts].map((s) => s.src).filter((s) => /insights|vercel/.test(s)).join(", ") || "none"));
-console.log("insights requests:", all.filter((u) => /insights|vitals|vercel-scripts/.test(u)).map((u) => u.split("?")[0]).join(", ") || "none");
-const h = await (await fetch("https://www.seebitda.com/")).text();
-console.log("home title:", (h.match(/<title>([^<]+)/) || [])[1]);
+await pg.waitForTimeout(4000);
+console.log("non-_next scripts:", await pg.evaluate(() => [...document.scripts].map((s) => s.src).filter((s) => s && !s.includes("/_next/")).join(" | ")));
+console.log("window.va:", await pg.evaluate(() => typeof window.va), "vam:", await pg.evaluate(() => window.vam));
+console.log("same-site non-asset requests:", [...new Set(all.filter((u) => u.startsWith("https://www.seebitda.com") && !u.includes("/_next/static")).map((u) => u.split("?")[0].replace("https://www.seebitda.com", "")))].join(" | "));
 await br.close();
