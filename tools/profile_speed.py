@@ -5,7 +5,8 @@ import time
 
 import psycopg
 
-conn = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
+url = os.environ["DATABASE_URL"].strip().strip('"').replace("[", "").replace("]", "")
+conn = psycopg.connect(url, autocommit=True, connect_timeout=60)
 cur = conn.cursor()
 cur.execute("set statement_timeout = '60s'")
 for t in ["business_lenders", "business_sources", "headcounts", "transactions", "business_comps", "ppp_loans", "businesses"]:
