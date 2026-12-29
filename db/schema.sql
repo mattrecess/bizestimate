@@ -412,3 +412,6 @@ create index if not exists businesses_indexable_id_idx on businesses (id) where 
 -- Crawlers fetching thousands of these at once had a dozen state-wide scans running together (Dec 29).
 create index if not exists businesses_state_sell_idx on businesses (state, sell_score desc, est_revenue_mid desc nulls last) where sell_score >= 40;
 create index if not exists businesses_state_rev_idx on businesses (state, est_revenue_mid desc nulls last);
+-- notPublic / notPublicId (web/lib/queries.ts) read this set on every list, map and industry page; without it each
+-- query scanned all of business_sources (dozens at once when crawlers came, Dec 29).
+create index if not exists business_sources_public_idx on business_sources (biz_key) where source in ('sec', 'public_listed');
