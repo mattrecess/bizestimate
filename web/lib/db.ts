@@ -38,6 +38,9 @@ export async function capped<T>(ms: number, run: (q: Sql) => PromiseLike<Iterabl
   try {
     return await sql.begin(async (tx) => {
       await tx`set local statement_timeout = ${sql.unsafe(String(Math.round(ms)))}`;
+      // If this server instance is stopped mid-transaction, the database ends the abandoned session itself after
+      // 10 s. Otherwise the pooler keeps holding it: 27 such sessions blocked every new query on Dec 29.
+      await tx`set local idle_in_transaction_session_timeout = 10000`;
       return [...await run(tx as unknown as Sql)];
     }) as T[];
   } catch {

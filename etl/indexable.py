@@ -16,6 +16,8 @@ from load import ROOT, database_url
 SPECIFIC = ["website_offering", "website_profile", "founded", "fmcsa", "sba_loans", "contracts"]
 RECORD = SPECIFIC + ["form5500_people", "sba", "irs990", "benefits_insurance", "fdic", "ncua", "sec", "state_filing"]
 BIG = 5_000_000
+BATCH = 20_000   # ids per update
+PAUSE = 0.5      # seconds between updates
 
 RULE = """(not b.is_individual and coalesce(b.est_method, '') <> 'branch' and (
   coalesce(b.owner_name, '') <> '' or (
@@ -32,11 +34,21 @@ def mark(cur, state, launched):
         cur.execute("update businesses set indexable = false where state = %s and indexable", (state,))
         print(f"indexable: {state} not launched; cleared {cur.rowcount:,}", flush=True)
         return
-    cur.execute(f"""update businesses b set indexable = r.v from (
-                      select b.id, {RULE} as v from businesses b where b.state = %(st)s) r
-                    where b.id = r.id and b.indexable is distinct from r.v""",
-                dict(st=state, specific=SPECIFIC, record=RECORD, big=BIG))
-    changed = cur.rowcount
+    # In batches of BATCH ids with a pause between, so the site keeps its share of the database: one statement
+    # per state rewrote up to 600,000 rows at once and slowed every page (Dec 29).
+    cur.execute("select min(id), max(id) from businesses where state = %s", (state,))
+    lo, hi = cur.fetchone()
+    changed = 0
+    start = lo or 0
+    while lo is not None and start <= hi:
+        cur.execute(f"""update businesses b set indexable = r.v from (
+                          select b.id, {RULE} as v from businesses b
+                          where b.state = %(st)s and b.id >= %(a)s and b.id < %(z)s) r
+                        where b.id = r.id and b.indexable is distinct from r.v""",
+                    dict(st=state, a=start, z=start + BATCH, specific=SPECIFIC, record=RECORD, big=BIG))
+        changed += cur.rowcount
+        start += BATCH
+        time.sleep(PAUSE)
     cur.execute("select count(*) filter (where indexable), count(*) from businesses where state = %s", (state,))
     yes, n = cur.fetchone()
     print(f"indexable: {state} {yes:,} of {n:,} pages ({changed:,} changed, {time.time() - t:.0f} s)", flush=True)
