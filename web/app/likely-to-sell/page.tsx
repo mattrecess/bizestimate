@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import { unstable_cache } from "next/cache";
 import { sql } from "@/lib/db";
 import { money } from "@/lib/format";
 import { INDUSTRIES } from "@/lib/industries";
@@ -19,20 +20,27 @@ const REVENUE = [["", "Any revenue"], ["1000000", "$1M+"], ["2000000", "$2M+"], 
 type Row = { id: string; name: string; city: string; industry: string; est_revenue_mid: string | null; value: string | null;
   sell_score: number; sell_signals: string[] | null; owner_name: string | null };
 
+// Cached a day per filter set, so ad visitors (whose URLs carry utm/gclid tags) don't wait on a cold query.
+const sellers = unstable_cache(async (industry: string, city: string, min: number): Promise<[Row[], number]> => {
+  const ind = industry ? INDUSTRIES.find((i) => i.label === industry) ?? null : null;
+  const where = sql`${launchedSql} and not is_individual and coalesce(est_method, '') <> 'branch' and sell_score >= ${MIN_SCORE} and ${notPublic}
+    ${ind ? sql`and (${industryMatch(ind.naics)})` : sql``}
+    ${city ? sql`and lower(city) = ${city}` : sql``}
+    ${min ? sql`and est_revenue_mid >= ${min}` : sql``}`;
+  const [rows, [{ count }]] = await Promise.all([
+    sql<Row[]>`select id, name, city, industry, est_revenue_mid, ${valueSql} as value, sell_score, sell_signals, owner_name
+      from businesses where ${where} order by sell_score desc, est_revenue_mid desc nulls last, id limit 100`,
+    sql<{ count: number }[]>`select count(*)::int as count from businesses where ${where}`,
+  ]);
+  return [rows.map((r) => ({ ...r })), count];
+}, ["likely-to-sell-v1"], { revalidate: 86400 });
+
 export default async function LikelyToSell({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const p = await searchParams;
   const ind = p.industry ? industryBySlug(p.industry) : null;
   const city = (p.city ?? "").trim();
   const min = Number(p.min) || 0;
-  const where = sql`${launchedSql} and not is_individual and coalesce(est_method, '') <> 'branch' and sell_score >= ${MIN_SCORE} and ${notPublic}
-    ${ind ? sql`and (${industryMatch(ind.naics)})` : sql``}
-    ${city ? sql`and lower(city) = ${city.toLowerCase()}` : sql``}
-    ${min ? sql`and est_revenue_mid >= ${min}` : sql``}`;
-  const [rows, [{ count }]] = await Promise.all([
-    sql<Row[]>`select id, name, city, industry, est_revenue_mid, ${valueSql} as value, sell_score, sell_signals, owner_name
-      from businesses where ${where} order by sell_score desc, est_revenue_mid desc nulls last, id limit 100`.catch(() => [] as Row[]),
-    sql<{ count: number }[]>`select count(*)::int as count from businesses where ${where}`.catch(() => [{ count: 0 }]),
-  ]);
+  const [rows, count] = await sellers(ind?.label ?? "", city.toLowerCase(), min).catch((): [Row[], number] => [[], 0]);
   return (
     <>
       <main className="page landing">
