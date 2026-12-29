@@ -60,6 +60,11 @@ NEGATIVES = ["job", "jobs", "career", "careers", "salary", "internship", "hiring
              "loan", "loans", "craigslist", "bizbuysell", "franchise", "zillow", "real estate", "house", "home value",
              "car", "excel template", "dcf"]
 
+# Searches for business listings (BizBuySell/LoopNet territory): we have no listings, so these clicks don't convert.
+NEG_EXACT = ["business for sale", "businesses for sale", "buy business", "buy a business", "business for sale near me",
+             "businesses for sale near me", "buy business near me"]
+NEG_PHRASE = ["near me", "by owner", "in usa", "listings", "loopnet"]
+
 def check():
     for g in GROUPS:
         assert 3 <= len(g["h"]) <= 15 and 2 <= len(g["d"]) <= 4, g["name"]
@@ -118,6 +123,10 @@ def addon(campaign="Campaign #1"):
         rows.append(ad)
     for n in NEGATIVES:
         rows.append({"Campaign": campaign, "Keyword": n, "Criterion Type": "Campaign Negative Broad"})
+    for n in NEG_EXACT:
+        rows.append({"Campaign": campaign, "Keyword": n, "Criterion Type": "Campaign Negative Exact"})
+    for n in NEG_PHRASE:
+        rows.append({"Campaign": campaign, "Keyword": n, "Criterion Type": "Campaign Negative Phrase"})
     with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
