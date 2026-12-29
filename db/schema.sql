@@ -223,6 +223,7 @@ create table if not exists business_lenders (
   amount      numeric
 );
 create index if not exists business_lenders_key_idx on business_lenders (lender_key, business_id);
+create index if not exists business_lenders_business_idx on business_lenders (business_id);   -- company page bank lookup
 
 -- Owners entered by hand in /admin: shown publicly and always win over found ones (enrich.apply_owners).
 create table if not exists known_owners (
