@@ -17,7 +17,7 @@ for t in ["business_lenders", "business_sources", "headcounts", "transactions", 
 
 ids = []
 for st in ["TX", "NY", "CA", "OK", "FL"]:
-    cur.execute("select id from businesses where state = %s and indexable and id % 997 = 3 limit 2", (st,))
+    cur.execute("select id from businesses where state = %s and indexable and id %% 997 = 3 limit 2", (st,))
     ids += [r[0] for r in cur.fetchall()]
 
 Q = {
