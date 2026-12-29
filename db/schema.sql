@@ -407,3 +407,8 @@ alter table businesses add column if not exists chain_locations int;
 -- small partial index instead of re-testing millions of rows (a late sitemap block took 84 s, Dec 29).
 alter table businesses add column if not exists indexable boolean not null default false;
 create index if not exists businesses_indexable_id_idx on businesses (id) where indexable;
+
+-- Industry and industry-in-city pages (web/lib/landing.ts) per state: likely sellers and largest companies.
+-- Crawlers fetching thousands of these at once had a dozen state-wide scans running together (Dec 29).
+create index if not exists businesses_state_sell_idx on businesses (state, sell_score desc, est_revenue_mid desc nulls last) where sell_score >= 40;
+create index if not exists businesses_state_rev_idx on businesses (state, est_revenue_mid desc nulls last);
