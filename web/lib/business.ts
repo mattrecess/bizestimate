@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { capped, sql } from "./db";
 import { industryMatch, publicAddress } from "./queries";
 import { matchIndustry } from "./industries";
@@ -28,7 +29,9 @@ export type Loan = {
 
 export type Headcount = { year: number; employees: number };
 
-export async function getBusinessRow(id: string): Promise<Business | null> {
+// Once per request: the page and its title/description both need the row (React's cache shares it).
+export const getBusinessRow = cache(getBusinessRowUncached);
+async function getBusinessRowUncached(id: string): Promise<Business | null> {
   if (!/^\d+$/.test(id)) return null;
   const [biz] = await sql<Business[]>`
     select b.id, b.name, ${publicAddress}, b.city, b.state, b.zip, b.county, b.naics, b.industry,
@@ -68,8 +71,8 @@ export async function getBusinessRow(id: string): Promise<Business | null> {
 }
 
 // Everything a profile shows. After the business row, the rest load side by side.
-export async function getProfile(id: string) {
-  const biz = await getBusinessRow(id);
+export async function getProfile(id: string, row?: Business | null) {
+  const biz = row === undefined ? await getBusinessRow(id) : row;
   if (!biz) return null;
   const [core, related] = await Promise.all([coreParts(id), relatedParts(biz)]);
   return { ...biz, ...core, ...related };
@@ -114,21 +117,23 @@ async function getProspects(b: Business): Promise<{ market: string; items: Prosp
                           where x.id = ${b.id} and s.source = 'website_offering'`.catch(() => []);
   const markets: string[] = Array.isArray(row?.markets) ? row.markets : [];
   const lat = b.lat == null ? null : Number(b.lat), lon = b.lon == null ? null : Number(b.lon);
-  const out: { market: string; items: Prospect[] }[] = [];
-  const seen = new Set<string>();
+  // Up to 4 markets, looked up side by side (they were one after another).
+  const picked: { label: string; naics: string[] }[] = [];
   for (const market of markets.slice(0, 6)) {
     const m = matchIndustry(market);
-    if (!m || seen.has(m.industry.label) || b.naics && m.industry.naics.some((c) => b.naics!.startsWith(c))) continue;
-    seen.add(m.industry.label);
+    if (!m || picked.some((x) => x.label === m.industry.label) || b.naics && m.industry.naics.some((c) => b.naics!.startsWith(c))) continue;
+    picked.push({ label: m.industry.label, naics: m.industry.naics });
+  }
+  const results = await Promise.all(picked.map(async (m) => {
     const near = lat == null ? sql`city = ${b.city}` : sql`lat between ${lat - 0.9} and ${lat + 0.9} and lon between ${lon! - 1.1} and ${lon! + 1.1}`;
     const items = await capped(QUICK, (q) => q<Prospect[]>`
       select id, name, city, industry, est_revenue_mid,
              ${lat == null ? sql`null::float8` : sql`round((69.0 * sqrt(power(lat - ${lat}, 2) + power((lon - ${lon}) * cos(radians(${lat})), 2)))::numeric, 0)::float8`} as miles
-      from businesses where (${industryMatch(m.industry.naics)}) and ${near} and not is_individual and coalesce(est_method, '') <> 'branch'
+      from businesses where (${industryMatch(m.naics)}) and ${near} and not is_individual and coalesce(est_method, '') <> 'branch'
       order by est_revenue_mid desc nulls last limit 5`, [] as Prospect[]);
-    if (items.length) out.push({ market: m.industry.label, items });
-    if (out.length >= 4) break;
-  }
+    return { market: m.label, items };
+  }));
+  const out = results.filter((r) => r.items.length).slice(0, 4);
   return out;
 }
 

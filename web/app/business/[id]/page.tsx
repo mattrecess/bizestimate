@@ -56,7 +56,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function BusinessPage({ params }: { params: Promise<{ id: string }> }) {
-  const b = await getProfile((await params).id);
+  const id = (await params).id;
+  const row = await getBusinessRow(id);   // shared with generateMetadata
+  if (!row) notFound();
+  // The profile's lookups and the breadcrumbs' market pages load side by side.
+  const [b, crumbs] = await Promise.all([getProfile(id, row), isLaunched(row.state) ? breadcrumbs(row) : Promise.resolve([])]);
   if (!b) notFound();
   const facts = businessFacts(b);
   const filing = (b.sources ?? []).find((s) => s.source === "state_filing")?.data;
@@ -66,7 +70,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
       .filter((p) => p.officer && p.name !== b.owner_name).slice(0, 3).map((p) => ({ "@type": "Person", name: p.name, jobTitle: p.role })),
   ];
   const checked = (b.sources ?? []).map((s) => s.updated_at ?? "").sort().pop() || null;
-  const crumbs = isLaunched(b.state) ? await breadcrumbs(b) : [];
   // Structured data: the business (with its owner) and the questions this page answers.
   const ld = [{
     "@context": "https://schema.org", "@type": "LocalBusiness", name: facts.name, url: `${SITE_URL}/business/${b.id}`,
