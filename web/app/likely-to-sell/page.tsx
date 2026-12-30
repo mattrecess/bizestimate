@@ -68,7 +68,7 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
         {signIn && (
           <div className="signup-band">
             <div>
-              <b>Free account:</b> see the full list, keep companies on your radar, and run 5 owner searches a month.
+              <b>Free account:</b> see the top 100 for any industry or city, keep companies on your radar, and run 5 owner searches a month.
             </div>
             <a className="btn signin-google" href={signIn}><GoogleG /> Continue with Google</a>
           </div>
