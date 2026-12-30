@@ -30,7 +30,7 @@ export default async function Pro() {
       <main className="page pro-page">
         <h1>SeeBITDA Pro</h1>
         <p className="pro-lede">For buyers, brokers, bankers and advisors who work with {COVERAGE} private companies.</p>
-        <div className="pro-price"><b>$99</b>/month <span className="muted">· cancel anytime</span></div>
+        <div className="pro-price"><b>$99</b>/month <span className="muted">· or $990/year (2 months free) · cancel anytime</span></div>
         {pro ? <p><b>You&apos;re on Pro.</b> <Link href="/account">Your account</Link></p>
           : <ProButtons signedIn={!!user} pro={false} hasBilling={false} />}
         <div className="pro-grid">
@@ -38,8 +38,8 @@ export default async function Pro() {
         </div>
         <div className="section">
           <h2>Good to know</h2>
-          <p>Billed monthly through Stripe. Cancel anytime from your account; Pro stays on until the end of the month
-            you&apos;ve paid for. Revenue, EBITDA and value figures are estimates, not reported financials
+          <p>Billed monthly or yearly through Stripe. Cancel anytime from your account; Pro stays on until the end of the
+            period you&apos;ve paid for. Revenue, EBITDA and value figures are estimates, not reported financials
             (<Link href="/methodology">how estimates work</Link>). Owner phone numbers are for one-to-one business
             outreach only (<Link href="/terms">terms</Link>).</p>
         </div>

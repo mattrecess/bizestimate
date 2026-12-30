@@ -10,7 +10,10 @@ import { SITE_URL as SITE } from "./site";
 // The plan column on users is what the rest of the site reads; webhooks keep it in step with Stripe.
 
 export const PRO_PRICE_CENTS = 9900;
+export const PRO_ANNUAL_CENTS = 99000;   // $990/year: two months free
+export type Billing = "monthly" | "annual";
 const LOOKUP_KEY = "seebitda_pro_monthly";
+const ANNUAL_LOOKUP_KEY = "seebitda_pro_annual";
 
 const clean = (v?: string) => (v ?? "").trim().replace(/^["']|["']$/g, "").trim();
 // Every environment variable whose name mentions Stripe (names are matched loosely, so a stray space or
@@ -77,7 +80,8 @@ async function setCfg(k: string, v: string) {
     on conflict (key) do update set value = excluded.value, updated_at = now()`;
 }
 
-export async function proPriceId(): Promise<string> {
+export async function proPriceId(billing: Billing = "monthly"): Promise<string> {
+  if (billing === "annual") return annualPriceId();
   if (process.env.STRIPE_PRICE_ID) return process.env.STRIPE_PRICE_ID;
   const saved = await getCfg("price_id");
   if (saved) return saved;
@@ -91,6 +95,22 @@ export async function proPriceId(): Promise<string> {
     id = price.id;
   }
   await setCfg("price_id", id);
+  return id;
+}
+
+// The yearly price, on the same Pro product as the monthly one (made on first use, like the monthly price).
+async function annualPriceId(): Promise<string> {
+  const saved = await getCfg("annual_price_id");
+  if (saved) return saved;
+  const found = await stripe<{ data: { id: string }[] }>("GET", "prices", { "lookup_keys[]": ANNUAL_LOOKUP_KEY, active: true });
+  let id = found.data[0]?.id;
+  if (!id) {
+    const monthly = await stripe<{ product: string }>("GET", `prices/${await proPriceId("monthly")}`);
+    const price = await stripe<{ id: string }>("POST", "prices", { product: monthly.product, currency: "usd", unit_amount: PRO_ANNUAL_CENTS,
+      "recurring[interval]": "year", lookup_key: ANNUAL_LOOKUP_KEY, nickname: "Pro annual" });
+    id = price.id;
+  }
+  await setCfg("annual_price_id", id);
   return id;
 }
 

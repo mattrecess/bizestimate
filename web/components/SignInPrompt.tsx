@@ -24,7 +24,7 @@ export default function SignInPrompt() {
   // Back to the table after signing in, when that's what they asked for.
   const next = (() => {
     const u = new URL(window.location.href);
-    if (pending.upgrade) return "/account?upgrade=1";
+    if (pending.upgrade) return `/account?upgrade=${pending.upgrade === "annual" ? "annual" : "1"}`;
     if (pending.table) u.searchParams.set("layout", "table");
     return u.pathname + u.search;
   })();

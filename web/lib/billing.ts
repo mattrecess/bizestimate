@@ -3,12 +3,12 @@ import { askSignIn } from "./saved";
 
 // Client side of the Pro checkout: signs the visitor in first, then sends them to Stripe.
 // Returns "not-configured" until Stripe is set up (the caller then offers "Notify me").
-export async function startCheckout(): Promise<"ok" | "not-configured" | string> {
+export async function startCheckout(billing: "monthly" | "annual" = "monthly"): Promise<"ok" | "not-configured" | string> {
   const next = window.location.pathname + window.location.search;
   const r = await fetch("/api/stripe/checkout", { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ next }) }).catch(() => null);
+    body: JSON.stringify({ next, billing }) }).catch(() => null);
   if (!r) return "Couldn't reach the server. Please try again.";
-  if (r.status === 401) { askSignIn({ upgrade: true }); return "ok"; }
+  if (r.status === 401) { askSignIn({ upgrade: billing === "annual" ? "annual" : true }); return "ok"; }
   const j = await r.json().catch(() => ({})) as { url?: string; notConfigured?: boolean; error?: string };
   if (j.notConfigured) return "not-configured";
   if (j.url) { window.location.href = j.url; return "ok"; }

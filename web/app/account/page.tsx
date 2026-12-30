@@ -13,7 +13,7 @@ export const metadata = { title: "Your account | SeeBITDA", robots: { index: fal
 export default async function Account({ searchParams }: { searchParams: Promise<{ welcome?: string; upgrade?: string }> }) {
   const sp = await searchParams;
   const user = await currentUser();
-  if (!user) redirect(`/api/auth/google?next=${encodeURIComponent("/account" + (sp.upgrade ? "?upgrade=1" : ""))}`);
+  if (!user) redirect(`/api/auth/google?next=${encodeURIComponent("/account" + (sp.upgrade ? `?upgrade=${sp.upgrade === "annual" ? "annual" : "1"}` : ""))}`);
   await billingTables();
   const [b] = await sql<{ stripe_customer_id: string | null; subscription_status: string | null; renews: string | null }[]>`
     select stripe_customer_id, subscription_status, to_char(plan_renews_at, 'FMMonth FMDD, YYYY') as renews
@@ -34,7 +34,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
             {pro && b?.renews && status !== "canceled" && <span className="muted"> · renews {b.renews}</span>}</p>
           {!pro && <p>Free accounts get contact info for 5 companies and 5 owner searches a month, and the first 3 rows of tables.
             {" "}<Link href="/pro">See what Pro adds</Link>.</p>}
-          {!isUnlimited(user.plan) && <ProButtons signedIn pro={pro} hasBilling={!!b?.stripe_customer_id} autoStart={!!sp.upgrade} />}
+          {!isUnlimited(user.plan) && <ProButtons signedIn pro={pro} hasBilling={!!b?.stripe_customer_id} autoStart={sp.upgrade === "annual" ? "annual" : !!sp.upgrade} />}
         </div>
         <div className="section">
           <p><Link href="/radar">My Radar</Link> · <Link href="/terms">Terms</Link></p>

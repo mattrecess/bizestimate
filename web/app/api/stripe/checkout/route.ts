@@ -3,17 +3,19 @@ import { currentUser, safeNext } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { isPro } from "@/lib/plan";
 import { SITE_URL } from "@/lib/site";
-import { billingTables, ensureWebhook, proPriceId, stripe, stripeConfigured } from "@/lib/stripe";
+import { billingTables, ensureWebhook, proPriceId, stripe, stripeConfigured, type Billing } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
-// Starts Stripe Checkout for Pro ($99/month) and returns its URL. 401 when signed out (the page asks
+// Starts Stripe Checkout for Pro ($99/month, or $990/year with {billing: "annual"}) and returns its URL. 401 when signed out (the page asks
 // the visitor to sign in first); {notConfigured} until STRIPE_SECRET_KEY is set in Vercel.
 export async function POST(req: NextRequest) {
   if (!stripeConfigured()) return NextResponse.json({ notConfigured: true }, { status: 503 });
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  const back = safeNext((await req.json().catch(() => ({})) as { next?: string }).next ?? "/");
+  const body = await req.json().catch(() => ({})) as { next?: string; billing?: string };
+  const back = safeNext(body.next ?? "/");
+  const billing: Billing = body.billing === "annual" ? "annual" : "monthly";
   if (isPro(user.plan)) return NextResponse.json({ url: `${SITE_URL}/account` });
   try {
     await billingTables();
@@ -33,10 +35,11 @@ export async function POST(req: NextRequest) {
       mode: "subscription",
       customer,
       client_reference_id: user.id,
-      "line_items[0][price]": await proPriceId(),
+      "line_items[0][price]": await proPriceId(billing),
       "line_items[0][quantity]": 1,
       "subscription_data[metadata][user_id]": user.id,
       "metadata[user_id]": user.id,
+      "metadata[billing]": billing,
       allow_promotion_codes: true,
       billing_address_collection: "auto",
       success_url: `${SITE_URL}/api/stripe/return?session_id={CHECKOUT_SESSION_ID}`,
