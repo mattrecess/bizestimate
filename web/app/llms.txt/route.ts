@@ -1,3 +1,4 @@
+import { GUIDES } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 import { COVERAGE, COVERAGE_IN, LAUNCHED, stateName, stateSlug } from "@/lib/states";
 
@@ -27,6 +28,7 @@ ${LAUNCHED.map((st) => `- [${stateName(st)} industries](${SITE_URL}/${stateSlug(
 - [Businesses likely to sell](${SITE_URL}/likely-to-sell): companies with signs of an upcoming sale (decades in business, founder still in charge, no successor)
 - [What's my business worth?](${SITE_URL}/value-my-business): free calculator: business value from revenue, EBITDA and industry
 - [Private Business Index](${SITE_URL}/research): the US private economy by state and industry, updated daily
+${GUIDES.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.description}`).join("\n")}
 - [Recent deals](${SITE_URL}/deals): acquisitions and investments in ${COVERAGE} businesses
 - [SeeBITDA Pro](${SITE_URL}/pro): $99/month: full tables, owner contact info, unlimited owner searches, Excel export
 - [EBITDA multiples by industry](${SITE_URL}/ebitda-multiples): median sale multiples of private companies by industry and size

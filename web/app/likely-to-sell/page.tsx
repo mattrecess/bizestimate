@@ -122,6 +122,8 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
             on the team after 25 years, and a headcount down 20% or more on recent retirement-plan filings. Points come off
             for family already in the business and for a recent sale or investment. Businesses scoring {MIN_SCORE}+ are listed.
             Founding years come from public records and the company&apos;s own website; see the <Link href="/methodology">methodology</Link>.</p>
+          <p>Guides: <Link href="/guides/find-off-market-businesses">how to find off-market businesses to buy</Link> ·{" "}
+            <Link href="/guides/industries-likely-to-sell">which industries have the most likely sellers</Link></p>
         </div>
       </main>
       <Footer />

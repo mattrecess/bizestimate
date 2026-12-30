@@ -924,3 +924,9 @@ tr.ref-own td { background: #eef4ff; }
 .signup-more { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .sell-name { display: inline-flex; align-items: center; gap: 8px; }
 .sell-name .radar-pin { margin: 0; width: 28px; height: 28px; }
+
+/* Guides (app/guides) */
+.guide { max-width: 760px; }
+.guide .guide-date { margin-top: -6px; }
+.guide .section p, .guide .section li { line-height: 1.65; }
+.guide .section li { margin: 6px 0; }
