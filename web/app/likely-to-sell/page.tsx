@@ -7,6 +7,9 @@ import { INDUSTRIES } from "@/lib/industries";
 import { industryBySlug, slug } from "@/lib/landing";
 import { industryMatch, launchedSql, notPublic, valueSql } from "@/lib/queries";
 import { COVERAGE, LAUNCHED } from "@/lib/states";
+import { authConfigured, currentUser } from "@/lib/auth";
+import RadarButton from "@/components/RadarButton";
+import { GoogleG } from "@/components/AccountMenu";
 
 export const metadata = {
   title: `${COVERAGE} businesses likely to sell | SeeBITDA`,
@@ -15,6 +18,7 @@ export const metadata = {
 };
 
 const MIN_SCORE = 40;
+const FREE_ROWS = 25;   // signed-out visitors see this many; a free account shows the rest
 const REVENUE = [["", "Any revenue"], ["1000000", "$1M+"], ["2000000", "$2M+"], ["5000000", "$5M+"], ["10000000", "$10M+"], ["25000000", "$25M+"]];
 
 type Row = { id: string; name: string; city: string; industry: string; est_revenue_mid: string | null; value: string | null;
@@ -40,7 +44,18 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
   const ind = p.industry ? industryBySlug(p.industry) : null;
   const city = (p.city ?? "").trim();
   const min = Number(p.min) || 0;
-  const [rows, count] = await sellers(ind?.label ?? "", city.toLowerCase(), min).catch((): [Row[], number] => [[], 0]);
+  const [[rows, count], user] = await Promise.all([
+    sellers(ind?.label ?? "", city.toLowerCase(), min).catch((): [Row[], number] => [[], 0]),
+    currentUser().catch(() => null),
+  ]);
+  // Back to this same list after signing in (filters kept; ad tracking tags dropped).
+  const here = "/likely-to-sell" + (() => {
+    const q = new URLSearchParams();
+    for (const k of ["industry", "city", "min"]) if (p[k]) q.set(k, p[k]!);
+    return q.size ? `?${q}` : "";
+  })();
+  const signIn = authConfigured() && !user ? `/api/auth/google?next=${encodeURIComponent(here)}` : null;
+  const shown = signIn ? rows.slice(0, FREE_ROWS) : rows;
   return (
     <>
       <main className="page landing">
@@ -50,6 +65,14 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
           several signs that an owner may be getting ready to sell: decades in business, the founder still running it, no
           family successor, or a shrinking workforce. Signals, not certainties: a good list to start conversations from.
         </p>
+        {signIn && (
+          <div className="signup-band">
+            <div>
+              <b>Free account:</b> see the full list, keep companies on your radar, and run 5 owner searches a month.
+            </div>
+            <a className="btn signin-google" href={signIn}><GoogleG /> Continue with Google</a>
+          </div>
+        )}
         <form className="sell-filters" method="get">
           <select name="industry" defaultValue={p.industry ?? ""} aria-label="Industry">
             <option value="">All industries</option>
@@ -66,10 +89,11 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
             <table className="sell-table">
               <thead><tr><th>Business</th><th className="num">Est. revenue</th><th className="num hide-sm">Est. value</th><th className="num">Score</th></tr></thead>
               <tbody>
-                {rows.map((r) => (
+                {shown.map((r) => (
                   <tr key={r.id}>
                     <td>
-                      <Link href={`/business/${r.id}`}><b>{r.name}</b></Link>
+                      <span className="sell-name"><Link href={`/business/${r.id}`}><b>{r.name}</b></Link>
+                        <RadarButton id={r.id} name={r.name} city={r.city} compact /></span>
                       <div className="disclaimer" style={{ margin: 0 }}>{[r.city, r.industry, r.owner_name && `Owner: ${r.owner_name}`].filter(Boolean).join(" · ")}</div>
                       {r.sell_signals?.length ? <ul className="signals">{r.sell_signals.map((s) => <li key={s}>{s}</li>)}</ul> : null}
                     </td>
@@ -81,7 +105,16 @@ export default async function LikelyToSell({ searchParams }: { searchParams: Pro
               </tbody>
             </table>
           )}
-          {count > rows.length && <p className="disclaimer">Showing the top {rows.length} of {count.toLocaleString()}. Narrow by industry, city or revenue to see more.</p>}
+          {signIn && rows.length > shown.length && (
+            <div className="signup-band signup-more">
+              <div>
+                <b>{(count - shown.length).toLocaleString()} more businesses</b> match this list. Sign in free to see the
+                next {rows.length - shown.length}, with owners, estimated value and sale signals for each.
+              </div>
+              <a className="btn signin-google" href={signIn}><GoogleG /> See them free</a>
+            </div>
+          )}
+          {!signIn && count > rows.length && <p className="disclaimer">Showing the top {rows.length} of {count.toLocaleString()}. Narrow by industry, city or revenue to see more.</p>}
         </div>
         <div className="section">
           <h2>How the score works</h2>
