@@ -24,6 +24,8 @@ UA = {"User-Agent": "SeeBITDA open-data loader"}
 SOURCES = {
     "WI": dict(url="https://web.s3.wisc.edu/parcels/v12_parcels/V12.0.0_Wisconsin_Parcels_2026_10.3_Uncompressed.zip",
                roll="2026", label="Wisconsin statewide parcel map (2026)"),
+    "NJ": dict(url="https://geoapps.nj.gov/njgin/parcel/MOD4_Statewide.gdb.zip",
+               roll="2026", label="New Jersey property tax list (MOD-IV); assessed values can be below market value"),
     "MT": dict(url="https://ftpgeoinfo.msl.mt.gov/Data/Spatial/MSDI/Cadastral/Parcels/Statewide/MTParcels_GDB.zip",
                roll="2026-12", label="Montana Department of Revenue cadastral data (Dec 2026)"),
 }
@@ -111,7 +113,42 @@ def rows_mt(gdb):
                    owner=r.get("OwnerName"))
 
 
-READERS = {"WI": rows_wi, "MT": rows_mt}
+def place(s):
+    """Town or county name for matching: 'WOODBRIDGE TWP' / 'Woodbridge Township' -> 'WOODBRIDGE'."""
+    s = re.sub(r"[^A-Z ]", " ", (s or "").upper())
+    s = re.sub(r"\b(TOWNSHIP|TWP|CITY|BOROUGH|BORO|BORUGH|TOWN|VILLAGE|VILL|COUNTY|OF|THE)\b", " ", s)
+    return " ".join(s.split())
+
+
+def rows_nj(gdb):
+    import pyogrio
+    layer, cols = find_layer(gdb, {"PROP_CLASS"})
+    print(f"  NJ layer {layer} fields: {', '.join(sorted(cols))[:900]}", flush=True)
+    pick = lambda *names: next((n for n in names if n in cols), None)
+    loc, mun, cty = pick("PROP_LOC", "PROPERTY_LOCATION"), pick("MUN_NAME", "MUNICIPALITY"), pick("COUNTY", "COUNTY_NAME")
+    use = [c for c in [loc, mun, cty, "PROP_CLASS", "PAMS_PIN", "LAND_VAL", "IMPRVT_VAL", "NET_VALUE", "YR_CONSTR", "CALC_ACRE",
+                       "OWNER_NAME"] if c and c in cols]
+    df = _Rows(gdb, layer, use)
+    print(f"  NJ: {len(df):,} parcels", flush=True)
+    for r in df.dicts():
+        pc = str(r.get("PROP_CLASS") or "").strip().upper()
+        if pc not in ("4A", "4B"):          # 4A commercial, 4B industrial
+            continue
+        acres = num(r.get("CALC_ACRE"))
+        y = int(num(r.get("YR_CONSTR")) or 0) or None
+        yield dict(parcel=str(r.get("PAMS_PIN") or ""), addr=r.get(loc), town=place(r.get(mun)), county=place(r.get(cty)),
+                   use="industrial" if pc == "4B" else "commercial", code=pc, value=num(r.get("NET_VALUE")),
+                   land=num(r.get("LAND_VAL")), land_sqft=acres * 43560 if acres else None, bldg_sqft=None,
+                   year=y if y and 1800 < y <= 2027 else None, buildings=None, owner=None, redacted=True)
+
+
+READERS = {"WI": rows_wi, "MT": rows_mt, "NJ": rows_nj}
+
+
+def street(a):
+    """Street part of addr_key (no ZIP), for states whose parcel files have no ZIP code."""
+    k = addr_key(a, "00000")
+    return k.split("|")[0] if k else None
 
 
 def load_state(st):
@@ -121,14 +158,21 @@ def load_state(st):
         cur.execute("set statement_timeout = '20min'")
         cur.execute(SCHEMA)
         cur.execute("alter table business_property add column if not exists source text")
-        cur.execute("""select biz_key, name, address, zip from businesses
+        cur.execute("""select biz_key, name, address, zip, city, county from businesses
                        where state = %s and not is_individual and coalesce(est_method, '') <> 'branch' and coalesce(address, '') <> ''""",
                     (st,))
         by_key = defaultdict(list)
-        for bk, n, a, z in cur.fetchall():
-            k = addr_key(a, z)
-            if k:
-                by_key[k].append((bk, n))
+        by_county = defaultdict(list)
+        for bk, n, a, z, city, county in cur.fetchall():
+            if st == "NJ":
+                s = street(a)
+                if s:
+                    by_key[s + "|" + place(city)].append((bk, n))
+                    by_county[s + "|" + place(county)].append((bk, n))
+            else:
+                k = addr_key(a, z)
+                if k:
+                    by_key[k].append((bk, n))
         conn.commit()
     print(f"{st}: {sum(len(v) for v in by_key.values()):,} businesses at {len(by_key):,} addresses", flush=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -140,18 +184,38 @@ def load_state(st):
         gdb = next(os.path.join(dp, d) for dp, dirs, _ in os.walk(tmp) for d in dirs if d.lower().endswith(".gdb"))
         parcels = defaultdict(list)
         kept = 0
+        county_only = defaultdict(list)
         for p in READERS[st](gdb):
             kept += 1
-            k = addr_key(p["addr"], p["zip"])
-            if k and k in by_key:
-                parcels[k].append(p)
+            if st == "NJ":
+                s = street(p["addr"])
+                if not s:
+                    continue
+                k = s + "|" + p["town"]
+                if k in by_key:
+                    parcels[k].append(p)
+                elif s + "|" + p["county"] in by_county:
+                    county_only[s + "|" + p["county"]].append(p)
+            else:
+                k = addr_key(p["addr"], p["zip"])
+                if k and k in by_key:
+                    parcels[k].append(p)
+        # NJ: the town on the tax list is the municipality, which often differs from the postal city (Iselin is in
+        # Woodbridge). Street + county is used only when exactly one commercial parcel in the county has that street address.
+        for ck, ps in county_only.items():
+            if len({p["parcel"] for p in ps}) == 1:
+                for bk, n in by_county[ck]:
+                    by_key[ck].append((bk, n))
+                parcels[ck].extend(ps[:1])
     print(f"  {kept:,} commercial/industrial parcels; {len(parcels):,} business addresses matched", flush=True)
     out = {}
     for k, ps in parcels.items():
         for bk, name in by_key[k]:
             own = next((p for p in ps if name_match(name, p["owner"])), None)
             p = own or max(ps, key=lambda p: p["value"] or 0)
-            ot = "business" if own else owner_type(p["owner"])
+            ot = "redacted" if p.get("redacted") else "business" if own else owner_type(p["owner"])
+            if bk in out:
+                continue
             out[bk] = (bk, st, p["parcel"][:100], None, p["code"], p["use"], p["value"], p["land"], p["land_sqft"],
                        p["bldg_sqft"], p["year"], p["buildings"], ot,
                        (p["owner"] or "").strip()[:200] if ot in ("business", "company", "government") else None,
