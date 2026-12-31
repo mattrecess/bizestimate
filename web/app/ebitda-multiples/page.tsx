@@ -8,7 +8,9 @@ import { SITE_URL } from "@/lib/site";
 import { COVERAGE, COVERAGE_IN, LAUNCHED, stateName, stateSlug } from "@/lib/states";
 import { multipleFor, SIZE } from "@/lib/valuation";
 
-export const revalidate = 86400;
+// Rendered on request (its figures are cached for a day in lib/multiples-page.ts and lib/landing.ts), not while the
+// site builds: a build that needs the database can't deploy a rollback while the database is struggling (Dec 31).
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "EBITDA multiples by industry (2026) | SeeBITDA",
