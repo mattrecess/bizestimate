@@ -653,6 +653,7 @@ function Building({ p, business }: { p: Property; business: number | null }) {
     : p.owner_type === "company" && p.owner_company ? <>Owned by {p.owner_company}{p.businesses_at_address > 0 ? ", with other tenants" : ""}.</>
     : p.owner_type === "government" ? "Owned by a government body."
     : p.owner_type === "trust" ? "Owned by a trust."
+    : p.owner_type === "redacted" ? "Owner not published: the state withholds owner names from its public property records."
     : "Owned by an individual.";
   return (
     <div className="bp-owner">
