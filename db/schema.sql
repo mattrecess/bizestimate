@@ -441,3 +441,4 @@ create table if not exists business_property (
   businesses_at_address int,     -- other businesses listed at the same address (multi-tenant buildings)
   roll text,
   updated_at timestamptz not null default now());
+alter table business_property add column if not exists source text;  -- which state file the row came from
