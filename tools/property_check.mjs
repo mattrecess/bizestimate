@@ -4,6 +4,8 @@ const out = process.env.OUT || ".";
 const ids = (process.env.IDS || "18906105,18906195,15166015,18906103").split(",").filter(Boolean);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1280, height: 1000 } });
+p.setDefaultTimeout(90_000);
+for (const id of ids) { const t = Date.now(); const r = await fetch(`https://www.seebitda.com/business/${id}`); await r.text(); console.log(`fetch ${id}: ${r.status} ${Date.now() - t} ms`); }
 for (const id of ids) {
   await p.goto(`https://www.seebitda.com/business/${id}`, { waitUntil: "domcontentloaded" });
   const box = p.locator(".bp-owner", { hasText: "The building" });
