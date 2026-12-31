@@ -22,7 +22,7 @@ from load import database_url
 UA = {"User-Agent": "SeeBITDA open-data loader"}
 
 SOURCES = {
-    "WI": dict(url="https://web.s3.wisc.edu/parcels/v12_parcels/V12.0.0_Wisconsin_Parcels_2026_10.3_Compressed.zip",
+    "WI": dict(url="https://web.s3.wisc.edu/parcels/v12_parcels/V12.0.0_Wisconsin_Parcels_2026_10.3_Uncompressed.zip",
                roll="2026", label="Wisconsin statewide parcel map (2026)"),
     "MT": dict(url="https://ftpgeoinfo.msl.mt.gov/Data/Spatial/MSDI/Cadastral/Parcels/Statewide/MTParcels_GDB.zip",
                roll="2026-12", label="Montana Department of Revenue cadastral data (Dec 2026)"),
