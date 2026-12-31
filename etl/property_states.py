@@ -25,7 +25,7 @@ SOURCES = {
     "WI": dict(url="https://web.s3.wisc.edu/parcels/v12_parcels/V12.0.0_Wisconsin_Parcels_2026_10.3_Uncompressed.zip",
                roll="2026", label="Wisconsin statewide parcel map (2026)"),
     "NJ": dict(url="https://geoapps.nj.gov/njgin/parcel/MOD4_Statewide.gdb.zip",
-               roll="2026", label="New Jersey property tax list (MOD-IV); assessed values can be below market value"),
+               roll="2026", label="New Jersey property tax list (MOD-IV, 2026)"),
     "MT": dict(url="https://ftpgeoinfo.msl.mt.gov/Data/Spatial/MSDI/Cadastral/Parcels/Statewide/MTParcels_GDB.zip",
                roll="2026-12", label="Montana Department of Revenue cadastral data (Dec 2026)"),
 }

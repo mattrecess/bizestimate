@@ -676,7 +676,7 @@ function Building({ p, business }: { p: Property; business: number | null }) {
         </div>
       ) : null}
       <div className="bp-owner-who"><div className="src">From the {p.source ?? `Florida Department of Revenue property tax roll (${p.roll.slice(0, 4)})`}.
-        Assessed value is the local assessor&apos;s estimate of market value, for the whole parcel.</div></div>
+        Assessed value is the local assessor&apos;s figure for the whole parcel; in some states it runs below market value.</div></div>
     </div>
   );
 }
