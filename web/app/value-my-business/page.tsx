@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import ValueCalculator, { type CalcIndustry } from "@/components/ValueCalculator";
 import { sql } from "@/lib/db";
 import { INDUSTRIES } from "@/lib/industries";
+import { valueIndustries } from "@/lib/industry-value";
 import { slug } from "@/lib/landing";
 import { industryFactor, sizeMultiple } from "@/lib/valuation";
 
@@ -67,7 +68,7 @@ const FAQ = [
 
 export default async function ValueMyBusiness({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const p = await searchParams;
-  const list = await industries();
+  const [list, pages] = await Promise.all([industries(), valueIndustries()]);
   const ld = { "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
   return (
@@ -77,6 +78,14 @@ export default async function ValueMyBusiness({ searchParams }: { searchParams: 
         <p className="lede">A quick estimate from your revenue and EBITDA, using what buyers typically pay for private
           companies your size in your industry. Nothing you type is saved or sent anywhere.</p>
         <ValueCalculator industries={list} initial={{ industry: p.industry ?? "", revenue: p.revenue ?? "", ebitda: p.ebitda ?? "" }} />
+        {pages.length > 0 && (
+          <div className="section">
+            <h2>What is a business worth, by industry</h2>
+            <ul className="chip-list">{pages.map((i) => (
+              <li key={i.label}><Link href={`/value-my-business/${slug(i.label)}`}>{i.label}</Link></li>
+            ))}</ul>
+          </div>
+        )}
         <div className="section">
           <h2>Common questions</h2>
           <dl className="faq">
