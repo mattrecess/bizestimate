@@ -48,11 +48,12 @@ export default async function IndustryValue({ params }: { params: Promise<{ indu
   const s = slug(ind.label);
   const rows = SIZES.map((e) => ({ e, mult: multipleFor(code, e) })).map((r) => ({ ...r, value: r.e * r.mult }));
   const small = rows[0].mult, at1m = rows[2].mult;
+  const total = p?.count || m.count;
   const share = p && p.count ? (100 * p.sellers) / p.count : null;
   const faq = [
     { q: `What multiple does ${one} sell for?`,
       a: `Small ${name} (around $250,000 of EBITDA) are typically valued near ${x(small)} EBITDA; at $1 million of EBITDA about ${x(at1m)}, ` +
-        `and more for larger companies. Across ${fmt(m.count)} private ${name}, the median of SeeBITDA's estimates is ${x(m.multiple_median)}.` },
+        `and more for larger companies. Across ${fmt(total)} private ${name}, the median of SeeBITDA's estimates is ${x(m.multiple_median)}.` },
     ...(p?.rev_median ? [{ q: `How much revenue does ${one} make?`,
       a: `The median private ${oneOf(ind.label).replace(/^an? /, "")} has estimated revenue of about ${money(p.rev_median)}; the middle half fall between ${money(p.rev_p25)} and ${money(p.rev_p75)}.` }] : []),
     { q: `How do I value ${one.replace(/^an? /, "my ")}?`,
@@ -78,7 +79,7 @@ export default async function IndustryValue({ params }: { params: Promise<{ indu
         <p className="lede">
           Most small {name} are valued at around <b>{x(small)} EBITDA</b>. At $1 million of EBITDA the typical
           multiple is about <b>{x(at1m)}</b>, and it rises with size. Below are typical values by size, and what we see
-          across {fmt(m.count)} private {name} in the US.
+          across {fmt(total)} private {name} in the US.
         </p>
 
         <div className="section">
