@@ -86,22 +86,9 @@ export async function getProfileCore(id: string) {
 }
 
 async function coreParts(id: string) {
-  const [loans, headcounts, sources, transactions, property] = await Promise.all([getLoans(id), getHeadcounts(id), getSources(id),
-    getTransactions(id), getProperty(id)]);
-  return { loans, headcounts, sources, transactions, property };
+  const [loans, headcounts, sources, transactions] = await Promise.all([getLoans(id), getHeadcounts(id), getSources(id), getTransactions(id)]);
+  return { loans, headcounts, sources, transactions };
 }
-
-// The commercial or industrial building the company sits in, from the state's property tax roll (etl/fl_property.py,
-// Florida so far). Homes are never loaded; the owner's name is kept only when it is a company.
-export type Property = { use_label: string; just_value: number | null; land_value: number | null; land_sqft: number | null;
-  building_sqft: number | null; year_built: number | null; owner_type: string; owner_company: string | null;
-  owner_is_business: boolean; businesses_at_address: number; roll: string };
-const getProperty = (id: string) => sql<Property[]>`
-  select p.use_label, p.just_value::float8 as just_value, p.land_value::float8 as land_value, p.land_sqft::float8 as land_sqft,
-         p.building_sqft::float8 as building_sqft, p.year_built, p.owner_type, p.owner_company, p.owner_is_business,
-         coalesce(p.businesses_at_address, 0) as businesses_at_address, p.roll
-  from business_property p join businesses b on b.biz_key = p.biz_key where b.id = ${id}`
-  .then((r) => r[0] ?? null).catch(() => null);
 
 // Public ownership transactions (acquisitions, investments); price and multiple only when marked public.
 // investor: the buyer is a private-equity firm (in /admin's investors list, or found on its portfolio page).
