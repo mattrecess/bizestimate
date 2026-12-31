@@ -13,6 +13,7 @@ import json
 import re
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 import zipfile
 from collections import defaultdict
@@ -103,9 +104,20 @@ def num(v):
         return None
 
 
+PAUSE = 20   # seconds between county files: the portal answers 429 to quick successive downloads (Dec 31)
+
+
 def fetch(u, timeout=900):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=timeout) as r:
-        return r.read()
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 4:
+                raise
+            wait = int(e.headers.get("Retry-After") or 0) or 120 * (attempt + 1)
+            print(f"  rate limited; waiting {wait} s", flush=True)
+            time.sleep(wait)
 
 
 def main():
@@ -125,8 +137,17 @@ def main():
                 by_key[k].append((bk, n))
         conn.commit()
         print(f"fl_property: {sum(len(v) for v in by_key.values()):,} Florida businesses at {len(by_key):,} addresses", flush=True)
-        out = {}
+        # Counties already loaded this roll are skipped, so a run cut short picks up where it stopped.
+        cur.execute("select distinct county_no from business_property where state = 'FL' and roll = %s", (ROLL,))
+        have = {r[0] for r in cur.fetchall()}
+        out, done = {}, set()
         for f in files:
+            m = re.search(r" (\d+) ", f["Name"])
+            co = int(m.group(1)) if m else None
+            if co in have:
+                continue
+            if done:
+                time.sleep(PAUSE)
             try:
                 z = zipfile.ZipFile(io.BytesIO(fetch(SITE + urllib.parse.quote(f["ServerRelativeUrl"]))))
             except Exception as e:
@@ -154,6 +175,7 @@ def main():
                                int(num(p.get("NO_BULDNG")) or 0) or None, ot,
                                (p.get("OWN_NAME") or "").strip()[:200] if ot in ("business", "company", "government") else None,
                                bool(own), len(by_key[k]) - 1, ROLL)
+            done.add(co)
             print(f"  {f['Name']}: {len(out) - n0:,} businesses matched", flush=True)
         cur.execute("create temp table bp_new (like business_property including defaults) on commit drop")
         with cur.copy("""copy bp_new (biz_key, state, parcel_id, county_no, use_code, use_label, just_value, land_value, land_sqft,
@@ -161,8 +183,17 @@ def main():
                          businesses_at_address, roll) from stdin""") as cp:
             for row in out.values():
                 cp.write_row(row)
-        cur.execute("delete from business_property where state = 'FL'")
-        cur.execute("insert into business_property select * from bp_new")
+        # Replace only the counties read in this run; the others keep their rows.
+        cur.execute("delete from business_property where state = 'FL' and (county_no = any(%s) or roll <> %s)", (list(done), ROLL))
+        cur.execute("""insert into business_property select * from bp_new on conflict (biz_key) do update set
+                         parcel_id = excluded.parcel_id, county_no = excluded.county_no, use_code = excluded.use_code,
+                         use_label = excluded.use_label, just_value = excluded.just_value, land_value = excluded.land_value,
+                         land_sqft = excluded.land_sqft, building_sqft = excluded.building_sqft, year_built = excluded.year_built,
+                         buildings = excluded.buildings, owner_type = excluded.owner_type, owner_company = excluded.owner_company,
+                         owner_is_business = excluded.owner_is_business, businesses_at_address = excluded.businesses_at_address,
+                         roll = excluded.roll, updated_at = now()""")
+        cur.execute("select count(distinct county_no) from business_property where state = 'FL'")
+        print(f"fl_property: counties loaded so far {cur.fetchone()[0]} of {len(files)} ({len(done)} this run)", flush=True)
         cur.execute("""select count(*), count(*) filter (where owner_is_business), count(*) filter (where use_label = 'industrial'),
                        count(*) filter (where owner_type = 'company'), count(*) filter (where owner_type in ('individual', 'trust'))
                        from business_property where state = 'FL'""")
