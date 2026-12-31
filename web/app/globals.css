@@ -930,3 +930,6 @@ tr.ref-own td { background: #eef4ff; }
 .guide .guide-date { margin-top: -6px; }
 .guide .section p, .guide .section li { line-height: 1.65; }
 .guide .section li { margin: 6px 0; }
+
+.signin-later { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--muted); font-size: 14px; cursor: pointer; }
+.signin-later:hover { color: var(--text); text-decoration: underline; }

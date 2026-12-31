@@ -7,6 +7,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import AccountMenu from "@/components/AccountMenu";
 import SignInPrompt from "@/components/SignInPrompt";
+import WelcomeTimer from "@/components/WelcomeTimer";
 import UpgradePrompt from "@/components/UpgradePrompt";
 import Icon from "@/components/Icon";
 import { SITE_URL } from "@/lib/site";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         {children}
         <SignInPrompt />
+        <WelcomeTimer />
         <UpgradePrompt />
         {/* Page-view counts (no cookies); shows in Vercel once Web Analytics is enabled for the project. */}
         <Analytics />

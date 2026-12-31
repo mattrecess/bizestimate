@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { signInAvailable, type Pending } from "@/lib/saved";
+import { laterWelcome } from "./WelcomeTimer";
 import { GoogleG } from "./AccountMenu";
 import Icon from "./Icon";
 
@@ -15,11 +16,13 @@ export default function SignInPrompt() {
   }, []);
   useEffect(() => {
     if (!pending) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPending(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { if (pending.welcome) laterWelcome(); setPending(null); } };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [pending]);
   if (!pending) return null;
+  // The 60-second invitation (WelcomeTimer): closing it any way counts as "later" for a week.
+  const close = () => { if (pending.welcome) laterWelcome(); setPending(null); };
 
   // Back to the table after signing in, when that's what they asked for.
   const next = (() => {
@@ -28,7 +31,8 @@ export default function SignInPrompt() {
     if (pending.table) u.searchParams.set("layout", "table");
     return u.pathname + u.search;
   })();
-  const what = pending.upgrade ? <>Sign in with Google first, then you&apos;ll go straight to checkout for SeeBITDA Pro.</>
+  const what = pending.welcome ? <>Save companies to your radar, see the full likely-to-sell lists, and run 5 owner searches a month.</>
+    : pending.upgrade ? <>Sign in with Google first, then you&apos;ll go straight to checkout for SeeBITDA Pro.</>
     : pending.biz ? <>Sign in to add <b>{pending.biz.name}</b> to your radar.</>
     : pending.search ? <>Sign in to save this search.</>
     : pending.exporting ? <>Sign in to export this list to Excel.</>
@@ -36,11 +40,11 @@ export default function SignInPrompt() {
     : pending.ownerFor ? <>Sign in to search the web for the owner of <b>{pending.ownerFor}</b>. Free accounts get 5 searches a month.</>
     : pending.contactFor ? <>Sign in to see contact info for <b>{pending.contactFor}</b>. Free accounts get 5 businesses a month.</> : <>Sign in to start your radar.</>;
   return (
-    <div className="signin-backdrop" onClick={() => setPending(null)}>
+    <div className="signin-backdrop" onClick={close}>
       <div className="signin-dialog" role="dialog" aria-modal="true" aria-labelledby="signin-title" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="signin-close" aria-label="Close" onClick={() => setPending(null)}><Icon name="x" size={18} /></button>
+        <button type="button" className="signin-close" aria-label="Close" onClick={close}><Icon name="x" size={18} /></button>
         <div className="signin-icon"><Icon name="radar" size={26} /></div>
-        <h2 id="signin-title">{pending.upgrade ? "Upgrade to Pro" : pending.exporting ? "Export to Excel" : pending.table ? "Table view" : pending.ownerFor ? "Find the owner"
+        <h2 id="signin-title">{pending.welcome ? "Get more from SeeBITDA, free" : pending.upgrade ? "Upgrade to Pro" : pending.exporting ? "Export to Excel" : pending.table ? "Table view" : pending.ownerFor ? "Find the owner"
           : pending.contactFor ? "See contact info" : "Keep companies on your radar"}</h2>
         <p>{what}{pending.upgrade ? null : <> Your radar and saved searches follow you to every device. It&apos;s free.</>}</p>
         {signInAvailable() ? (
@@ -48,6 +52,7 @@ export default function SignInPrompt() {
         ) : (
           <p className="signin-soon">Sign-in is coming soon. Check back shortly.</p>
         )}
+        {pending.welcome && <button type="button" className="signin-later" onClick={close}>Maybe later</button>}
       </div>
     </div>
   );
