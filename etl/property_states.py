@@ -33,7 +33,7 @@ def ensure_pyogrio():
     try:
         import pyogrio  # noqa: F401
     except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyogrio", "pandas"], check=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyogrio"], check=True)
 
 
 def download(url, path):
@@ -41,6 +41,26 @@ def download(url, path):
     with urllib.request.urlopen(req, timeout=1800) as r, open(path, "wb") as f:
         while chunk := r.read(1 << 20):
             f.write(chunk)
+
+
+class _Rows:
+    """Columns read with pyogrio's plain reader (no geopandas): iterate as dicts, index a column by name."""
+    def __init__(self, gdb, layer, columns):
+        from pyogrio.raw import read
+        meta, _, _, data = read(gdb, layer=layer, columns=columns, read_geometry=False)
+        self.cols = dict(zip(meta["fields"], data))
+        self.n = len(data[0]) if data else 0
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, name):
+        return self.cols[name]
+
+    def dicts(self):
+        names = list(self.cols)
+        for vals in zip(*(self.cols[c] for c in names)):
+            yield dict(zip(names, vals))
 
 
 def find_layer(gdb, want):
@@ -53,14 +73,12 @@ def find_layer(gdb, want):
 
 
 def rows_wi(gdb):
-    import pyogrio
     layer, cols = find_layer(gdb, {"SITEADRESS", "OWNERNME1", "PROPCLASS"})
     use = [c for c in ["PARCELID", "OWNERNME1", "SITEADRESS", "ZIPCODE", "PROPCLASS", "ESTFMKVALUE", "CNTASSDVALUE",
                        "LNDVALUE", "IMPVALUE", "GISACRES", "CONAME"] if c in cols]
-    df = pyogrio.read_dataframe(gdb, layer=layer, columns=use, read_geometry=False)
+    df = _Rows(gdb, layer, use)
     print(f"  WI layer {layer}: {len(df):,} parcels", flush=True)
-    for r in df.itertuples(index=False):
-        r = r._asdict()
+    for r in df.dicts():
         pc = str(r.get("PROPCLASS") or "")
         classes = set(re.findall(r"\d", pc))
         if not classes & {"2", "3"}:          # 2 commercial, 3 manufacturing
@@ -74,15 +92,13 @@ def rows_wi(gdb):
 
 
 def rows_mt(gdb):
-    import pyogrio
     layer, cols = find_layer(gdb, {"OwnerName", "AddressLine1", "PropType"})
     use = [c for c in ["PARCELID", "OwnerName", "AddressLine1", "CityStateZip", "PropType", "TotalValue", "TotalLandValue",
                        "TotalBuildingValue", "TotalAcres", "GISAcres"] if c in cols]
-    df = pyogrio.read_dataframe(gdb, layer=layer, columns=use, read_geometry=False)
+    df = _Rows(gdb, layer, use)
     types = Counter(str(t) for t in df["PropType"])
     print(f"  MT layer {layer}: {len(df):,} parcels; property types: {types.most_common(15)}", flush=True)
-    for r in df.itertuples(index=False):
-        r = r._asdict()
+    for r in df.dicts():
         t = str(r.get("PropType") or "").upper()
         if not re.search(r"COMMERCIAL|INDUSTRIAL|^IC|^VC|^II|^VI", t):
             continue
