@@ -99,9 +99,10 @@ def owner_type(owner):
 
 def num(v):
     try:
-        return float(v) if v not in (None, "") else None
-    except ValueError:
+        f = float(v) if v not in (None, "") else None
+    except (TypeError, ValueError):
         return None
+    return None if f is None or f != f else f   # NaN (blank numbers in geodatabases) -> None
 
 
 PAUSE = 20   # seconds between county files: the portal answers 429 to quick successive downloads (Dec 31)
