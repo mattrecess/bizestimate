@@ -33,10 +33,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
            exists (select 1 from businesses bb where bb.id = ${id}
               and (coalesce(to_jsonb(bb) ->> 'phone', '') <> '' or coalesce(to_jsonb(bb) ->> 'site_phone', '') <> '')) as has_phone`
     .catch(() => [{ about: null, sources: null, has_phone: false }]);
+  // Same-name pages (etl/twins.py): the street tells apart companies sharing a name in one city, and a duplicate
+  // listing of one company points search engines at its twin.
+  const [tw] = await sql<{ title_street: boolean; twin_of: string | null }[]>`
+    select title_street, twin_of::text from page_twins where id = ${id}`.catch(() => []);
   // On a failed lookup the page stays indexable, as before.
   const thin = x?.sources ? isThin({ ...b, phone: x.has_phone ? "yes" : null, sources: x.sources.map((source) => ({ source })) }) : false;
   const about = x?.about ? x.about.replace(/\s+/g, " ").trim() : null;
-  const where = [b.city, b.state || "OK"].filter(Boolean).join(", ");
+  const street = tw?.title_street && b.address ? b.address.split(",")[0].trim() : "";
+  const where = [street, b.city, b.state || "OK"].filter(Boolean).join(", ");
   const name = displayName(b.name);
   // Titles lead with what people search for: who owns it, what it makes, what it's worth.
   return {
@@ -51,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     ...(thin || !isLaunched(b.state) ? { robots: { index: false, follow: true } } : {}),
     // A branch location's page points search engines at its company's page, so the company's name
     // ranks as one page rather than several near-copies competing with each other.
-    alternates: { canonical: `/business/${b.est_method === "branch" && b.parent_id ? b.parent_id : b.id}` },
+    alternates: { canonical: `/business/${b.est_method === "branch" && b.parent_id ? b.parent_id : tw?.twin_of ?? b.id}` },
   };
 }
 
