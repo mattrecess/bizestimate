@@ -420,3 +420,24 @@ create index if not exists business_sources_public_idx on business_sources (biz_
 -- Same-name company pages (etl/twins.py): title_street adds the street to the page title; twin_of points a duplicate
 -- listing of one company at its twin (canonical) and keeps it out of the sitemap.
 create table if not exists page_twins (id bigint primary key, title_street boolean not null default false, twin_of bigint);
+
+-- Florida property (etl/fl_property.py): the commercial or industrial building each business sits in.
+create table if not exists business_property (
+  biz_key text primary key,
+  state text not null,
+  parcel_id text not null,
+  county_no int,
+  use_code text,                 -- DOR use code (010-049 kept)
+  use_label text,                -- 'commercial' | 'industrial'
+  just_value numeric,            -- assessor's just (market) value, whole parcel
+  land_value numeric,
+  land_sqft numeric,
+  building_sqft numeric,         -- total living/usable area on the roll
+  year_built int,
+  buildings int,
+  owner_type text,               -- 'business' (the company itself) | 'company' | 'trust' | 'individual' | 'government'
+  owner_company text,            -- the owner's name only when it is a company (never a person or a trust)
+  owner_is_business boolean not null default false,
+  businesses_at_address int,     -- other businesses listed at the same address (multi-tenant buildings)
+  roll text,
+  updated_at timestamptz not null default now());
