@@ -1,7 +1,7 @@
 // "The building" on live Florida company pages: shown, wording, and no person's name. Takes ids from IDS env.
 import { chromium } from "playwright";
 const out = process.env.OUT || ".";
-const ids = (process.env.IDS || "18906105,18906195,15166015,18906103").split(",").filter(Boolean);
+const ids = (process.env.IDS || "16657246,16657277,13885558,13885319").split(",").filter(Boolean);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1280, height: 1000 } });
 p.setDefaultTimeout(90_000);
