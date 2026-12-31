@@ -112,3 +112,79 @@ export async function valueIndustries() {
   const ok = new Set(rows.filter((r) => r.count >= MIN_COMPANIES && r.multiple_median).map((r) => r.label));
   return INDUSTRIES.filter((i) => ok.has(i.label));
 }
+
+// How people name one business in each industry ("a funeral home"), for titles and sentences.
+const ONE: Record<string, string> = {
+  "Commercial cleaning & janitorial": "a commercial cleaning business",
+  "Carpet & upholstery cleaning": "a carpet cleaning business",
+  "Pest control": "a pest control business",
+  "Landscaping & lawn care": "a landscaping business",
+  "Window & pressure washing": "a pressure washing business",
+  "Plumbing, heating & air": "an HVAC or plumbing business",
+  "Electricians": "an electrical contractor",
+  "Roofing": "a roofing company",
+  "Concrete & foundations": "a concrete contractor",
+  "Painting contractors": "a painting business",
+  "Flooring": "a flooring business",
+  "Drywall & insulation": "a drywall or insulation contractor",
+  "Fencing, siding & exterior": "a fencing or siding company",
+  "Excavation & site work": "an excavation company",
+  "Home builders": "a home building company",
+  "Commercial construction": "a commercial construction company",
+  "Road & utility construction": "a road or utility contractor",
+  "Septic & waste services": "a septic or waste business",
+  "Trucking & freight": "a trucking company",
+  "Moving companies": "a moving company",
+  "Warehousing & storage": "a warehousing business",
+  "Oil & gas": "an oil and gas services company",
+  "Restaurants": "a restaurant",
+  "Bars": "a bar",
+  "Hotels & motels": "a hotel or motel",
+  "Auto repair": "an auto repair shop",
+  "Car dealers": "a car dealership",
+  "Car wash": "a car wash",
+  "Dentists": "a dental practice",
+  "Doctors & clinics": "a medical practice",
+  "Chiropractors & therapists": "a chiropractic or therapy practice",
+  "Home health & senior care": "a home health or senior care business",
+  "Pharmacies": "a pharmacy",
+  "Veterinarians": "a veterinary practice",
+  "Child care": "a child care business",
+  "Accounting & tax": "an accounting firm",
+  "Law firms": "a law firm",
+  "Engineering & architecture": "an engineering or architecture firm",
+  "IT & software": "an IT services or software company",
+  "Marketing & advertising": "a marketing agency",
+  "Consulting": "a consulting firm",
+  "Staffing & recruiting": "a staffing agency",
+  "Security services": "a security company",
+  "Insurance agencies": "an insurance agency",
+  "Banks & credit unions": "a bank",
+  "Financial advisors": "a financial advisory practice",
+  "Real estate": "a real estate business",
+  "Equipment rental": "an equipment rental company",
+  "Hair & beauty salons": "a hair or beauty salon",
+  "Gyms & fitness": "a gym",
+  "Funeral homes": "a funeral home",
+  "Dry cleaners & laundry": "a dry cleaner",
+  "Printing": "a printing business",
+  "Machine shops & fabrication": "a machine shop",
+  "Manufacturing": "a manufacturing company",
+  "Wholesale & distribution": "a wholesale distribution business",
+  "Grocery & convenience stores": "a grocery or convenience store",
+  "Gas stations": "a gas station",
+  "Hardware & building supply": "a hardware or building supply store",
+  "Furniture & appliance stores": "a furniture or appliance store",
+  "Clothing & boutiques": "a clothing boutique",
+  "Farms & ranches": "a farm or ranch",
+  "Churches & nonprofits": "a nonprofit",
+  "Schools & training": "a school or training business",
+};
+export const oneOf = (label: string) => ONE[label] ?? `a ${label.toLowerCase()} business`;
+// The plural: "funeral homes", "HVAC or plumbing businesses", "car washes".
+export function manyOf(label: string) {
+  const w = oneOf(label).replace(/^an? /, "");
+  if (/(ch|sh|s|x)$/.test(w)) return w + "es";
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies";
+  return w + "s";
+}

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import { money } from "@/lib/format";
 import { slug } from "@/lib/industries";
-import { industryBySlugAll, industryProfile, MIN_COMPANIES, valueDrivers } from "@/lib/industry-value";
+import { industryBySlugAll, industryProfile, manyOf, MIN_COMPANIES, oneOf, valueDrivers } from "@/lib/industry-value";
 import { industryMultiples } from "@/lib/multiples-page";
 import { SITE_URL } from "@/lib/site";
 import { stateName, stateSlug } from "@/lib/states";
@@ -18,7 +18,6 @@ export async function generateStaticParams() { return []; }
 const SIZES = [250_000, 500_000, 1_000_000, 2_000_000, 5_000_000];
 const x = (m: number | null | undefined) => (m ? `${m.toFixed(1)}x` : "—");
 const fmt = (n: number) => n.toLocaleString("en-US");
-const lower = (label: string) => label.toLowerCase();
 
 async function load(industrySlug: string) {
   const ind = industryBySlugAll(industrySlug);
@@ -33,9 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ industry:
   const d = await load((await params).industry);
   if (!d) return { title: "Not found" };
   const at1m = multipleFor(d.ind.naics[0], 1e6);
-  const title = `What is a ${lower(d.ind.label)} business worth? (2026) | SeeBITDA`;
-  const description = `Typical ${lower(d.ind.label)} business values by size: about ${x(multipleFor(d.ind.naics[0], 250_000))} EBITDA for small ` +
-    `companies and ${x(at1m)} at $1M of EBITDA, with revenue, margins and likely sellers from ${fmt(d.m.count)} private US companies.`;
+  const title = `What is ${oneOf(d.ind.label)} worth? (2026) | SeeBITDA`;
+  const description = `What ${manyOf(d.ind.label)} sell for, by size: about ${x(multipleFor(d.ind.naics[0], 250_000))} EBITDA for small ` +
+    `companies and ${x(at1m)} at $1M of EBITDA, with revenue, margins and likely sellers from ${fmt(d.m.count)} private US businesses.`;
   return { title, description, alternates: { canonical: `/value-my-business/${slug(d.ind.label)}` } };
 }
 
@@ -44,18 +43,19 @@ export default async function IndustryValue({ params }: { params: Promise<{ indu
   if (!d) notFound();
   const { ind, m, profile: p } = d;
   const code = ind.naics[0];
-  const name = lower(ind.label);
+  const name = manyOf(ind.label);
+  const one = oneOf(ind.label);
   const s = slug(ind.label);
   const rows = SIZES.map((e) => ({ e, mult: multipleFor(code, e) })).map((r) => ({ ...r, value: r.e * r.mult }));
   const small = rows[0].mult, at1m = rows[2].mult;
   const share = p && p.count ? (100 * p.sellers) / p.count : null;
   const faq = [
-    { q: `What multiple do ${name} businesses sell for?`,
-      a: `Small ${name} businesses (around $250,000 of EBITDA) are typically valued near ${x(small)} EBITDA; at $1 million of EBITDA about ${x(at1m)}, ` +
-        `and more for larger companies. Across ${fmt(m.count)} private ${name} companies, the median of SeeBITDA's estimates is ${x(m.multiple_median)}.` },
-    ...(p?.rev_median ? [{ q: `How much revenue does a typical ${name} business make?`,
-      a: `The median private ${name} business has estimated revenue of about ${money(p.rev_median)}; the middle half fall between ${money(p.rev_p25)} and ${money(p.rev_p75)}.` }] : []),
-    { q: `How do I value my ${name} business?`,
+    { q: `What multiple does ${one} sell for?`,
+      a: `Small ${name} (around $250,000 of EBITDA) are typically valued near ${x(small)} EBITDA; at $1 million of EBITDA about ${x(at1m)}, ` +
+        `and more for larger companies. Across ${fmt(m.count)} private ${name}, the median of SeeBITDA's estimates is ${x(m.multiple_median)}.` },
+    ...(p?.rev_median ? [{ q: `How much revenue does ${one} make?`,
+      a: `The median private ${oneOf(ind.label).replace(/^an? /, "")} has estimated revenue of about ${money(p.rev_median)}; the middle half fall between ${money(p.rev_p25)} and ${money(p.rev_p75)}.` }] : []),
+    { q: `How do I value ${one.replace(/^an? /, "my ")}?`,
       a: `Start with EBITDA (or owner earnings for very small businesses), apply a multiple for your size and industry, then adjust for recurring revenue, ` +
         `customer concentration and how much the business depends on you. SeeBITDA's free calculator does the first two steps.` },
   ];
@@ -74,11 +74,11 @@ export default async function IndustryValue({ params }: { params: Promise<{ indu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <main className="page guide">
         <nav className="crumbs" aria-label="Breadcrumb"><Link href="/value-my-business">What&apos;s my business worth?</Link></nav>
-        <h1>What is a {name} business worth?</h1>
+        <h1>What is {one} worth?</h1>
         <p className="lede">
-          Most small {name} businesses are valued at around <b>{x(small)} EBITDA</b>. At $1 million of EBITDA the typical
+          Most small {name} are valued at around <b>{x(small)} EBITDA</b>. At $1 million of EBITDA the typical
           multiple is about <b>{x(at1m)}</b>, and it rises with size. Below are typical values by size, and what we see
-          across {fmt(m.count)} private {name} companies in the US.
+          across {fmt(m.count)} private {name} in the US.
         </p>
 
         <div className="section">
@@ -89,17 +89,17 @@ export default async function IndustryValue({ params }: { params: Promise<{ indu
               <tr key={r.e}><td>{money(r.e)}</td><td className="num">{x(r.mult)}</td><td className="num"><b>{money(r.value)}</b></td></tr>
             ))}</tbody>
           </table>
-          <p className="disclaimer">Multiples combine size (larger companies sell for more) with an adjustment for {name}, from
+          <p className="disclaimer">Multiples combine size (larger companies sell for more) with an adjustment for this industry, from
             published private-company deal data. See <Link href="/ebitda-multiples">EBITDA multiples by industry</Link> and the{" "}
             <Link href="/methodology">methodology</Link>.</p>
-          <p><Link className="btn primary" href={`/value-my-business?industry=${s}`}>Value your {name} business</Link></p>
+          <p><Link className="btn primary" href={`/value-my-business?industry=${s}`}>Value {one.replace(/^an? /, "your ")}</Link></p>
         </div>
 
         {p && (
           <div className="section">
-            <h2>The {name} market in numbers</h2>
+            <h2>{name[0].toUpperCase() + name.slice(1)} in numbers</h2>
             <table className="sell-table"><tbody>
-              <tr><td>Private {name} businesses in the US</td><td className="num"><b>{fmt(p.count)}</b></td></tr>
+              <tr><td>Private {name} in the US</td><td className="num"><b>{fmt(p.count)}</b></td></tr>
               {p.rev_median != null && <tr><td>Median estimated revenue</td><td className="num"><b>{money(p.rev_median)}</b></td></tr>}
               {p.rev_p25 != null && <tr><td>Middle half of companies</td><td className="num">{money(p.rev_p25)} – {money(p.rev_p75)}</td></tr>}
               {p.margin != null && <tr><td>Median estimated EBITDA margin</td><td className="num">{(100 * p.margin).toFixed(1)}%</td></tr>}
@@ -116,8 +116,8 @@ export default async function IndustryValue({ params }: { params: Promise<{ indu
 
         {p && p.sellers > 0 && (
           <div className="section">
-            <h2>{name[0].toUpperCase() + name.slice(1)} businesses likely to sell</h2>
-            <p><b>{fmt(p.sellers)}</b> private {name} businesses{share != null ? <> ({share.toFixed(1)}%)</> : null} show several
+            <h2>{name[0].toUpperCase() + name.slice(1)} likely to sell</h2>
+            <p><b>{fmt(p.sellers)}</b> private {name}{share != null ? <> ({share.toFixed(1)}%)</> : null} show several
               signs that the owner may be getting ready to sell: decades in business, the founder still in charge, no family
               successor, or a shrinking headcount. <Link href={`/likely-to-sell?industry=${s}`}>See the list</Link>, or read{" "}
               <Link href="/guides/industries-likely-to-sell">which industries have the most likely sellers</Link>.</p>
