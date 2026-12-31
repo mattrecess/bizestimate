@@ -416,3 +416,7 @@ create index if not exists businesses_state_rev_idx on businesses (state, est_re
 -- notPublic / notPublicId (web/lib/queries.ts) read this set on every list, map and industry page; without it each
 -- query scanned all of business_sources (dozens at once when crawlers came, Dec 29).
 create index if not exists business_sources_public_idx on business_sources (biz_key) where source in ('sec', 'public_listed');
+
+-- Same-name company pages (etl/twins.py): title_street adds the street to the page title; twin_of points a duplicate
+-- listing of one company at its twin (canonical) and keeps it out of the sitemap.
+create table if not exists page_twins (id bigint primary key, title_street boolean not null default false, twin_of bigint);

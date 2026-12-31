@@ -19,7 +19,9 @@ BIG = 5_000_000
 BATCH = 20_000   # ids per update
 PAUSE = 0.5      # seconds between updates
 
-RULE = """(not b.is_individual and coalesce(b.est_method, '') <> 'branch' and (
+# Duplicate listings of one company (etl/twins.py, page_twins.twin_of) stay out: they point at their twin.
+RULE = """(not b.is_individual and coalesce(b.est_method, '') <> 'branch'
+  and not exists (select 1 from page_twins t where t.id = b.id and t.twin_of is not null) and (
   coalesce(b.owner_name, '') <> '' or (
     not (coalesce(b.est_method, '') = 'industry_average'
          and not exists (select 1 from business_sources s where s.biz_key = b.biz_key and s.source = any(%(specific)s)))
