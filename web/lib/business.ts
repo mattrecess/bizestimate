@@ -95,11 +95,12 @@ async function coreParts(id: string) {
 // Florida so far). Homes are never loaded; the owner's name is kept only when it is a company.
 export type Property = { use_label: string; just_value: number | null; land_value: number | null; land_sqft: number | null;
   building_sqft: number | null; year_built: number | null; owner_type: string; owner_company: string | null;
-  owner_is_business: boolean; businesses_at_address: number; roll: string };
+  owner_is_business: boolean; businesses_at_address: number; roll: string; source: string | null; state: string };
 const getProperty = (id: string) => sql<Property[]>`
   select p.use_label, p.just_value::float8 as just_value, p.land_value::float8 as land_value, p.land_sqft::float8 as land_sqft,
          p.building_sqft::float8 as building_sqft, p.year_built, p.owner_type, p.owner_company, p.owner_is_business,
-         coalesce(p.businesses_at_address, 0) as businesses_at_address, p.roll
+         coalesce(p.businesses_at_address, 0) as businesses_at_address, p.roll,
+         to_jsonb(p) ->> 'source' as source, p.state
   from business_property p join businesses b on b.biz_key = p.biz_key where b.id = ${id}`
   .then((r) => r[0] ?? null).catch(() => null);
 

@@ -674,8 +674,8 @@ function Building({ p, business }: { p: Property; business: number | null }) {
           {" "}plus the building&apos;s assessed value ({money(p.just_value)}), if the property is sold with it.
         </div>
       ) : null}
-      <div className="bp-owner-who"><div className="src">From the Florida Department of Revenue property tax roll ({p.roll.slice(0, 4)}).
-        Assessed value is the county&apos;s estimate of market value, for the whole parcel.</div></div>
+      <div className="bp-owner-who"><div className="src">From the {p.source ?? `Florida Department of Revenue property tax roll (${p.roll.slice(0, 4)})`}.
+        Assessed value is the local assessor&apos;s estimate of market value, for the whole parcel.</div></div>
     </div>
   );
 }
