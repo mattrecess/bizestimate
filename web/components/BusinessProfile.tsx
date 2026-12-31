@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { Business, Comparable, Headcount, LenderLink, Loan, Location, Prospect, Transaction } from "@/lib/business";
+import type { Business, Comparable, Headcount, LenderLink, Loan, Location, Property, Prospect, Transaction } from "@/lib/business";
 import { money, moneyRange } from "@/lib/format";
 import ContactCard from "./ContactCard";
 import Bankers from "./Bankers";
@@ -24,7 +24,7 @@ import MiniMap from "./MiniMap";
 import { isLaunched, stateName, stateSlug } from "@/lib/states";
 
 export type Profile = Business & { loans: Loan[]; comps?: Comparable[]; headcounts?: Headcount[]; sources?: SourceRecord[]; lenders?: LenderLink[]; locations?: Location[];
-  prospects?: { market: string; items: Prospect[] }[]; transactions?: Transaction[] };
+  property?: Property | null; prospects?: { market: string; items: Prospect[] }[]; transactions?: Transaction[] };
 
 // "https://www.blastrac.com/" -> "blastrac.com"
 function siteLabel(url: string) {
@@ -503,6 +503,7 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
           <Bankers id={String(b.id)} name={b.name} city={b.city} />
         </div>
       ) : null}
+      {b.property && <Building p={b.property} business={value?.mid ?? null} />}
       <PipelineBox id={String(b.id)} />
 
       {/* Everything on one scrolling page: the estimate, then financials, people, and public records. */}
@@ -635,6 +636,46 @@ export default function BusinessProfile({ b, compact = false, onSelect, onWebsit
           <PublicRecords sources={(b.sources ?? []).filter((s) => s.source !== "benefits_insurance")} />
           {!compact && b.lat != null && <div className="minimap"><MiniMap lat={Number(b.lat)} lon={Number(b.lon)} /></div>}
 
+    </div>
+  );
+}
+
+// The building the company sits in, from the state property tax roll (lib/business.ts getProperty).
+function Building({ p, business }: { p: Property; business: number | null }) {
+  const sq = (n: number | null) => (n ? `${Math.round(n).toLocaleString()} sq ft` : null);
+  const acres = p.land_sqft && p.land_sqft >= 43560 ? `${(p.land_sqft / 43560).toFixed(1)} acres` : sq(p.land_sqft);
+  const facts = [
+    p.year_built ? `Built ${p.year_built}` : null,
+    p.building_sqft ? `${sq(p.building_sqft)} building` : null,
+    acres ? `${acres} of land` : null,
+  ].filter(Boolean);
+  const owner = p.owner_is_business ? "The company appears to own its building."
+    : p.owner_type === "company" && p.owner_company ? <>Owned by {p.owner_company}{p.businesses_at_address > 0 ? ", with other tenants" : ""}.</>
+    : p.owner_type === "government" ? "Owned by a government body."
+    : p.owner_type === "trust" ? "Owned by a trust."
+    : "Owned by an individual.";
+  return (
+    <div className="bp-owner">
+      <div className="bp-owner-h">The building</div>
+      <ul className="bp-team">
+        <li>
+          <div className="bp-team-av" aria-hidden><Icon name={p.use_label === "industrial" ? "factory" : "building"} size={15} /></div>
+          <div className="bp-team-who">
+            <div className="name">{p.use_label === "industrial" ? "Industrial property" : "Commercial property"}
+              {p.just_value ? <> · assessed at {money(p.just_value)}</> : null}</div>
+            <div className="src">{[...facts, null].filter(Boolean).join(" · ")}</div>
+            <div className="src">{owner}</div>
+          </div>
+        </li>
+      </ul>
+      {p.owner_is_business && p.just_value && business ? (
+        <div className="bp-depth team">
+          <b>Business plus real estate: about {money(business + p.just_value)}.</b> Our estimate for the business ({money(business)})
+          {" "}plus the building&apos;s assessed value ({money(p.just_value)}), if the property is sold with it.
+        </div>
+      ) : null}
+      <div className="bp-owner-who"><div className="src">From the Florida Department of Revenue property tax roll ({p.roll.slice(0, 4)}).
+        Assessed value is the county&apos;s estimate of market value, for the whole parcel.</div></div>
     </div>
   );
 }
