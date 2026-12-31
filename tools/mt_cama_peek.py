@@ -1,11 +1,12 @@
-"""Montana CAMA file: which tables it holds and their columns (header lines only), to find commercial buildings."""
-import io, urllib.request, zipfile
+"""Montana CAMA geodatabase: table names, row counts and columns, to find commercial buildings. Names only."""
+import io, os, subprocess, sys, tempfile, urllib.request, zipfile
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyogrio"], check=True)
+import pyogrio
 UA = {"User-Agent": "SeeBITDA open-data loader"}
 raw = urllib.request.urlopen(urllib.request.Request(
     "https://ftpgeoinfo.msl.mt.gov/Data/Spatial/MSDI/Cadastral/Parcels/Statewide/StatewideCama.zip", headers=UA), timeout=900).read()
-z = zipfile.ZipFile(io.BytesIO(raw))
-for i in z.infolist():
-    print(f"{i.filename}  {i.file_size/1e6:.1f} MB")
-    if i.filename.lower().endswith((".txt", ".csv")):
-        with z.open(i) as f:
-            print("   header:", f.readline().decode("latin-1").strip()[:600])
+tmp = tempfile.mkdtemp(); zipfile.ZipFile(io.BytesIO(raw)).extractall(tmp)
+gdb = os.path.join(tmp, "StatewideCama.gdb")
+for name, _ in pyogrio.list_layers(gdb):
+    info = pyogrio.read_info(gdb, layer=name)
+    print(f"TABLE {name}: {info['features']:,} rows; " + ", ".join(info["fields"])[:900])
