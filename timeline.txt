@@ -1,0 +1,6 @@
+/api/points?bbox=-97.7,35.3,-97.3,35.6 200 836 ms 
+/api/points?bbox=-97.6,35.4,-97.5,35.5 200 295 ms 
+/api/businesses?limit=1 200 173 ms 
+/business/1333593 200 697 ms 
+/business/1289747 200 711 ms 
+/api/businesses/1289747 200 142 ms 
