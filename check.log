@@ -1,0 +1,16 @@
+ok    0.15s home page (/)
+ok    0.41s business list (/api/businesses?limit=5)
+ok    0.22s business count (/api/businesses/count)
+ok    0.48s map pins (/api/points)
+ok    7.02s search (/api/businesses?q=janitorial&limit=3)
+ok    0.48s business profile (panel) (/api/businesses/20272358?core=1)
+ok    0.36s business profile (related) (/api/businesses/20272358/related)
+ok    2.43s business page (/business/20272358)
+ok          contact info needs sign-in (401)
+ok    0.35s industry pages (/oklahoma)
+ok    0.20s NAICS list (/api/naics)
+ok    4.56s lenders (/api/lenders)
+ok    0.23s sitemap (/sitemap.xml)
+ok    0.21s sign-in available (/api/me)
+
+All checks passed
