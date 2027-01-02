@@ -1,0 +1,1445 @@
+run 53233024894 (042105a775804907320a4893987bf0f492bdd898): success
+##### IL: free public records
+=== irs990
+irs990: 17,938 IL exempt organizations with revenue of $50,000+
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  sample: FULCRUM POINT NEW MUSIC PROJECT <- FULCRUM POINT NEW MUSIC PROJECT revenue $222,351
+  sample: MIDWEST REGION LABORERS EMPLOYERS COOPERATION AND EDUCATION <- MIDWEST REGION LABORERS EMPLOYERS COOPERATION AND EDUCATION TRUST revenue $2,717,474
+  sample: GATEWAY MONTESSORI SCHOOL, INC. <- GATEWAY MONTESSORI SCHOOL revenue $1,361,614
+  sample: PRESERVATION CHICAGO, NFP <- PRESERVATION CHICAGO NFP revenue $708,725
+  sample: CHICAGO TAP THEATRE NFP <- CHICAGO TAP THEATRE NFP revenue $444,848
+  sample: SINGLES PLEASING THE LORD INC <- SINGLES PLEASING THE LORD INC revenue $93,195
+  sample: FIRST DEFENSE LEGAL AID <- FIRST DEFENSE LEGAL AID revenue $653,724
+  sample: HOME OF HOPE CANCER WELLNESS CENTER <- HOME OF HOPE CANCER WELLNESS CENTERS revenue $215,606
+  sample: THE DOUGLAS CENTER <- DOUGLAS CENTER revenue $2,002,966
+  sample: LAWYERS LEND-A-HAND TO YOUTH <- LAWYERS LEND-A-HAND TO YOUTH revenue $282,932
+  sample: POLARIS CHARTER ACADEMY <- POLARIS CHARTER ACADEMY revenue $6,028,539
+  sample: UNITED AFRICAN ORGANIZATION <- UNITED AFRICAN ORGANIZATION INC revenue $2,700,766
+irs990: saved records for 4,393 businesses
+Reported financials applied: 0 updated
+=== irs990_people
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+irs990_people: 4,393 matched nonprofits
+irs990_people: index 2027 unavailable (<HTTPError 404: 'Not Found'>)
+irs990_people: e-filed returns found for 4,324
+irs990_people: batch 2025_TEOS_XML_01A: 4 returns
+irs990_people: batch 2025_TEOS_XML_02A: 4 returns
+irs990_people: batch 2025_TEOS_XML_03A: 3 returns
+irs990_people: batch 2025_TEOS_XML_04A: 10 returns
+irs990_people: batch 2025_TEOS_XML_05A: 31 returns
+irs990_people: batch 2025_TEOS_XML_06A: 17 returns
+irs990_people: batch 2025_TEOS_XML_07A: 10 returns
+irs990_people: batch 2025_TEOS_XML_08A: 22 returns
+irs990_people: batch 2025_TEOS_XML_09A: 26 returns
+irs990_people: batch 2025_TEOS_XML_10A: 5 returns
+irs990_people: batch 2025_TEOS_XML_11A: 73 returns
+irs990_people: batch 2025_TEOS_XML_11B: 100 returns
+irs990_people: batch 2025_TEOS_XML_11C: 60 returns
+irs990_people: batch 2025_TEOS_XML_11D: 69 returns
+irs990_people: batch 2025_TEOS_XML_12A: 175 returns
+irs990_people: batch 2026_TEOS_XML_01A: 118 returns
+irs990_people: batch 2026_TEOS_XML_02A: 304 returns
+irs990_people: batch 2026_TEOS_XML_03A: 281 returns
+irs990_people: batch 2026_TEOS_XML_04A: 224 returns
+irs990_people: batch 2026_TEOS_XML_05A: 789 returns
+irs990_people: batch 2026_TEOS_XML_06A: 232 returns
+irs990_people: batch 2026_TEOS_XML_07A: 216 returns
+irs990_people: batch 2026_TEOS_XML_08A: 304 returns
+irs990_people: batch 2026_TEOS_XML_09A: 240 returns
+irs990_people: batch 2026_TEOS_XML_10A: 266 returns
+irs990_people: batch 2026_TEOS_XML_11A: 224 returns
+irs990_people: batch 2026_TEOS_XML_11B: 273 returns
+irs990_people: batch 2026_TEOS_XML_11C: 244 returns
+irs990_people: leadership for 3,404 nonprofits (920 unreadable)
+  sample: [('Jacqui Smith', 'EXEC DIR'), ('Joe Auvil', 'DIRECTOR'), ('Michael B Baggett', 'DIRECTOR')] preparer=MCGUIRE YUHAS HUFFMAN & BUCKLEY PC
+  sample: [('Dr Debra Stanford', 'PRESIDENT')] preparer=Go Big Accounting
+  sample: [('Todd Barnett', 'Director of Strategy'), ('Charlotte Barnett', 'Finance Director'), ('Marrice Coverson', 'Executive Director')] preparer=Velma Butler and Company Ltd
+  sample: [('Gudron Olson', 'PRES AND ADM')] preparer=LOBERG & ASSOCIATES PLLC
+  sample: [('Molly Hunsinger', 'BOARD PRESIDENT'), ('Erica Lamb', 'BOARD TREASURER'), ('Shemeka Nash', 'MEMBER')] preparer=TAX STRATEGY
+Traceback (most recent call last):
+  File "/home/runner/work/bizestimate/bizestimate/etl/irs990_people.py", line 175, in <module>
+    main()
+  File "/home/runner/work/bizestimate/bizestimate/etl/irs990_people.py", line 171, in main
+    enrich.save(cur, state, "irs990_people", out)
+  File "/home/runner/work/bizestimate/bizestimate/etl/enrich.py", line 29, in save
+    cur.execute("lock table business_sources in share row exclusive mode")
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg/cursor.py", line 97, in execute
+    raise ex.with_traceback(None)
+psycopg.OperationalError: consuming input failed: terminating connection due to administrator command
+SSL connection has been closed unexpectedly
+irs990_people failed (non-fatal)
+=== banks
+banks: 319 IL banks; year-end figures for 337 (20251231)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: FARMERS STATE BANK & TRUST COMPANY <- Farmers State Bank & Trust Co. revenue $7,412,000 assets $134,146,000
+  match: PETEFISH, SKILES & CO. <- Petefish, Skiles & Co. revenue $28,617,000 assets $474,925,000
+  match: THE CLAY CITY BANKING COMPANY <- The Clay City Banking Co. revenue $14,140,000 assets $250,704,000
+  match: MURPHY-WALL STATE BANK AND TRUST COMPANY <- Murphy-Wall State Bank and Trust Company revenue $11,304,000 assets $210,359,000
+  match: SHELBY COUNTY BANCORP, INC. <- Shelby County State Bank revenue $17,917,000 assets $362,117,000
+  match: FAIRVIEW STATE BANKING COMPANY <- Fairview State Banking Company revenue $2,220,000 assets $42,906,000
+  match: THE FARMERS STATE BANK AND TRUST COMPANY <- The Farmers State Bank and Trust Company revenue $10,533,000 assets $209,289,000
+  match: ITASCA BANK & TRUST CO. <- Itasca Bank & Trust Co. revenue $45,032,000 assets $776,732,000
+  match: PONTIAC BANCORP, INC. <- Bank of Pontiac revenue $64,821,000 assets $1,170,761,000
+  match: PARKWAY BANCORP, INC. <- Parkway Bank and Trust Company revenue $191,252,000 assets $3,620,138,000
+  match: FIRST SECURE BANK GROUP, INC. <- First Secure Community Bank revenue $28,633,000 assets $525,843,000
+  match: FIRST AMERICAN BANK CORPORATION <- First American Bank revenue $483,956,000 assets $8,113,852,000
+banks: unmatched: ['1NB Bank', '1st Community Bank', '1st Equity Bank', 'Albank National Association', 'Alliance Community Bank', 'Amalgamated Bank of Chicago', 'American Commercial Bank & Trust, National Association', 'American Community Bank & Trust', 'American Eagle Bank', 'American Metro Bank', 'Anchor State Bank', 'Anderson State Bank', 'Anna-Jonesboro National Bank', 'Apple River State Bank', 'BMO Bank National Association', 'BMO Harris Central National Association', 'Bank & Trust Company', 'Bank of Belleville', 'Bank of Calhoun County', 'Bank of Farmington', 'Bank of Kampsville', "Bank of O'Fallon", 'Bank of Springfield', 'Bank of Stronghurst', 'Bank of Yates City', 'BankChampaign, National Association', 'BankOrion', 'Banterra Bank', 'Barrington Bank & Trust Company, National Association', 'Beardstown Savings s.b.', 'Belmont Bank & Trust Company', 'Better Banks', 'Beverly Bank & Trust Company, National Association', 'Blackhawk Bank & Trust', 'Brickyard Bank', 'Buckley State Bank', 'Buena Vista National Bank', 'Burling Bank', 'Busey Bank', 'Byline Bank']
+fdic: saved records for 13 businesses
+Reported financials applied: 0 updated
+=== ncua
+ncua: 2026-12 unavailable (<HTTPError 404: 'Not Found'>)
+ncua: 186 IL credit unions (2026-09)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: STATE FARM <- State Farm revenue $249,553,001 assets $5,813,083,622
+  match: TRINITY D <- Trinity U.C.C. revenue $152,879 assets $4,100,270
+  match: HARVARD COMMUNITY SENIOR CENTER <- Harvard Community revenue $1,517,945 assets $21,050,837
+  match: PARK MANOR CHRISTIAN CHURCH <- Park Manor Christian Church revenue $148,545 assets $1,522,245
+  match: FELLOWSHIP MISSIONARY BAPTIST CHURCH <- Fellowship Baptist Church revenue $95,783 assets $1,058,385
+  match: WESLEY FOUNDATION AT ILLINOIS STATE UNIVERSITY <- Illinois State revenue $18,989,912 assets $254,163,580
+  match: SERVICE PLUS, INC. <- Service Plus revenue $1,660,592 assets $34,448,062
+  match: ROCK VALLEY INC. <- Rock Valley revenue $13,728,009 assets $199,619,753
+ncua: unmatched: ['1St Midamerica', '2 Rivers Area', '77Th Street Depot', 'A.A.E.C.', 'A.S.H. Employees', 'Abbott Laboratories', 'Abri', 'Access', 'Acme Continental', 'Advantage One', 'Alero Financial', 'Alliant', 'Alton Municipal Employees', 'Altonized Community', 'Ambraw', 'Anco Community', 'Area Educational', "Aurora Firefighters'", 'Aurora Policemen', 'Aurora Postal Employees', 'B.E.A.', 'Baxter', 'Berean', 'Bethel A.M.E. Church', 'Blackhawk Area', 'Blaw-Knox', 'Bloomington Municipal', 'Bloomington Postal Employees', 'Burlington Northern Santa Fe Railwy', 'C T A F C', 'Canals & Trails', 'Carbondale Highway', 'Catholic & Community', 'Cbi', 'Central Credit Union Of Illinois', 'Central Illinois', 'Chicago Area Office', 'Chicago Avenue Garage', "Chicago Firefighter'S", 'Chicago Firemans Assoc']
+ncua: saved records for 8 businesses
+Reported financials applied: 0 updated
+=== sec
+sec: listing 'all' hit EDGAR's cap at 12,000; fetching it by name
+sec: 12,943 IL filers listed
+sec: 150 with recent annual revenue
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: AAR CORP. <- AAR CORP ['AIR'] FY2026 revenue $3,308,000,000
+  match: ABBOTT HEALTHCARE (PUERTO RICO) LTD. C/O ABBOTT LABORATORIES <- ABBOTT LABORATORIES ['ABT'] FY2025 revenue $44,328,000,000
+  match: ABBVIE INC <- AbbVie Inc. ['ABBV'] FY2025 revenue $61,160,000,000
+  match: ACCEL ENTERTAINMENT GAMING LLC <- Accel Entertainment, Inc. ['ACEL'] FY2025 revenue $1,330,960,000
+  match: ACCO BRANDS CORPORATION <- ACCO BRANDS Corp ['ACCO'] FY2025 revenue $1,524,700,000
+  match: ARTHUR J. GALLAGHER & CO. <- Arthur J. Gallagher & Co. ['AJG'] FY2025 revenue $13,942,000,000
+  match: ASCENT INDUSTRIES CO. <- ASCENT INDUSTRIES CO. ['ACNT'] FY2025 revenue $74,942,000
+  match: ASSERTIO MANAGEMENT, LLC <- Assertio Holdings, Inc. [] FY2025 revenue $118,713,000
+  match: ATI HOLDINGS, LLC <- ATI Physical Therapy, Inc. [] FY2024 revenue $753,064,000
+  match: THE AZEK COMPANY LLC <- AZEK Co Inc. [] FY2024 revenue $1,441,448,000
+  match: BAB, INC. <- BAB INC ['BABB'] FY2025 revenue $3,439,398
+  match: BAXTER INTERNATIONAL INC. <- BAXTER INTERNATIONAL INC ['BAX'] FY2025 revenue $11,244,000,000
+  match: CARS.COM, LLC <- Cars.com Inc. ['CARS'] FY2025 revenue $723,239,000
+  match: CBOE SERVICES CO. <- CBOE Holdings, Inc. ['CBOE'] FY2025 revenue $4,714,200,000
+  match: CENTURY ALUMINUM COMPANY <- CENTURY ALUMINUM CO ['CENX'] FY2025 revenue $2,527,900,000
+  match: CHICAGO RIVET & MACHINE CO. <- CHICAGO RIVET & MACHINE CO ['CVR'] FY2025 revenue $27,890,260
+  match: COEUR MINING, INC. <- COEUR D ALENE MINES CORP ['CDE'] FY2025 revenue $2,070,126,000
+  match: ADTALEM GLOBAL EDUCATION, INC. <- Adtalem Global Education ['CVSA'] FY2026 revenue $1,954,085,000
+  match: CTS CORPORATION <- CTS CORP ['CTS'] FY2025 revenue $541,318,000
+  match: ENFUSION LTD, LLC <- Enfusion, Inc. [] FY2024 revenue $201,611,000
+sec: unmatched (largest first): [(147658000000, 'Walgreens Boots Alliance, Inc.'), (80269000000, 'ARCHER DANIELS MIDLAND CO'), (67685000000, 'ALLSTATE CORP'), (59070000000, 'UAL CORP'), (47704000000, 'DEERE & CO'), (39424000000, 'US Foods Holding Corp.'), (38537000000, 'KRAFT FOODS INC'), (28432000000, 'Medline Inc.'), (26885000000, 'MCDONALDS CORP'), (26115600000, 'JONES LANG LASALLE INC'), (24258000000, 'EXELON CORP'), (22424100000, 'CDW Corp'), (17942000000, 'GRAINGER W W INC'), (16044000000, 'ILLINOIS TOOL WORKS INC'), (14989000000, 'CNA FINANCIAL CORP'), (12749000000, 'KELLANOVA'), (12392820000, 'Ulta Beauty, Inc.'), (11682000000, 'MOTOROLA INC'), (11281600000, 'CONAGRA BRANDS INC.'), (9136300000, 'OLD REPUBLIC INTERNATIONAL CORP'), (8989300000, 'PACKAGING CORP OF AMERICA'), (8092571000, 'DOVER Corp'), (8086400000, 'NORTHERN TRUST CORP'), (7219000000, 'CORN PRODUCTS INTERNATIONAL INC'), (7101000000, 'Hyatt Hotels Corp')]
+sec: saved records for 60 businesses
+Reported financials applied: 0 updated
+=== public_companies
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+public_companies: 7,340 public companies (from 9,390 tickers)
+=== sba_loans
+sba_loans: CKAN API failed (HTTP Error 404: Not Found); reading the dataset page
+sba_loans: files ['https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY2010_Present_asof_260930.csv', 'https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2020_Present_asof_260930.csv']
+sba_loans: 504 columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'cdc_name', 'cdc_street', 'cdc_city', 'cdc_state', 'cdc_zip', 'thirdpartylender_name', 'thirdpartylender_city', 'thirdpartylender_state', 'thirdpartydollars', 'grossapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'jobssupported', 'collateralind']
+sba_loans: 2,359 IL 504 loans since FY2020 in FOIA_504_FY2010_Present_asof_260930.csv
+sba_loans: 7(a) columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'bankname', 'bankfdicnumber', 'bankncuanumber', 'bankstreet', 'bankcity', 'bankstate', 'bankzip', 'grossapproval', 'sbaguaranteedapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'initialinterestrate', 'fixedorvariableinterestind', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'revolverstatus', 'jobssupported', 'collateralind', 'soldsecmrktind']
+sba_loans: 13,842 IL 7(a) loans since FY2020 in FOIA_7a_FY2020_Present_asof_260930.csv
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+sba_loans: 13,170 borrowers; matched 4,306 to 4,148 businesses; 428 with a change of ownership
+  sample: DECKER 24 HR TRUCK AND TRAILER, INC.: 1 loan(s), latest 504 $415,000 2019-10-02 via First Mid Bank & Trust, National Association (Existing or more than 2 years old)
+  sample: M & G GRAPHICS, INC.: 1 loan(s), latest 504 $485,000 2019-10-03 via JPMorgan Chase Bank, National Association (Existing or more than 2 years old)
+  sample: LIBERTY GLASS TECHS, INC.: 1 loan(s), latest 504 $320,000 2019-10-07 via Union National Bank (Existing or more than 2 years old)
+  sample: COGNATI GROUP, LTD.: 1 loan(s), latest 504 $678,000 2019-10-18 via Foresight Bank (Existing or more than 2 years old)
+  sample: MEADOWS GROUP MANAGEMENT INC: 1 loan(s), latest 504 $1,360,000 2019-10-18 via Byline Bank (Existing or more than 2 years old)
+  sample: B & B FOOD SERVICE INC: 1 loan(s), latest 504 $2,611,000 2019-10-21 via Belmont Bank & Trust Company (Existing or more than 2 years old)
+  sample: QUAD CITY PSYCHOTHERAPY, PLLC A PROFESSIONAL LIMITED LIABILI: 1 loan(s), latest 504 $71,000 2019-10-23 via BankOrion (Existing or more than 2 years old)
+  sample: SHEENA HOFFMANN, LLC: 1 loan(s), latest 504 $124,000 2019-10-24 via Old National Bank (Existing or more than 2 years old)
+  sample: M14 HOOPS, INC.: 1 loan(s), latest 504 $920,000 2019-10-25 via Chase Manhattan USA (Existing or more than 2 years old)
+  sample: QUESADILLA LA REINA DEL SUR INC: 2 loan(s), latest 7(a) $101,000 2020-02-25 via JPMorgan Chase Bank, National Association (Existing or more than 2 years old)
+sba: saved records for 4,148 businesses
+Lenders: 263,082 business-bank links across 1,273 lenders
+=== contracts
+contracts: FY2022: 2,399 recipients
+contracts: FY2023: 2,338 recipients
+contracts: FY2024: 2,251 recipients
+contracts: FY2025: 2,088 recipients
+contracts: FY2026: 1,896 recipients
+contracts: FY2027: 504 recipients
+contracts: 2,905 recipients with $25,000+ over 6 fiscal years
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: W.S. DARLEY & CO. <- W S DARLEY & CO $7,519,945,870 ['category_business', 'corporate_entity_not_tax_exempt', 'small_business', 'special_designations'] customers ['Defense Logistics Agency', 'Federal Acquisition Service', 'Department of the Navy']
+  match: SUPPLYCORE INC. <- SUPPLYCORE LLC $3,458,783,950 ['category_business', 'corporate_entity_not_tax_exempt', 'limited_liability_corporation', 'other_than_small_business'] customers ['Defense Logistics Agency', 'Federal Acquisition Service', 'Department of the Air Force']
+  match: FERMI FORWARD DISCOVERY GROUP, LLC <- FERMI FORWARD DISCOVERY GROUP, LLC $2,687,070,009 ['category_business', 'corporate_entity_tax_exempt', 'nonprofit', 'other_than_small_business'] customers []
+  match: AAR CORP. <- AAR GOVERNMENT SERVICES, INC. $1,585,065,965 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Department of State', 'Department of the Air Force', 'Department of the Navy']
+  match: DMS PHARMACEUTICAL GROUP, INC. <- DMS PHARMACEUTICAL GROUP INC $1,352,568,501 ['category_business', 'corporate_entity_not_tax_exempt', 'small_business', 'special_designations'] customers ['Defense Logistics Agency', 'Department of Veterans Affairs']
+  match: SONOVA U.S. CORPORATE SERVICES, LLC <- SONOVA USA INC $1,166,948,119 ['category_business', 'corporate_entity_not_tax_exempt', 'manufacturer_of_goods', 'other_than_small_business'] customers ['Department of Veterans Affairs', 'Indian Health Service', 'Federal Prison System / Bureau of Prisons']
+  match: US FOODS, INC. <- US FOODS INC $1,074,170,833 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Department of Veterans Affairs', 'Defense Health Agency', 'Department of the Army']
+  match: KAY AND ASSOCIATES, INC. <- KAY AND ASSOCIATES, INC. $763,253,005 ['category_business', 'minority_owned_business', 'other_minority_owned_business', 'small_business'] customers ['Department of the Navy', 'Department of the Air Force', 'National Aeronautics and Space Administration']
+  match: RICHARD GROUP LLC <- RICHARD GROUP LLC $743,543,313 ['category_business', 'corporate_entity_not_tax_exempt', 'corporate_entity_tax_exempt', 'limited_liability_corporation'] customers ['Department of Veterans Affairs', 'Department of the Army', 'Public Buildings Service']
+  match: COVENANT AVIATION SECURITY, LLC <- COVENANT AVIATION SECURITY, LLC $733,553,852 ['category_business', 'limited_liability_corporation', 'minority_owned_business', 'other_minority_owned_business'] customers ['Transportation Security Administration', 'Department of Veterans Affairs']
+  match: PARAGON MICRO INC. <- PARAGON MICRO INC $606,755,275 ['category_business', 'corporate_entity_not_tax_exempt', 'small_business', 'special_designations'] customers ['Department of the Air Force', 'Department of the Navy', 'Federal Bureau of Investigation']
+  match: ABBOTT HEALTHCARE (PUERTO RICO) LTD. C/O ABBOTT LABORATORIES <- ABBOTT LABORATORIES INC. $419,034,815 ['category_business', 'corporate_entity_not_tax_exempt', 'manufacturer_of_goods', 'other_than_small_business'] customers ['Department of Veterans Affairs', 'Department of the Army', 'Defense Health Agency']
+contracts: saved records for 1,494 businesses
+=== fmcsa
+fmcsa: 146,693 IL carriers; fields ['add_date', 'bus_units', 'business_org_desc', 'business_org_id', 'carrier_mailing_city', 'carrier_mailing_cnty', 'carrier_mailing_country', 'carrier_mailing_state', 'carrier_mailing_street', 'carrier_mailing_zip', 'carrier_operation', 'carship', 'crgo_genfreight', 'dot_number', 'driver_inter_total', 'dun_bradstreet_no', 'fleetsize', 'hm_ind', 'legal_name', 'mcs150_mileage', 'mcs150_mileage_year', 'mcs150_update_code_id', 'phy_city', 'phy_cnty', 'phy_country', 'phy_omc_region', 'phy_state', 'phy_street', 'phy_zip', 'power_units', 'review_type', 'safety_inv_terr', 'safety_rating', 'safety_rating_date', 'status_code', 'total_intrastate_drivers', 'truck_units']
+fmcsa: 25,098 active carriers with 2+ power units
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: US FOODS, INC. <- US FOODS INC 4941 trucks, 5453 drivers
+  match: STERICYCLE, INC. <- STERICYCLE INC 4131 trucks, 3289 drivers
+  match: ILLINOIS CENTRAL SCHOOL BUS, LLC <- ILLINOIS CENTRAL SCHOOL BUS LLC 2619 trucks, 3073 drivers
+  match: C.B. SUPPLY, INC. <- ABC SUPPLY INTERIORS, INC. 2346 trucks, 2376 drivers
+  match: MR. BULT'S, INC. <- MR BULT'S INC 1597 trucks, 1132 drivers
+  match: MARIANI ENTERPRISES, INC <- MARIANI ENTERPRISES LLC 1441 trucks, 2587 drivers
+  match: SAFEWAY TRANSPORTATION SERVICES CORP. <- SAFEWAY TRANSPORTATION SERVICES CORP 1393 trucks, 1393 drivers
+  match: NOVA LINES, INC. <- NOVA LINES INC 1298 trucks, 1298 drivers
+  match: GROWMARK INC. <- GROWMARK INC 1294 trucks, 749 drivers
+  match: Y  & L TRUCKING INC. <- C&K TRUCKING LLC 995 trucks, 995 drivers
+  match: CRYSTAL CLEAN, LLC <- CRYSTAL CLEAN, LLC 978 trucks, 820 drivers
+  match: PRAIRIE FARMS DAIRY, INC. <- PRAIRIE FARMS DAIRY 966 trucks, 849 drivers
+fmcsa: saved records for 7,615 businesses
+fmcsa: 13,476 unmatched companies saved as record-only listings
+=== state_filings
+state_filings: no free bulk registration file for IL; skipped
+=== founded
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+founded: lookup errors {404: 1005, 'TimeoutError': 68, 429: 10}
+founded: looked up 15,000 domains in 3,815s; 219,476 with a registration year cached
+founded: saved records for 51,192 businesses
+=== signals
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Sell signals: 27,616 businesses scored, 996 at 40+ (25,820 changed)
+=== indexable
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+indexable: IL 121,171 of 203,062 pages (2,614 changed, 220 s)
+##### IL: second load (matches records and headcounts to the new businesses)
+Lean load for IL: free public records only (no paid lookups, no map-only listings)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema unchanged since last applied; skipped
+IRS margins: cache is recent; skipping download
+  562991 at $2,000,000: industry (0.1303, 'Waste management and remediation services') -> margin 16.1%
+  561720 at $1,000,000: industry (0.0952, 'Administrative and support services') -> margin 11.8%
+  238220 at $3,000,000: industry (0.094, 'Specialty trade contractors') -> margin 10.6%
+  722511 at $1,500,000: industry (0.08, 'Food services and drinking places') -> margin 9.9%
+  541330 at $5,000,000: industry (0.1453, 'Professional, scientific, and technical services') -> margin 14.4%
+adjust: FRED unavailable; built-in CPI figures through 2025 (TimeoutError('The read operation timed out'))
+adjust: IL employment growth 2020-2023 for 1,577 industries
+  inflation 2019 -> now: 1.259, 2022 -> now: 1.1
+  growth 561730: 1.176
+  growth 562991: 1.026
+  growth 423320: 0.973
+  growth 423430: 1.063
+  growth 238220: 1.081
+  growth 722511: 0.935
+size_factors: cache is recent; skipping download
+  423320 41 employees: benchmark $1,500,000 -> $1,032,535
+  561730 30 employees: benchmark $150,000 -> $135,681
+  423430 9 employees: benchmark $1,200,000 -> $1,071,227
+  562991 52 employees: benchmark $180,000 -> $183,783
+Form 5500: F_5500 2020: 31 MB in 0s
+Form 5500: F_5500 2020 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2020: 6,525 IL retirement plans of 249,314 filings; in-state filings by type: {'entity=2 pension=y active=y': 6544, 'entity=2 pension=n active=y': 3573, 'entity=4 pension=n active=n': 491, 'entity=2 pension=y active=n': 344, 'entity=2 pension=n active=n': 321, 'entity=1 pension=y active=y': 179, 'entity=1 pension=n active=y': 151, 'entity=3 pension=y active=y': 134}
+Form 5500: F_5500_SF 2020: 106 MB in 0s
+Form 5500: F_5500_SF 2020 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2020: 23,894 IL retirement plans of 640,549 filings; in-state filings by type: {'entity=1 pension=y active=y': 23894, 'entity=1 pension=y active=n': 1358, 'entity=1 pension=n active=n': 140, 'entity=2 pension=y active=y': 110, 'entity=1 pension=n active=y': 77, 'entity=2 pension=y active=n': 5, 'entity=2 pension=n active=y': 2}
+Form 5500: F_5500 2021: 31 MB in 0s
+Form 5500: F_5500 2021 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2021: 6,243 IL retirement plans of 243,667 filings; in-state filings by type: {'entity=2 pension=y active=y': 6259, 'entity=2 pension=n active=y': 3760, 'entity=4 pension=n active=n': 467, 'entity=2 pension=y active=n': 359, 'entity=2 pension=n active=n': 263, 'entity=1 pension=y active=y': 170, 'entity=1 pension=n active=y': 149, 'entity=3 pension=y active=y': 124}
+Form 5500: F_5500_SF 2021: 110 MB in 1s
+Form 5500: F_5500_SF 2021 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2021: 24,440 IL retirement plans of 667,685 filings; in-state filings by type: {'entity=1 pension=y active=y': 24440, 'entity=1 pension=y active=n': 1432, 'entity=1 pension=n active=n': 207, 'entity=2 pension=y active=y': 105, 'entity=1 pension=n active=y': 47, 'entity=2 pension=y active=n': 10, 'entity=2 pension=n active=y': 2}
+Form 5500: F_5500 2022: 31 MB in 0s
+Form 5500: F_5500 2022 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2022: 6,051 IL retirement plans of 243,196 filings; in-state filings by type: {'entity=2 pension=y active=y': 6066, 'entity=2 pension=n active=y': 3672, 'entity=4 pension=n active=n': 485, 'entity=2 pension=y active=n': 369, 'entity=2 pension=n active=n': 281, 'entity=1 pension=y active=y': 172, 'entity=1 pension=n active=y': 153, 'entity=3 pension=y active=y': 123}
+Form 5500: F_5500_SF 2022: 117 MB in 0s
+Form 5500: F_5500_SF 2022 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2022: 25,353 IL retirement plans of 713,591 filings; in-state filings by type: {'entity=1 pension=y active=y': 25353, 'entity=1 pension=y active=n': 1624, 'entity=1 pension=n active=n': 126, 'entity=2 pension=y active=y': 101, 'entity=1 pension=n active=y': 52, 'entity=2 pension=y active=n': 11, 'entity=2 pension=n active=y': 2}
+Form 5500: F_5500 2023: 29 MB in 0s
+Form 5500: F_5500 2023 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2023: 5,370 IL retirement plans of 232,416 filings; in-state filings by type: {'entity=2 pension=y active=y': 5386, 'entity=2 pension=n active=y': 3735, 'entity=4 pension=n active=n': 419, 'entity=2 pension=y active=n': 305, 'entity=2 pension=n active=n': 270, 'entity=1 pension=y active=y': 170, 'entity=1 pension=n active=y': 146, 'entity=3 pension=y active=y': 108}
+Form 5500: F_5500_SF 2023: 131 MB in 1s
+Form 5500: F_5500_SF 2023 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2023: 27,857 IL retirement plans of 765,120 filings; in-state filings by type: {'entity=1 pension=y active=y': 27857, 'entity=1 pension=y active=n': 1767, 'entity=2 pension=y active=y': 118, 'entity=1 pension=n active=y': 40, 'entity=1 pension=n active=n': 22, 'entity=2 pension=y active=n': 8, 'entity=2 pension=n active=y': 2, 'entity=2 pension=n active=n': 1}
+Form 5500: F_5500 2024: 29 MB in 0s
+Form 5500: F_5500 2024 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2024: 5,202 IL retirement plans of 227,438 filings; in-state filings by type: {'entity=2 pension=y active=y': 5221, 'entity=2 pension=n active=y': 3596, 'entity=4 pension=n active=n': 420, 'entity=2 pension=y active=n': 316, 'entity=2 pension=n active=n': 238, 'entity=1 pension=y active=y': 170, 'entity=1 pension=n active=y': 152, 'entity=3 pension=y active=y': 104}
+Form 5500: F_5500_SF 2024: 137 MB in 1s
+Form 5500: F_5500_SF 2024 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2024: 29,404 IL retirement plans of 801,810 filings; in-state filings by type: {'entity=1 pension=y active=y': 29404, 'entity=1 pension=y active=n': 2126, 'entity=2 pension=y active=y': 116, 'entity=1 pension=n active=y': 34, 'entity=1 pension=n active=n': 14, 'entity=2 pension=y active=n': 4, 'entity=2 pension=n active=y': 1}
+Form 5500: F_5500 2025: 25 MB in 0s
+Form 5500: F_5500 2025 columns: {'ein': 'SPONS_DFE_EIN', 'plan_num': 'SPONS_DFE_PN', 'name': 'SPONSOR_DFE_NAME', 'dba': 'SPONS_DFE_DBA_NAME', 'address': 'SPONS_DFE_MAIL_US_ADDRESS1', 'city': 'SPONS_DFE_MAIL_US_CITY', 'state': 'SPONS_DFE_MAIL_US_STATE', 'zip': 'SPONS_DFE_MAIL_US_ZIP', 'loc_address': 'SPONS_DFE_LOC_US_ADDRESS1', 'loc_city': 'SPONS_DFE_LOC_US_CITY', 'loc_state': 'SPONS_DFE_LOC_US_STATE', 'loc_zip': 'SPONS_DFE_LOC_US_ZIP', 'naics': 'BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SPONS_SIGNED_NAME', 'plan_eff': 'PLAN_EFF_DATE', 'active': 'TOT_ACTIVE_PARTCP_CNT', 'pension': 'TYPE_PENSION_BNFT_CODE', 'entity': 'TYPE_PLAN_ENTITY_CD'}
+Form 5500: F_5500 2025: 4,601 IL retirement plans of 195,824 filings; in-state filings by type: {'entity=2 pension=y active=y': 4619, 'entity=2 pension=n active=y': 2925, 'entity=2 pension=y active=n': 297, 'entity=4 pension=n active=n': 256, 'entity=2 pension=n active=n': 198, 'entity=1 pension=y active=y': 93, 'entity=3 pension=y active=y': 92, 'entity=1 pension=n active=y': 72}
+Form 5500: F_5500_SF 2025: 135 MB in 1s
+Form 5500: F_5500_SF 2025 columns: {'ein': 'SF_SPONS_EIN', 'plan_num': 'SF_PLAN_NUM', 'name': 'SF_SPONSOR_NAME', 'dba': 'SF_SPONSOR_DFE_DBA_NAME', 'address': 'SF_SPONS_US_ADDRESS1', 'city': 'SF_SPONS_US_CITY', 'state': 'SF_SPONS_US_STATE', 'zip': 'SF_SPONS_US_ZIP', 'loc_address': 'SF_SPONS_LOC_US_ADDRESS1', 'loc_city': 'SF_SPONS_LOC_US_CITY', 'loc_state': 'SF_SPONS_LOC_US_STATE', 'loc_zip': 'SF_SPONS_LOC_US_ZIP', 'naics': 'SF_BUSINESS_CODE', 'ack_id': 'ACK_ID', 'signer': 'SF_SPONS_SIGNED_NAME', 'plan_eff': 'SF_PLAN_EFF_DATE', 'active': 'SF_TOT_ACT_PARTCP_EOY_CNT', 'pension': 'SF_TYPE_PENSION_BNFT_CODE', 'entity': 'SF_PLAN_ENTITY_CD'}
+Form 5500: F_5500_SF 2025: 29,346 IL retirement plans of 799,805 filings; in-state filings by type: {'entity=1 pension=y active=y': 29346, 'entity=1 pension=y active=n': 2029, 'entity=2 pension=y active=y': 109, 'entity=1 pension=n active=y': 33, 'entity=1 pension=n active=n': 18, 'entity=2 pension=y active=n': 2, 'entity=2 pension=n active=y': 1}
+Form 5500: F_5500 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500 2027: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2027: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: 43,133 IL sponsors with retirement plans
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Form 5500: matched 33,252 of 43,133 sponsors to 32,750 listed businesses
+Form 5500: largest unmatched sponsors: [(24840, 'MEDLINE INDUSTRIES, INC.', 'NORTHFIELD'), (24331, 'UNITED AIRLINES, INC.', 'CHICAGO'), (24044, 'MCDONALDS CORPORATION AND SUBSIDIARIES', 'CHICAGO'), (23400, 'CONAGRA BRANDS, INC.', 'CHICAGO'), (21791, 'TAKEDA PHARMACEUTICAL U.S.A., INC.', 'DEERFIELD'), (21517, 'DURHAM SCHOOL SERVICES, L.P.', 'LISLE'), (20752, 'HAH HOLDINGS, LLC', 'CHICAGO'), (20665, 'EXELON CORPORATION', 'CHICAGO'), (20346, 'DISCOVER FINANCIAL SERVICES', 'RIVERWOODS'), (20280, 'BMO FINANCIAL CORP.', 'CHICAGO'), (20254, 'NORTHWESTERN UNIVERSITY', 'EVANSTON'), (20207, 'ADDUS HEALTHCARE, INC.', 'DOWNERS GROVE'), (19031, 'DEERE & COMPANY', 'MOLINE'), (18770, 'WASHINGTON UNIVERSITY IN ST. LOUIS', 'EDWARDSVILLE'), (18757, 'W. W. GRAINGER, INC.', 'LAKE FOREST'), (18729, 'LSC COMMUNICATIONS US, LLC', 'CHICAGO'), (16765, 'PROMAN GROUP, INC.', 'NORTHBROOK'), (16761, 'LKQ CORPORATION', 'CHICAGO'), (16490, 'AUDIO VISUAL SERVICES GROUP INC', 'SCHILLER PARK'), (16489, 'ILLINOIS TOOL WORKS INC.', 'GLENVIEW'), (15753, 'RUSH UNIVERSITY MEDICAL CENTER', 'CHICAGO'), (15415, 'R. R. DONNELLEY & SONS COMPANY', 'CHICAGO'), (15347, 'MARMON HOLDINGS, INC', 'CHICAGO'), (14290, 'HUB INTERNATIONAL LIMITED', 'DOWNERS GROVE'), (14054, 'ADVOCATE AURORA HEALTH, INC', 'DOWNERS DROVE'), (14010, 'AON CORPORATION', 'CHICAGO'), (13718, 'ENDEAVOR HEALTH CLINICAL OPERATIONS', 'EVANSTON'), (13413, 'THE UNIVERSITY OF CHICAGO MEDICAL CENTER', 'CHICAGO'), (13285, 'THE BOYD GROUP (U.S.) INC.', 'ELMHURST'), (13279, 'CATERPILLAR INC.', 'DEERFIELD'), (13212, 'DOVER CORPORATION', 'DOWNERS GROVE'), (13164, 'SP PLUS CORPORATION', 'CHICAGO'), (13142, 'GREAT LAKES SERVICES, LLC', 'CHICAGO'), (13113, 'CLEVELAND-CLIFFS STEEL LLC', 'CHICAGO'), (13033, 'CWGS GROUP, LLC', 'LINCOLNSHIRE'), (12893, 'US LBM HOLDINGS, LLC', 'BUFFALO GROVE'), (12506, 'LSC COMMUNICATIONS LLC', 'WARRENVILLE'), (12483, 'TRANSDEV NORTH AMERICA, INC.', 'LOMBARD'), (12475, 'CSI USA INC.', 'CHICAGO'), (12148, 'PACKAGING CORPORATION OF AMERICA', 'LAKE FOREST')]
+  sample: GNK TECHNOLOGIES, INC. -> 2020: 5, 2021: 5, 2022: 4, 2023: 3 (sponsor GNK TECHNOLOGIES, INC.)
+  sample: ND PAPER INC. -> 2020: 894, 2021: 736, 2022: 763, 2023: 798, 2024: 580, 2025: 700 (sponsor ND PAPER INC.)
+  sample: JOHNSTON INVESTMENT COUNSEL LTD. -> 2020: 1, 2021: 1, 2022: 1, 2023: 2, 2024: 2, 2025: 3 (sponsor JOHNSTON INVESTMENT COUNSEL)
+  sample: RIVER CITY MILLWORK INC -> 2020: 35, 2021: 31 (sponsor RIVER CITY MILLWORK, INC.)
+  sample: MCHENRY COUNTY VISUAL COMMUNICATIONS INC. -> 2020: 3, 2021: 3, 2022: 3, 2023: 5, 2024: 5, 2025: 5 (sponsor MCHENRY COUNTY VISUAL COMMUNICATIONS, INC.)
+  sample: MASTERS IN EDUCATION INC -> 2020: 2, 2021: 2, 2022: 7, 2023: 29, 2024: 28, 2025: 33 (sponsor MASTERS IN EDUCATION INC)
+  sample: COMMUNICATION CONNECTIONS, INC. -> 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1 (sponsor COMMUNICATION CONNECTIONS, INC.)
+  sample: MYSHOCK HOLDINGS, INC. -> 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 4, 2025: 4 (sponsor MYSHOCK HOLDINGS, INC.)
+  sample: MAKERITE MANUFACTURING CO., INC. -> 2020: 22, 2021: 21, 2022: 19, 2023: 19, 2024: 16, 2025: 16 (sponsor MAKERITE MANUFACTURING CO., INC.)
+  sample: DENTAL DIMENSIONS, LTD. -> 2020: 6, 2021: 5 (sponsor DENTAL DIMENSIONS, LTD)
+  sample: SERVICE MACHINE COMPANY -> 2020: 13, 2021: 13, 2022: 12, 2023: 13, 2024: 12, 2025: 11 (sponsor SERVICE MACHINE CO., INC.)
+  sample: BOB ROGERS TRAVEL, INC. -> 2020: 19, 2021: 37, 2022: 44, 2023: 48, 2024: 50, 2025: 60 (sponsor BOB ROGERS TRAVEL, INC.)
+  sample: SALES & MARKET SERVICE ASSOCIATES -> 2020: 7, 2021: 7, 2022: 7, 2023: 6, 2024: 6, 2025: 6 (sponsor SALES & MARKET SERVICE ASSOCIATES)
+  sample: ISRAEL LEVY DIAMOND CUTTERS, INC. -> 2020: 24, 2021: 23, 2022: 23, 2023: 23, 2024: 20, 2025: 18 (sponsor ISRAEL LEVY DIAMOND CUTTERS, INC.)
+  sample: JEMZ CORPORATION -> 2020: 6, 2021: 6, 2022: 5, 2023: 5, 2024: 5, 2025: 5 (sponsor JEMZ CORPORATION)
+Form 5500: Schedule H 2020: audit firms for 3,803 194,286-filing plans
+Form 5500: Schedule H 2021: audit firms for 3,745 194,286-filing plans
+Form 5500: Schedule H 2022: audit firms for 3,749 194,286-filing plans
+Form 5500: Schedule H 2023: audit firms for 3,201 194,286-filing plans
+Form 5500: Schedule H 2024: audit firms for 3,150 194,286-filing plans
+Form 5500: Schedule H 2025: audit firms for 2,857 194,286-filing plans
+Form 5500: Schedule H 2026 unavailable (<HTTPError 404: 'Not Found'>)
+Form 5500: Schedule H 2027 unavailable (<HTTPError 404: 'Not Found'>)
+form5500_people: saved records for 32,750 businesses
+Form 5500: Schedule A 2024: insurance contracts for 3,042 IL employers, brokers for 2,726
+Form 5500: Schedule A 2025: insurance contracts for 2,635 IL employers, brokers for 2,272
+Form 5500: Schedule A 2026 unavailable (<HTTPError 404: 'Not Found'>)
+Form 5500: Schedule A 2027 unavailable (<HTTPError 404: 'Not Found'>)
+benefits_insurance: saved records for 2,417 businesses
+benefits_brokers: saved records for 2,186 businesses
+Form 5500: signers for 8,752 businesses, audit firms for 3,081
+form5500: 10,831 unmatched companies saved as record-only listings
+Estimates re-based on recent retirement-plan headcounts: 23,025 updated (133 staffing firms/PEOs skipped)
+Form 5500: headcounts saved
+Wrote 2052 benchmarks from Economic Census 2022 to /home/runner/work/bizestimate/bizestimate/etl/../data/benchmarks.csv (1575 using IL figures)
+CKAN API failed (HTTP Error 404: Not Found); falling back to the dataset page
+Found 13 PPP files
+public_150k_plus_240930.csv: 40,814 IL loans
+public_up_to_150k_10_240930.csv: 0 IL loans
+public_up_to_150k_11_240930.csv: 0 IL loans
+public_up_to_150k_12_240930.csv: 0 IL loans
+public_up_to_150k_1_240930.csv: 0 IL loans
+public_up_to_150k_2_240930.csv: 0 IL loans
+public_up_to_150k_3_240930.csv: 0 IL loans
+public_up_to_150k_4_240930.csv: 0 IL loans
+public_up_to_150k_5_240930.csv: 579,207 IL loans
+public_up_to_150k_6_240930.csv: 0 IL loans
+public_up_to_150k_7_240930.csv: 0 IL loans
+public_up_to_150k_8_240930.csv: 0 IL loans
+public_up_to_150k_9_240930.csv: 0 IL loans
+Wrote 620,021 loans to /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_il.csv
+NAICS corrections: 12,736
+Merged 20,704 duplicate listings
+Built 477,342 businesses from /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_il.csv
+191,872 addresses to place, 7 already cached
+geocoded 2,500/191,865
+geocoded 5,000/191,865
+geocoded 7,500/191,865
+geocoded 10,000/191,865
+geocoded 12,500/191,865
+geocoded 15,000/191,865
+geocoded 17,500/191,865
+geocoded 20,000/191,865
+geocoded 22,500/191,865
+geocoded 25,000/191,865
+geocoded 27,500/191,865
+geocoded 30,000/191,865
+geocoded 32,500/191,865
+geocoded 35,000/191,865
+geocoded 37,500/191,865
+geocoded 40,000/191,865
+geocoded 42,500/191,865
+geocoded 45,000/191,865
+geocoded 47,500/191,865
+geocoded 50,000/191,865
+geocoded 52,500/191,865
+geocoded 55,000/191,865
+geocoded 57,500/191,865
+geocoded 60,000/191,865
+geocoded 62,500/191,865
+geocoded 65,000/191,865
+geocoded 67,500/191,865
+geocoded 70,000/191,865
+geocoded 72,500/191,865
+geocoded 75,000/191,865
+geocoded 77,500/191,865
+geocoded 80,000/191,865
+geocoded 82,500/191,865
+geocoded 85,000/191,865
+geocoded 87,500/191,865
+geocoded 90,000/191,865
+geocoded 92,500/191,865
+geocoded 95,000/191,865
+geocoded 97,500/191,865
+geocoded 100,000/191,865
+geocoded 102,500/191,865
+geocoded 105,000/191,865
+geocoded 107,500/191,865
+geocoded 110,000/191,865
+geocoded 112,500/191,865
+geocoded 115,000/191,865
+geocoded 117,500/191,865
+geocoded 120,000/191,865
+geocoded 122,500/191,865
+geocoded 125,000/191,865
+geocoded 127,500/191,865
+geocoded 130,000/191,865
+geocoded 132,500/191,865
+geocoded 135,000/191,865
+geocoded 137,500/191,865
+geocoded 140,000/191,865
+geocoded 142,500/191,865
+geocoded 145,000/191,865
+geocoded 147,500/191,865
+geocoded 150,000/191,865
+geocoded 152,500/191,865
+geocoded 155,000/191,865
+geocoded 157,500/191,865
+geocoded 160,000/191,865
+geocoded 162,500/191,865
+geocoded 165,000/191,865
+geocoded 167,500/191,865
+geocoded 170,000/191,865
+geocoded 172,500/191,865
+geocoded 175,000/191,865
+geocoded 177,500/191,865
+geocoded 180,000/191,865
+geocoded 182,500/191,865
+geocoded 185,000/191,865
+geocoded 187,500/191,865
+geocoded 190,000/191,865
+geocoded 191,865/191,865
+GEOCODIO_API_KEY not set; using cached rooftop results only
+Overture 2026-12-16.0: downloading IL address points…
+  6,606,558 rows
+Overture 2026-12-16.0: downloading IL building footprints…
+  8,283,935 rows
+Overture 2026-12-16.0: downloading IL places…
+  1,139,737 rows
+Indexed 2,373,905 Overture address points
+Indexed 970,438 Overture places
+Indexed 3,566,480 building footprints
+Overture 2026-12-16.0 placement: {'exact address point': 154763, 'business name match': 17695, 'street point + building': 10636, 'no building found': 4887, 'neighbours + building': 3891}; websites found: 75,111; phones: 82,072
+Located 477,091/477,342 businesses: {'rooftop': 154763, 'place': 17695, 'zip': 289313, 'building': 14527, 'address': 793, 'none': 251}
+LOOKUP 'TRU SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUE SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUSOLUTION': 0 PPP loan(s)
+LOOKUP 'JK JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J&K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J & K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J.K. JANITORIAL': 0 PPP loan(s)
+LOOKUP 'JK CLEANING': 0 PPP loan(s)
+LOOKUP 'J K CLEANING': 0 PPP loan(s)
+LOOKUP 'CANDY CREEK': 0 PPP loan(s)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema: unchanged since last applied; skipped
+skipped (sole proprietors or no location): 285,647
+record-only listings: skipped CWGS GROUP, LLC (form5500, 11,417 employees, $6.2B estimated)
+record-only listings: skipped GRAND TRUNK CORPORATION (form5500, 7,139 employees, $1.5B estimated)
+record-only listings: skipped THE BOLER COMPANY (form5500, 3,210 employees, $1.4B estimated)
+record-only listings: skipped FRESENIUS KABI USA, LLC (form5500, 4,030 employees, $2.2B estimated)
+record-only listings: skipped HUB GROUP, INC. (form5500, 5,860 employees, $2.8B estimated)
+record-only listings: skipped TRANSDEV NORTH AMERICA, INC. (form5500, 12,483 employees, $1.6B estimated)
+record-only listings: skipped FORTUNE BRANDS HOME & SECURITY,INC. (form5500, 4,908 employees, $2.7B estimated)
+record-only listings: skipped REYNOLDS CONSUMER PRODUCTS LLC (form5500, 4,400 employees, $1.9B estimated)
+record-only listings: skipped ALERA GROUP, INC. (form5500, 4,722 employees, $1.3B estimated)
+record-only listings: skipped DISTRIBUTION SOLUTIONS GROUP, INC (form5500, 2,903 employees, $1.7B estimated)
+record-only listings: skipped NTN USA CORPORATION (form5500, 3,847 employees, $1.9B estimated)
+record-only listings: skipped WOLTERS KLUWER UNITED STATES, INC. (form5500, 8,554 employees, $4.5B estimated)
+record-only listings: skipped THE MIDDLEBY CORPORATION (form5500, 6,412 employees, $2.8B estimated)
+record-only listings: skipped UL LLC (form5500, 5,369 employees, $1.1B estimated)
+record-only listings: skipped MERCY HEALTH CORPORATION (form5500, 7,115 employees, $1.6B estimated)
+record-only listings: skipped JOSEPH T. RYERSON & SON, INC. (form5500, 3,020 employees, $1.6B estimated)
+record-only listings: skipped ATKORE INTERNATIONAL INC. (form5500, 4,177 employees, $1.5B estimated)
+record-only listings: skipped ASTELLAS US LLC (form5500, 3,085 employees, $1.7B estimated)
+record-only listings: skipped THE NORTHERN TRUST COMPANY (form5500, 9,650 employees, $3.4B estimated)
+record-only listings: skipped GREAT DANE LLC (form5500, 3,540 employees, $1.3B estimated)
+record-only listings: skipped PACKAGING CORPORATION OF AMERICA (form5500, 12,148 employees, $6.6B estimated)
+record-only listings: skipped ARCHER DANIELS MIDLAND COMPANY (form5500, 10,140 employees, $5.5B estimated)
+record-only listings: skipped PREGIS LLC (form5500, 2,845 employees, $1.5B estimated)
+record-only listings: skipped EUROMARKET DESIGNS, INC. (form5500, 7,115 employees, $2.3B estimated)
+record-only listings: skipped USG CORPORATION (form5500, 6,294 employees, $3.4B estimated)
+record-only listings: skipped UNITED AIRLINES, INC. (form5500, 18,465 employees, $8.7B estimated)
+record-only listings: skipped UNIVAR SOLUTIONS USA INC. (form5500, 4,910 employees, $2.9B estimated)
+record-only listings: skipped BRUNSWICK CORPORATION (form5500, 8,054 employees, $2.9B estimated)
+record-only listings: skipped ILLINOIS TOOL WORKS INC. (form5500, 16,242 employees, $6.9B estimated)
+record-only listings: skipped CLAYCO, INC. (form5500, 2,236 employees, $1.2B estimated)
+record-only listings: skipped SCHNEIDER ELECTRIC HOLDINGS, INC. (form5500, 21,823 employees, $11.8B estimated)
+record-only listings: skipped SIMS GROUP USA HOLDINGS CORP (form5500, 2,057 employees, $1.2B estimated)
+record-only listings: skipped APTARGROUP, INC. (form5500, 2,498 employees, $1.1B estimated)
+record-only listings: skipped DOVER CORPORATION (form5500, 11,254 employees, $4.5B estimated)
+record-only listings: skipped NORTH AMERICAN LIGHTING, INC. (form5500, 4,808 employees, $2.0B estimated)
+record-only listings: skipped TREEHOUSE FOODS, INC. (form5500, 3,853 employees, $1.7B estimated)
+record-only listings: skipped MOTOROLA SOLUTIONS, INC. (form5500, 10,534 employees, $5.7B estimated)
+record-only listings: skipped LKQ CORPORATION (form5500, 13,991 employees, $3.6B estimated)
+record-only listings: skipped WINTRUST FINANCIAL CORP. (form5500, 5,788 employees, $2.0B estimated)
+record-only listings: skipped RB GLOBAL HOLDINGS, INC. (form5500, 5,768 employees, $3.4B estimated)
+record-only listings: skipped GRANT THORNTON ADVISORS LLC (form5500, 6,547 employees, $1.9B estimated)
+record-only listings: skipped MADISON IAQ LLC (form5500, 4,033 employees, $1.4B estimated)
+record-only listings: skipped BAKER TILLY ADVISORY GROUP PARENT, LP (form5500, 11,736 employees, $4.3B estimated)
+record-only listings: skipped CSI USA INC. (form5500, 12,146 employees, $2.9B estimated)
+record-only listings: skipped THE BOYD GROUP (U.S.) INC. (form5500, 13,285 employees, $2.8B estimated)
+record-only listings: skipped HORMEL FOODS CORPORATION (form5500, 4,979 employees, $2.7B estimated)
+record-only listings: skipped FOLLETT HIGHER EDUCATION GROUP, LLC (form5500, 4,095 employees, $2.4B estimated)
+record-only listings: skipped VOYANT BEAUTY, LLC (form5500, 2,095 employees, $1.1B estimated)
+record-only listings: skipped WORLDPAC, LLC (form5500, 4,129 employees, $2.5B estimated)
+record-only listings: skipped R. K. ADMINISTRATIVE SERVICES, LLC (form5500, 8,257 employees, $2.7B estimated)
+record-only listings: skipped CF INDUSTRIES HOLDINGS, INC. (form5500, 2,360 employees, $1.3B estimated)
+record-only listings: skipped OSI INDUSTRIES, LLC (form5500, 2,854 employees, $1.5B estimated)
+record-only listings: skipped ADVOCATE AURORA HEALTH, INC (form5500, 9,553 employees, $2.1B estimated)
+record-only listings: skipped OLD REPUBLIC INTERNATIONAL CORP (form5500, 9,887 employees, $2.1B estimated)
+record-only listings: skipped UCHICAGO ARGONNE, LLC ARGONNE NATIONAL LABORATORY (form5500, 3,966 employees, $1.2B estimated)
+record-only listings: skipped FLEX-N-GATE CORPORATION (form5500, 6,626 employees, $2.8B estimated)
+record-only listings: skipped AUDIO VISUAL SERVICES GROUP INC (form5500, 10,195 employees, $1.8B estimated)
+record-only listings: skipped PLS FINANCIAL SERVICES, INC. (form5500, 3,363 employees, $1.5B estimated)
+record-only listings: skipped CONTINENTAL CASUALTY COMPANY (form5500, 5,415 employees, $2.9B estimated)
+record-only listings: skipped HEICO HOLDING, INC. (form5500, 6,244 employees, $3.4B estimated)
+record-only listings: skipped TRANSWORLD SYSTEMS INC. (form5500, 3,727 employees, $1.1B estimated)
+record-only listings: skipped VISION MANAGEMENT SERVICES, LLC (form5500, 4,591 employees, $2.5B estimated)
+record-only listings: skipped JDRC MANAGED SERVICES, LLC (form5500, 2,588 employees, $1.4B estimated)
+record-only listings: skipped MOLEX LLC (form5500, 7,505 employees, $4.1B estimated)
+record-only listings: skipped HSBC NORTH AMERICA HOLDINGS INC. (form5500, 5,970 employees, $3.2B estimated)
+record-only listings: skipped PORTILLO'S HOT DOGS, LLC (form5500, 10,960 employees, $1.2B estimated)
+record-only listings: skipped KOMATSU AMERICA CORP (form5500, 3,841 employees, $2.1B estimated)
+record-only listings: skipped BMO FINANCIAL CORP. (form5500, 19,250 employees, $6.7B estimated)
+record-only listings: skipped MCCAIN FOODS USA, INC. (form5500, 4,231 employees, $1.9B estimated)
+record-only listings: skipped CRESCENT ELECTRIC SUPPLY COMPANY (form5500, 1,765 employees, $1.0B estimated)
+record-only listings: skipped EXELON CORPORATION (form5500, 20,665 employees, $11.2B estimated)
+record-only listings: skipped KOCH FOODS, INC. (form5500, 7,251 employees, $2.0B estimated)
+record-only listings: skipped WHEATLAND TUBE, LLC (form5500, 2,463 employees, $1.3B estimated)
+record-only listings: skipped ACE HARDWARE CORPORATION (form5500, 6,672 employees, $4.0B estimated)
+record-only listings: skipped WALGREEN CO (form5500, 4,046 employees, $1.3B estimated)
+record-only listings: skipped RELISH LABS LLC DBA HOME CHEF (form5500, 2,079 employees, $1.1B estimated)
+record-only listings: skipped ATHLETICO, LTD. (form5500, 9,388 employees, $1.0B estimated)
+record-only listings: skipped M. E. FIELDS, INC. (form5500, 2,163 employees, $1.2B estimated)
+record-only listings: skipped HYDRO EXTRUSION USA, LLC (form5500, 5,287 employees, $2.9B estimated)
+record-only listings: skipped FERRARA CANDY COMPANY (form5500, 3,101 employees, $1.5B estimated)
+record-only listings: skipped JBT MAREL CORPORATION (form5500, 3,130 employees, $1.1B estimated)
+record-only listings: skipped GUGGENHEIM SERVICES, LLC (form5500, 2,047 employees, $1.1B estimated)
+record-only listings: skipped LAKES VENTURE, LLC (form5500, 3,745 employees, $1.2B estimated)
+record-only listings: skipped MORNINGSTAR, INC. (form5500, 3,078 employees, $1.6B estimated)
+record-only listings: skipped GREAT LAKES SERVICES, LLC (form5500, 13,142 employees, $2.8B estimated)
+record-only listings: skipped WINLAND FOODS, INC. (form5500, 3,100 employees, $1.7B estimated)
+record-only listings: skipped GE HEALTHCARE TECHNOLOGIES INC. (form5500, 17,318 employees, $4.4B estimated)
+record-only listings: skipped HURON CONSULTING GROUP INC. (form5500, 4,983 employees, $1.3B estimated)
+record-only listings: skipped SAMUEL SON & CO (USA) INC. 401K (form5500, 2,374 employees, $1.2B estimated)
+record-only listings: skipped MEDLINE INDUSTRIES, INC. (form5500, 24,840 employees, $14.8B estimated)
+record-only listings: skipped INTERNATIONAL MOTORS, LLC (form5500, 5,721 employees, $3.1B estimated)
+record-only listings: skipped MARMON HOLDINGS, INC (form5500, 15,347 employees, $7.5B estimated)
+record-only listings: skipped MARMON ENGINEERED COMPONENTS COMPANY (form5500, 3,728 employees, $1.8B estimated)
+record-only listings: skipped IDEX CORPORATION (form5500, 4,359 employees, $1.8B estimated)
+record-only listings: skipped KEMPER CORPORATION (form5500, 7,181 employees, $3.9B estimated)
+record-only listings: skipped CONVERGINT TECHNOLOGIES, LLC (form5500, 6,202 employees, $2.3B estimated)
+record-only listings: skipped ZEBRA TECHNOLOGIES CORPORATION (form5500, 4,470 employees, $2.4B estimated)
+record-only listings: skipped R. R. DONNELLEY & SONS COMPANY (form5500, 15,415 employees, $4.3B estimated)
+record-only listings: skipped ALIGHT SOLUTIONS LLC (form5500, 7,317 employees, $2.7B estimated)
+record-only listings: skipped DOVENMUEHLE MORTGAGE, INC. (form5500, 1,908 employees, $1.0B estimated)
+record-only listings: skipped FEDERAL SIGNAL CORPORATION (form5500, 4,183 employees, $1.5B estimated)
+record-only listings: skipped MCMASTER-CARR SUPPLY COMPANY (form5500, 4,289 employees, $2.5B estimated)
+record-only listings: skipped CULLIGAN INTERNATIONAL COMPANY (form5500, 2,837 employees, $1.0B estimated)
+record-only listings: skipped SIDLEY AUSTIN LLP (form5500, 3,541 employees, $1.3B estimated)
+record-only listings: skipped TRANS UNION LLC (form5500, 3,923 employees, $1.4B estimated)
+record-only listings: skipped TRANSCONTINENTAL US LLC (form5500, 1,885 employees, $1.0B estimated)
+record-only listings: skipped CCC INFORMATION SERVICES INC. (form5500, 2,144 employees, $1.2B estimated)
+record-only listings: skipped S&C ELECTRIC COMPANY (form5500, 3,126 employees, $1.7B estimated)
+record-only listings: skipped MONDELEZ GLOBAL LLC (form5500, 7,086 employees, $3.8B estimated)
+record-only listings: skipped CHICAGO MERCANTILE EXCHANGE, INC. (form5500, 2,229 employees, $1.2B estimated)
+record-only listings: skipped WHEELS, INC. (form5500, 2,069 employees, $1.1B estimated)
+record-only listings: skipped INGREDION INCORPORATED (form5500, 2,085 employees, $1.1B estimated)
+record-only listings: skipped CDW LLC (form5500, 11,170 employees, $3.6B estimated)
+record-only listings: skipped PARTS TOWN UNLIMITED, LLC (form5500, 4,077 employees, $2.4B estimated)
+record-only listings: skipped TECTA AMERICA CORP. (form5500, 4,332 employees, $1.5B estimated)
+record-only listings: skipped W. W. GRAINGER, INC. (form5500, 18,753 employees, $11.1B estimated)
+record-only listings: skipped RYAN SPECIALTY, LLC (form5500, 5,526 employees, $1.2B estimated)
+record-only listings: skipped CHARTER NEXT GENERATION, INC. (form5500, 2,725 employees, $1.2B estimated)
+record-only listings: skipped MIDWEST PHYSICIAN ADMINISTRATIVE SERVICES, LLC (form5500, 6,707 employees, $1.6B estimated)
+record-only listings: skipped DURHAM SCHOOL SERVICES LP (fmcsa, 10,690 employees, $3.6B estimated)
+record-only listings: skipped HUB GROUP DEDICATED LLC (fmcsa, 3,194 employees, $1.1B estimated)
+record-only listings: skipped ILLINOIS CENTRAL SCHOOL BUS LLC (fmcsa, 3,073 employees, $1.0B estimated)
+record-only listings: 23,460 staged (777 already listed or not placeable)
+Simple estimate: 191,695 businesses from their PPP headcount, grown 8% a year
+Growth: 0 PPP-era estimates brought up to date at 8% a year
+Calibration: 0 estimates adjusted; 0 moved 50% of the way up their range
+Pins outside Illinois taken off the map: 36
+listed at an approximate (ZIP) location: 27,377
+businesses added or changed: 215,155
+businesses removed: 929
+ppp_loans added or changed: 0
+Estimates re-based on recent retirement-plan headcounts: 14,533 updated (134 staffing firms/PEOs skipped)
+Estimates re-based on current FMCSA fleets: 836 trucking companies
+Counties filled from map pins: 23,324 of 23,438 without one (102 counties in the boundary file)
+Nonprofits flagged from Form 990 filings: 1,437
+Reported financials applied: 4,453 updated
+Verified figures applied: 0
+public_listed: saved records for 121 businesses
+Owners filled from websites and search results: 0
+Owners entered by hand applied: 0
+Lenders: 263,046 business-bank links across 1,273 lenders
+Sell signals: 27,227 businesses scored, 969 at 40+ (39 changed)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Map tables: stored values changed for 204,196 businesses
+Map tables: 5,306,440 map points, 2,412,597 map squares
+Comparables: nearest similar businesses stored for 209,646 businesses
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Site pages refreshed: {"refreshed":true,"load":"2027-01-02T04:36:23.451948+00:00"}
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+IndexNow: submitted 10,000 new or changed pages (HTTP 200)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Checks: over $2B: ABBVIE INC (North Chicago) $61,160M via reported, ? PPP jobs
+Checks: over $2B: ABBOTT HEALTHCARE (PUERTO RICO) LTD. C/O ABBOTT LABORATORIES (Abbott Park) $44,328M via reported, ? PPP jobs
+Checks: over $2B: GE HEALTHCARE CARIBBEAN EXPORT LLC (Chicago) $20,625M via reported, ? PPP jobs
+Checks: over $2B: ARTHUR J. GALLAGHER & CO. (Rolling Meadows) $13,942M via reported, ? PPP jobs
+Checks: over $2B: SCHNEIDER ELECTRIC USA, INC. (Westmont) $11,789M via retirement_plan, ? PPP jobs
+Checks: over $2B: BAXTER INTERNATIONAL INC. (Deerfield) $11,244M via reported, ? PPP jobs
+Checks: over $2B: VENTAS, INC. (Chicago) $5,834M via reported, ? PPP jobs
+Checks: over $2B: OPTION CARE HEALTH, INC. (Bannockburn) $5,650M via reported, ? PPP jobs
+Checks: over $2B: THE RENAISSANCE SOCIETY AT THE UNIVERSITY OF CHICAGO (Chicago) $5,617M via reported, 8 PPP jobs
+Checks: over $2B: CBOE SERVICES CO. (Chicago) $4,714M via reported, ? PPP jobs
+Checks: over $2B: FORTUNE BRANDS INNOVATIONS, INC. (Deerfield) $4,463M via reported, ? PPP jobs
+Checks: over $2B: AAR CORP. (Wood Dale) $3,308M via reported, ? PPP jobs
+Checks: over $2B: ENOVA INTERNATIONAL, INC. (Chicago) $3,152M via reported, ? PPP jobs
+Checks: over $2B: FLEX-N-GATE OKLAHOMA LLC (Urbana) $2,815M via retirement_plan, ? PPP jobs
+Checks: over $2B: CENTURY ALUMINUM COMPANY (Chicago) $2,528M via reported, ? PPP jobs
+Checks: 215,155 businesses, median revenue $1,649,780, owners 0, websites 75,111, phones 95,003; top-1,000 biggest city Chicago 27%
+Checks: estimate methods {'employees': 173038, 'retirement_plan': 23837, 'fleet': 13827, 'reported': 4453}
+Checks: passed
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+/home/runner/work/bizestimate/bizestimate/etl/rotation.py:48: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  (KEY, json.dumps({st: __import__("datetime").datetime.utcnow().isoformat(timespec="minutes")})))
+rotation: IL refreshed
+##### MA: free public records
+=== irs990
+irs990: 14,155 MA exempt organizations with revenue of $50,000+
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  sample: AMERICA EAST <- AMERICA EAST revenue $14,459,659
+  sample: QUINCY ASIAN RESOURCES, INC. <- QUINCY ASIAN RESOURCES INC revenue $4,105,422
+  sample: JEWISH ALLIANCE FOR LAW AND SOCIAL ACTION, INC. <- JEWISH ALLIANCE FOR LAW AND SOCIAL ACTION INC revenue $1,399,985
+  sample: VISITATION HOUSE INC. <- VISITATION HOUSE INC revenue $643,371
+  sample: FRIENDS OF HOLLY HILL FARM INC <- FRIENDS OF HOLLY HILL FARM INC revenue $3,979,903
+  sample: NORTH STAR: SELF-DIRECTED LEARNING FOR TEENS, INC. <- NORTH STAR SELF DIRECTED LEARNING FOR TEENS INC revenue $436,159
+  sample: HOLYOKE COMMUNITY MEDIA INC. <- HOLYOKE COMMUNITY MEDIA INC revenue $739,889
+  sample: NATIONAL INSTITUTE FOR CHILDREN'S HEALTH QUALITY, INC. <- NATIONAL INSTITUTE FOR CHILDRENS HEALTH QUALITY INC revenue $11,681,955
+  sample: NASHOBA LEARNING GROUP, INC <- NASHOBA LEARNING GROUP INC revenue $26,714,203
+  sample: JOSIAH QUINCY ORCHESTRA PROGRAM, LTD <- JOSIAH QUINCY SCHOOL ASSOCIATION revenue $414,553
+  sample: NORTH ADAMS STEEPLECATS INC <- NEW ENGLAND COLLEGIATE BASEBALL LEAGUE INC revenue $110,494
+  sample: THE WESTWOOD MONTESSORI SCHOOL <- WESTWOOD MONTESSORI SCHOOL INC revenue $639,098
+irs990: saved records for 3,817 businesses
+Nonprofits flagged from Form 990 filings: 10
+Reported financials applied: 11 updated
+=== irs990_people
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+irs990_people: 3,817 matched nonprofits
+irs990_people: index 2027 unavailable (<HTTPError 404: 'Not Found'>)
+irs990_people: e-filed returns found for 3,770
+irs990_people: batch 2025_TEOS_XML_01A: 1 returns
+irs990_people: batch 2025_TEOS_XML_02A: 6 returns
+irs990_people: batch 2025_TEOS_XML_03A: 1 returns
+irs990_people: batch 2025_TEOS_XML_04A: 2 returns
+irs990_people: batch 2025_TEOS_XML_05A: 20 returns
+irs990_people: batch 2025_TEOS_XML_06A: 7 returns
+irs990_people: batch 2025_TEOS_XML_07A: 6 returns
+irs990_people: batch 2025_TEOS_XML_08A: 22 returns
+irs990_people: batch 2025_TEOS_XML_09A: 18 returns
+irs990_people: batch 2025_TEOS_XML_10A: 6 returns
+irs990_people: batch 2025_TEOS_XML_11A: 63 returns
+irs990_people: batch 2025_TEOS_XML_11B: 124 returns
+irs990_people: batch 2025_TEOS_XML_11C: 63 returns
+irs990_people: batch 2025_TEOS_XML_11D: 78 returns
+irs990_people: batch 2025_TEOS_XML_12A: 103 returns
+irs990_people: batch 2026_TEOS_XML_01A: 99 returns
+irs990_people: batch 2026_TEOS_XML_02A: 214 returns
+irs990_people: batch 2026_TEOS_XML_03A: 219 returns
+irs990_people: batch 2026_TEOS_XML_04A: 185 returns
+irs990_people: batch 2026_TEOS_XML_05A: 814 returns
+irs990_people: batch 2026_TEOS_XML_06A: 136 returns
+irs990_people: batch 2026_TEOS_XML_07A: 170 returns
+irs990_people: batch 2026_TEOS_XML_08A: 266 returns
+irs990_people: batch 2026_TEOS_XML_09A: 166 returns
+irs990_people: batch 2026_TEOS_XML_10A: 185 returns
+irs990_people: batch 2026_TEOS_XML_11A: 262 returns
+irs990_people: batch 2026_TEOS_XML_11B: 260 returns
+irs990_people: batch 2026_TEOS_XML_11C: 274 returns
+irs990_people: leadership for 2,810 nonprofits (958 unreadable)
+  sample: [('Deborah Kardon', 'EXECUTIVE DIRECTOR')] preparer=MORRIS & MORRIS PC
+  sample: [('Catherine E C Boyle', 'PRESIDENT'), ('Alaine M Breen', 'TREASURER'), ('Kevin Boyle', 'CLERK')] preparer=None
+  sample: [('Tarso Ramos', 'EXECUTIVE DIRECTOR, EX-OFF'), ("Annmarie O'Connor", 'MANAGING DIRECTOR'), ('Orlisha Fox', 'DEVELOPMENT DIRECTOR')] preparer=SMITH SULLIVAN & BROWN PC
+  sample: [('Ronald Maglione', 'SENIOR VC'), ('Bob Wahl', 'HISTORIAN'), ('Paul Steiger', 'COMMANDER')] preparer=GORTON & COMPANY PC
+  sample: [('Nicole Albert', 'EXECUTIVE DIRECTOR'), ('Claude Henry Albert', 'PRESIDENT')] preparer=SANON CPA LLC
+irs990_people: saved records for 2,810 businesses
+=== banks
+banks: 87 MA banks; year-end figures for 95 (20251231)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: NORTHERN BANK & TRUST COMPANY <- Northern Bank & Trust Company revenue $237,263,000 assets $3,167,025,000
+  match: EVERETT CO-OPERATIVE BANK <- Everett Co-operative Bank revenue $79,564,000 assets $1,605,360,000
+  match: WALPOLE CO-OPERATIVE BANK <- Walpole Co-operative Bank revenue $34,508,000 assets $637,370,000
+  match: MOUNTAINONE FINANCIAL, INC <- MountainOne Bank revenue $75,784,000 assets $1,050,348,000
+banks: unmatched: ['42 North Private Bank', 'Avidia Bank', 'Bank of Easton', 'BankGloucester', 'Bay State Savings Bank', 'BayCoast Bank', 'Beacon Bank and Trust', 'Bluestone Bank', 'Bristol County Savings Bank', 'Cambridge Savings Bank', 'Canton Co-operative Bank', 'Cape & Coast Bank', 'Cape Ann Savings Bank', 'Charles River Bank', 'Clinton Savings Bank', 'Coastal Heritage Bank', 'Commonwealth Co-operative Bank', 'Cornerstone Bank', 'Country Bank for Savings', 'Dean Co-operative Bank', 'Dedham Institution for Savings', 'Eagle Bank', 'East Cambridge Savings Bank', 'Eastern Bank', 'Fall River Five Cents Savings Bank', 'Fidelity Co-operative Bank', 'Florence Bank', 'Greenfield Co-operative Bank', 'Greenfield Savings Bank', 'Haverhill Bank', 'Hingham Institution for Savings', 'Institution for Savings in Newburyport and Its Vicinity', 'Leader Bank, National Association', 'Lee Bank', 'Main Street Bank', 'Marblehead Bank', "Martha's Vineyard Bank", 'MassMutual Private Wealth & Trust, FSB', 'Mechanics Cooperative Bank', 'Methuen Co-operative Bank']
+fdic: saved records for 4 businesses
+Reported financials applied: 0 updated
+=== ncua
+ncua: 2026-12 unavailable (<HTTPError 404: 'Not Found'>)
+ncua: 120 MA credit unions (2026-09)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: R C BISHOP OF FALL RIVER ST MICHAELS PAR <- St. Michaels Fall River revenue $7,364,180 assets $125,555,990
+  match: SANTO CHRISTO CHURCH <- Santo Christo revenue $921,244 assets $18,125,808
+  match: PA METHUEN INC <- Methuen revenue $1,951,887 assets $41,844,109
+  match: CAMBRIDGE HEALTH ALLIANCE PHYSICIANS ORGANIZATION, INC. <- Health Alliance revenue $448,745 assets $5,973,987
+  match: BOSTON SYMPHONY ORCHESTRA, INC. <- Symphony revenue $126,131 assets $2,069,312
+  match: TAUPA LITHUANIAN FEDERAL CREDIT UNION <- Taupa Lithuanian revenue $1,530,637 assets $31,066,306
+  match: S K & L SOMERSET LLC <- Somerset revenue $11,932,765 assets $264,691,705
+  match: STE JEANNE D'ARC SCHOOL OF LOWELL, MASSACHUSETTS <- Jeanne D'Arc revenue $112,076,681 assets $2,199,379,036
+ncua: unmatched: ['600 Atlantic', 'Alden', 'Align', 'All One', 'Allcom', 'Alltrust', 'Alpha', 'Arise', 'Arlington Municipal', 'Athol', 'Attleboro M E', 'Belmont Municipal', 'Beverly Municipal', 'Billerica Municipal Employees', 'Boston Customs', 'Brightbridge ', 'Brookline Municipal', 'Brotherhood', 'Burlington Municipal Employees', 'Cambridge Firefighters', 'Cambridge Municipal Employees', 'Central One', 'Chelsea Employees', 'City Of Boston', 'Common Trust', 'Cranberry', 'Danvers Municipal', 'Dedham Town Employees', 'Direct', 'Energy', 'Fall River Municipal', "First Citizens'", 'First Priority', 'First Responders', 'Freedom', 'Gfa', 'Goldmark', 'Greater Springfield', 'Greylock', 'Hanscom']
+ncua: saved records for 8 businesses
+Reported financials applied: 0 updated
+=== sec
+sec: listing 'all' hit EDGAR's cap at 12,000; fetching it by name
+sec: 12,792 MA filers listed
+sec: 202 with recent annual revenue
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: 2SEVENTY BIO, INC. <- 2seventy bio, Inc. [] FY2024 revenue $37,862,000
+  match: AGENUS INC <- AGENUS INC ['AGEN'] FY2025 revenue $114,196,000
+  match: AKEBIA THERAPEUTICS, INC. <- Akebia Therapeutics, Inc. ['AKBA'] FY2025 revenue $236,196,000
+  match: AKOYA BIOSCIENCES, INC <- Akoya Biosciences, Inc. [] FY2024 revenue $81,672,000
+  match: ALLURION TECHNOLOGIES, INC. <- ALLURION TECHNOLOGIES HOLDINGS, INC. ['ALUR'] FY2025 revenue $15,230,000
+  match: ALNYLAM PHARMACEUTICALS, INC. <- ALNYLAM PHARMACEUTICALS INC ['ALNY'] FY2025 revenue $3,713,937,000
+  match: AMERESCO, INC. <- Ameresco, Inc. ['AMRC'] FY2024 revenue $1,769,928,000
+  match: AMERICAN TOWER CORPORATION <- AMERICAN TOWER CORP ['AMT'] FY2025 revenue $10,644,600,000
+  match: AMERICAN SUPERCONDUCTOR CORPORATION <- AMERICAN SUPERCONDUCTOR CORP ['AMSC'] FY2026 revenue $299,155,000
+  match: AMERICAN WELL CORPORATION <- American Well Corp ['AMWL'] FY2025 revenue $249,325,000
+  match: ANIKA THERAPEUTICS, INC. <- ANIKA RESEARCH INC ['ANIK'] FY2025 revenue $112,819,000
+  match: APELLIS PHARMACEUTICALS INC. <- Apellis Pharmaceuticals, Inc. [] FY2025 revenue $1,003,782,000
+  match: ASPEN AEROGELS, INC. <- ASPEN AEROGELS INC ['ASPN'] FY2025 revenue $271,103,000
+  match: ASPEN TECHNOLOGY INC. <- Aspen Technology, Inc. [] FY2024 revenue $1,127,482,000
+  match: ATN INTERNATIONAL, INC. <- ATLANTIC TELE NETWORK INC ['ATNI'] FY2025 revenue $727,975,000
+  match: AXCELIS TECHNOLOGIES, INC. <- AXCELIS TECHNOLOGIES INC ['ACLS'] FY2025 revenue $839,048,000
+  match: BEAM THERAPEUTICS, INC. <- Beam Therapeutics Inc. ['BEAM'] FY2025 revenue $139,743,000
+  match: BLACK DIAMOND THERAPEUTICS, INC. <- Aset Therapeutics, Inc. ['BDTX'] FY2025 revenue $70,000,000
+  match: BLUEBIRD BIO, INC. <- Genetix Pharmaceuticals Inc [] FY2024 revenue $83,807,000
+  match: BLUEPRINT MEDICINES CORPORATION <- Blueprint Medicines Corp [] FY2024 revenue $508,824,000
+sec: unmatched (largest first): [(44556000000, 'THERMO ELECTRON CORP'), (21457274000, "BJ's Wholesale Club Holdings, Inc."), (20074000000, 'BOSTON SCIENTIFIC CORP'), (15179047000, 'ANALOG DEVICES INC'), (13547244000, 'EVERSOURCE ENERGY'), (12457000000, 'Wayfair Inc.'), (12001300000, 'VERTEX PHARMACEUTICALS INC / MA'), (9890600000, 'BIOGEN IDEC INC'), (6594400000, 'ALLMERICA FINANCIAL CORP'), (6153000000, 'Toast, Inc.'), (6054525000, 'DraftKings Inc.'), (5503000000, 'Veralto Corp'), (4208175000, 'AKAMAI TECHNOLOGIES INC'), (4015382000, 'CHARLES RIVER LABORATORIES HOLDINGS INC'), (3196600000, 'ENTEGRIS INC'), (3190024000, 'TERADYNE INC'), (3165286000, 'WATERS CORP'), (3131266000, 'HUBSPOT INC'), (2558730000, 'Acushnet Holdings Corp.'), (1814838000, 'HOSPITALITY PROPERTIES TRUST'), (1541609000, 'Lantheus Holdings, Inc.'), (1537853000, 'DIVERSIFIED HEALTHCARE TRUST'), (1005263000, 'NANOMETRICS INC'), (1003777000, 'IPG PHOTONICS CORP'), (564169000, 'Avista Healthcare Public Acquisition Corp.')]
+sec: saved records for 133 businesses
+Reported financials applied: 5 updated
+=== public_companies
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+public_companies: 7,340 public companies (from 9,390 tickers)
+=== sba_loans
+sba_loans: CKAN API failed (HTTP Error 404: Not Found); reading the dataset page
+sba_loans: files ['https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY2010_Present_asof_260930.csv', 'https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2020_Present_asof_260930.csv']
+sba_loans: 504 columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'cdc_name', 'cdc_street', 'cdc_city', 'cdc_state', 'cdc_zip', 'thirdpartylender_name', 'thirdpartylender_city', 'thirdpartylender_state', 'thirdpartydollars', 'grossapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'jobssupported', 'collateralind']
+sba_loans: 1,805 MA 504 loans since FY2020 in FOIA_504_FY2010_Present_asof_260930.csv
+sba_loans: 7(a) columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'bankname', 'bankfdicnumber', 'bankncuanumber', 'bankstreet', 'bankcity', 'bankstate', 'bankzip', 'grossapproval', 'sbaguaranteedapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'initialinterestrate', 'fixedorvariableinterestind', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'revolverstatus', 'jobssupported', 'collateralind', 'soldsecmrktind']
+sba_loans: 10,233 MA 7(a) loans since FY2020 in FOIA_7a_FY2020_Present_asof_260930.csv
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+sba_loans: 9,648 borrowers; matched 3,812 to 3,650 businesses; 258 with a change of ownership
+  sample: SUMCO ECO-CONTRACTING, LLC: 1 loan(s), latest 504 $1,166,000 2019-10-01 via Salem Five Cents Savings Bank (Existing or more than 2 years old)
+  sample: HAMATHAKU INC: 1 loan(s), latest 504 $844,000 2019-10-10 via Rockland Trust Company (Startup, Loan Funds will Open Business)
+  sample: NATURE WORKS LAND CARE INC.: 1 loan(s), latest 504 $126,000 2019-10-15 via Lee Bank (Existing or more than 2 years old)
+  sample: MASS BAY COUNSELING, INC.: 1 loan(s), latest 504 $331,000 2019-10-18 via Rockland Trust Company (Existing or more than 2 years old)
+  sample: BRIDGEWATER ICE ARENA MANAGEMENT, LLC: 1 loan(s), latest 504 $2,208,000 2019-10-23 via Salem Five Bancorp (Existing or more than 2 years old)
+  sample: BEACH DOGZ DAYCARE, LLC: 1 loan(s), latest 504 $196,000 2019-10-25 via Rockland Trust Company (Existing or more than 2 years old)
+  sample: JACKSON SQUARE RESTAURANT LLC: 2 loan(s), latest 504 $86,000 2019-10-25 via Coastal Heritage Bank (Change of Ownership)
+  sample: CREATIVE MINDS EARLY LEARNING CENTER, INC: 1 loan(s), latest 504 $303,000 2019-10-29 via Rockland Trust Company (Existing or more than 2 years old)
+  sample: SOUTH SHORE DEER, TICK & MOSQUITO INC.: 1 loan(s), latest 504 $354,000 2019-10-31 via The Cape Cod Five Cents Savings Bank (Existing or more than 2 years old)
+  sample: M.C.E. DIRTWORKS, INC.: 1 loan(s), latest 504 $226,000 2019-11-01 via The Cape Cod Five Cents Savings Bank (Existing or more than 2 years old)
+sba: saved records for 3,650 businesses
+Lenders: 148,358 business-bank links across 696 lenders
+=== contracts
+contracts: FY2022: 2,423 recipients
+contracts: FY2023: 2,356 recipients
+contracts: FY2024: 2,316 recipients
+contracts: FY2025: 2,078 recipients
+contracts: FY2026: 1,946 recipients
+contracts: FY2027: 498 recipients
+contracts: 3,010 recipients with $25,000+ over 6 fiscal years
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: NOBLE SALES CO., INC. <- NOBLE SUPPLY & LOGISTICS, LLC $4,447,181,488 ['category_business', 'corporate_entity_not_tax_exempt', 'small_business', 'special_designations'] customers ['Defense Logistics Agency', 'Federal Acquisition Service', 'Department of the Army']
+  match: COINS N' THINGS, INC. <- COINS 'N THINGS, INC. $2,048,693,016 ['category_business', 'corporate_entity_not_tax_exempt', 'manufacturer_of_goods', 'small_business'] customers ['United States Mint']
+  match: AMERESCO, INC. <- AMERESCO INC $1,318,938,032 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Department of Veterans Affairs', 'Public Buildings Service', 'Department of the Navy']
+  match: CRANE & CO INC <- CRANE & CO., INC. $897,974,454 ['category_business', 'corporate_entity_not_tax_exempt', 'manufacturer_of_goods', 'other_than_small_business'] customers ['Bureau of Engraving and Printing', 'Department of State']
+  match: CONSIGLI CONSTRUCTION CO., INC. <- CONSIGLI CONSTRUCTION CO., INC. $892,586,527 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Department of the Navy', 'Department of the Army', 'Public Buildings Service']
+  match: BRIGHTON MARINE, INC. <- BRIGHTON MARINE, INC. $795,263,604 ['category_business', 'corporate_entity_tax_exempt', 'nonprofit', 'other_than_small_business'] customers ['Defense Health Agency']
+  match: ULTRA ELECTRONICS OCEAN SYSTEMS INC <- ULTRA ELECTRONICS OCEAN SYSTEMS INC. $606,442,042 ['category_business', 'corporate_entity_not_tax_exempt', 'foreign_owned_and_us_located_business', 'manufacturer_of_goods'] customers ['Department of the Navy', 'Defense Logistics Agency', 'Defense Contract Management Agency']
+  match: EASTERN RESEARCH GROUP, INC. <- EASTERN RESEARCH GROUP INC $590,773,848 ['category_business', 'corporate_entity_not_tax_exempt', 'other_than_small_business', 'special_designations'] customers ['Environmental Protection Agency', 'Department of the Navy', 'Office of the Assistant Secretary for Administration and Management']
+  match: NORTHEAST ENERGY SERVICES INC. <- NORESCO, LLC $566,226,029 ['category_business', 'corporate_entity_not_tax_exempt', 'limited_liability_corporation', 'other_than_small_business'] customers ['Department of the Navy', 'Defense Logistics Agency', 'Department of Veterans Affairs']
+  match: ABT ASSOCIATES INC <- ABT GLOBAL LLC $555,605,440 ['category_business', 'corporate_entity_not_tax_exempt', 'limited_liability_corporation', 'other_than_small_business'] customers ['Agency for International Development', 'Department of State', 'Centers for Disease Control and Prevention']
+  match: ASSURANCE TECHNOLOGY CORPORATION <- ASSURANCE TECHNOLOGY CORP $541,538,931 ['category_business', 'corporate_entity_not_tax_exempt', 'manufacturer_of_goods', 'other_than_small_business'] customers ['Department of the Navy', 'Department of the Air Force', 'National Aeronautics and Space Administration']
+  match: NATIONAL COLLEGIATE INVENTORS & INNOVATORS ALLIANCE, INC. <- NATIONAL COLLEGIATE INVENTORS & INNOVATORS ALLIANCE, INC. $391,008,275 ['category_business', 'corporate_entity_tax_exempt', 'nonprofit', 'other_than_small_business'] customers ['National Institutes of Health', 'Defense Advanced Research Projects Agency']
+Traceback (most recent call last):
+  File "/home/runner/work/bizestimate/bizestimate/etl/contracts.py", line 124, in <module>
+    main()
+  File "/home/runner/work/bizestimate/bizestimate/etl/contracts.py", line 120, in main
+    enrich.save(cur, state, "contracts", rows)
+  File "/home/runner/work/bizestimate/bizestimate/etl/enrich.py", line 29, in save
+    cur.execute("lock table business_sources in share row exclusive mode")
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg/cursor.py", line 97, in execute
+    raise ex.with_traceback(None)
+psycopg.OperationalError: consuming input failed: terminating connection due to administrator command
+SSL connection has been closed unexpectedly
+contracts failed (non-fatal)
+=== fmcsa
+fmcsa: 81,087 MA carriers; fields ['add_date', 'bus_units', 'business_org_desc', 'business_org_id', 'carrier_mailing_city', 'carrier_mailing_cnty', 'carrier_mailing_country', 'carrier_mailing_state', 'carrier_mailing_street', 'carrier_mailing_zip', 'carrier_operation', 'carship', 'classdef', 'crgo_genfreight', 'dot_number', 'driver_inter_total', 'dun_bradstreet_no', 'fleetsize', 'hm_ind', 'interstate_beyond_100_miles', 'interstate_within_100_miles', 'intrastate_beyond_100_miles', 'intrastate_within_100_miles', 'legal_name', 'mcs150_mileage', 'mcs150_mileage_year', 'mcs150_update_code_id', 'owntrail', 'owntruck', 'phone', 'phy_city', 'phy_cnty', 'phy_country', 'phy_omc_region', 'phy_state', 'phy_street', 'phy_zip', 'power_units', 'review_date', 'review_type', 'safety_inv_terr', 'safety_rating', 'safety_rating_date', 'status_code', 'total_cdl', 'total_drivers', 'total_intrastate_drivers', 'trmtract', 'truck_units']
+fmcsa: 18,565 active carriers with 2+ power units
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: UNIFIRST HOLDINGS INC <- UNIFIRST CORPORATION 5240 trucks, 2870 drivers
+  match: NRT BUS INC <- NRT BUS INC 2072 trucks, 1668 drivers
+  match: KEOLIS TRANSIT SERVICES LLC <- KEOLIS TRANSIT SERVICES LLC 1913 trucks, 3252 drivers
+  match: HPC INDUSTRIAL SERVICES LLC <- HPC INDUSTRIAL SERVICES LLC 1673 trucks, 973 drivers
+  match: RTS HOLDINGS, LLC <- RTS HOLDINGS LLC 1325 trucks, 1355 drivers
+  match: LILY TRANSPORTATION CORP. <- LILY TRANSPORTATION LLC 903 trucks, 1040 drivers
+  match: WIND RIVER ENVIRONMENTAL, LLC <- WIND RIVER ENVIRONMENTAL LLC 843 trucks, 592 drivers
+  match: BOSTON GAS COMPANY <- BOSTON GAS COMPANY 585 trucks, 781 drivers
+  match: MASSACHUSETTS ELECTRIC CO <- MASSACHUSETTS ELECTRIC CO 536 trucks, 890 drivers
+  match: VEOLIA WATER LOGISTICS LLC <- VEOLIA WATER LOGISTICS LLC 527 trucks, 718 drivers
+  match: FEENEY BROTHERS EXCAVATION LLC <- FEENEY BROTHERS EXCAVATION LLC 453 trucks, 184 drivers
+  match: ALL STATES CONSTRUCTION INC <- ALL STATES CONSTRUCTION INC 411 trucks, 246 drivers
+fmcsa: saved records for 12,800 businesses
+fmcsa: 7,791 unmatched companies saved as record-only listings
+=== state_filings
+state_filings: no free bulk registration file for MA; skipped
+=== founded
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+founded: lookup errors {404: 820, 429: 7, 'TimeoutError': 53}
+founded: looked up 15,000 domains in 3,520s; 233,596 with a registration year cached
+founded: saved records for 49,468 businesses
+=== signals
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Sell signals: 24,191 businesses scored, 509 at 40+ (22,850 changed)
+=== indexable
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+indexable: MA 81,541 of 120,484 pages (537 changed, 15 s)
+##### MA: second load (matches records and headcounts to the new businesses)
+Lean load for MA: free public records only (no paid lookups, no map-only listings)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema unchanged since last applied; skipped
+IRS margins: cache is recent; skipping download
+  562991 at $2,000,000: industry (0.1303, 'Waste management and remediation services') -> margin 16.1%
+  561720 at $1,000,000: industry (0.0952, 'Administrative and support services') -> margin 11.8%
+  238220 at $3,000,000: industry (0.094, 'Specialty trade contractors') -> margin 10.6%
+  722511 at $1,500,000: industry (0.08, 'Food services and drinking places') -> margin 9.9%
+  541330 at $5,000,000: industry (0.1453, 'Professional, scientific, and technical services') -> margin 14.4%
+adjust: cache is recent; skipping download
+  inflation 2019 -> now: 1.259, 2022 -> now: 1.1
+  growth 561730: 1.136
+  growth 562991: 1.2
+  growth 423320: 1.076
+  growth 423430: 0.88
+  growth 238220: 1.051
+  growth 722511: 1.015
+size_factors: cache is recent; skipping download
+  423320 41 employees: benchmark $1,500,000 -> $1,032,535
+  561730 30 employees: benchmark $150,000 -> $135,681
+  423430 9 employees: benchmark $1,200,000 -> $1,071,227
+  562991 52 employees: benchmark $180,000 -> $183,783
+Form 5500: F_5500 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500 2027: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2027: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: 34,598 MA sponsors with retirement plans
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Form 5500: matched 25,916 of 34,598 sponsors to 25,520 listed businesses
+Form 5500: largest unmatched sponsors: [(24702, 'C&W FACILITY SERVICES, INC', 'NEEDHAM'), (24395, 'PRESIDENT & FELLOWS OF HARVARD COLLEGE HARVARD HUMAN RESOURCES, BENEFI', 'CAMBRIDGE'), (23891, 'BOSTON SCIENTIFIC CORPORATION', 'MARLBOROUGH'), (23331, 'TAKEDA PHARMACEUTICAL U.S.A., INC.', 'CAMBRIDGE'), (21502, "BJ'S WHOLESALE CLUB INC", 'WESTBOROUGH'), (20461, 'NATIONAL MENTOR HOLDINGS, LLC', 'BOSTON'), (19750, 'PHILIPS NORTH AMERICA LLC', 'CAMBRIDGE'), (18877, 'CLEAN HARBORS ENVIROMENTAL SERVICES, INC.', 'DRIVE NORWELL'), (17438, 'INTELYCARE, INC.', 'QUINCY'), (16976, 'MASSACHUSETTS MUTUAL LIFE INSURANCE COMPANY', 'SPRINGFIELD'), (16949, 'ALERISLIFE, INC.', 'NEWTON'), (16727, 'BOSTON MEDICAL CENTER', 'BOSTON'), (16690, 'EG RETAIL (AMERICA) LLC', 'WESTBOROUGH'), (16600, "THE CHILDREN'S HOSPITAL CORPORATION", 'BOSTON'), (16536, 'STEPPING STONES HEALTHCARE SERVICES, LLC', 'BOSTON'), (15920, 'ERIN ROJAS', 'NORWELL'), (15698, 'BETH ISRAEL DEACONESS MEDICAL CENTER', 'BOSTON'), (15486, 'WAYFAIR LLC', 'BOSTON'), (15262, 'RAYTHEON COMPANY', 'WALTHAM'), (15146, 'UMASS MEMORIAL HEALTH CARE, INC.', 'WORCESTER'), (15125, 'MASSACHUSETTS INSTITUTE OF TECHNOLOGY', 'CAMBRIDGE'), (14250, 'STATE STREET CORPORATION', 'BOSTON'), (13905, 'BAYSTATE HEALTH, INC', 'SPRINGFIELD'), (13877, 'STAPLES, INC.', 'FRAMINGHAM'), (13617, 'CHARLES RIVER LABORATORIES, INC.', 'WILMINGTON'), (13119, 'USR PARENT INC.', 'FRAMINGHAM'), (12806, 'THE MITRE CORPORATION', 'BEDFORD'), (12241, 'CORP. TAX DEPT. - RT 500 2CS', 'FRAMINGHAM'), (11553, 'TUFTS MEDICINE, INC.', 'BURLINGTON'), (10649, 'EG RETAIL AMERICA LLC', 'WESTBOROUGH'), (10378, 'BIG Y FOODS, INC.', 'SPRINGFIELD'), (10210, 'THE BOSTON CONSULTING GROUP, INC.', 'BOSTON'), (8692, 'SOUTHCOAST HOSPITALS GROUP, INC.', 'NEW BEDFORD'), (8664, 'UKG INC.', 'LOWELL'), (8643, 'IRON MOUNTAIN INCORPORATED', 'BOSTON'), (8349, 'DANA-FARBER CANCER INSTITUTE, INC', 'BOSTON'), (8247, 'BEACON HILL SOLUTIONS GROUP, LLC', 'BOSTON'), (8200, 'ERIN ROJAS', 'NORWELL'), (8079, 'TRUSTEES OF TUFTS COLLEGE', 'SOMERVILE'), (7725, 'LAHEY CLINIC FOUNDATION, INC.', 'BURLINGTON')]
+  sample: ROBERT F. COMMITO MD, PC -> 2020: 6, 2021: 6, 2022: 4, 2023: 4, 2024: 3, 2025: 4 (sponsor ROBERT F COMMITO, MD, PC)
+  sample: HERO COATINGS -> 2020: 7, 2021: 7, 2022: 7, 2023: 10, 2024: 10, 2025: 13 (sponsor HERO COATINGS, INC.)
+  sample: HYDE MEAT CORP -> 2020: 237, 2021: 194, 2022: 207, 2023: 154, 2024: 165, 2025: 151 (sponsor HYDE MEAT CORP)
+  sample: GYAN, INC. -> 2020: 24, 2021: 17, 2022: 15, 2023: 8, 2024: 6, 2025: 11 (sponsor GYAN, INC.)
+  sample: FLEXIBLE FIT STAFFING, INC. -> 2020: 2, 2021: 2, 2022: 1, 2023: 1, 2024: 1, 2025: 1 (sponsor FLEXIBLE FIT STAFFING, INC.)
+  sample: SANDS HOSPITALITY INC -> 2020: 2, 2021: 3, 2022: 3, 2023: 4, 2024: 4, 2025: 4 (sponsor SANDS HOSPITALITY, INC.)
+  sample: MODERN REAL ESTATE, INC. -> 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1 (sponsor MODERN REAL ESTATE, INC.)
+  sample: BIODIRECT INC. -> 2020: 20 (sponsor BIODIRECT, INC.)
+  sample: ELV ASSOCIATES, INC. -> 2020: 10, 2021: 10, 2022: 11, 2023: 9, 2024: 9, 2025: 10 (sponsor ELV ASSOCIATES INC)
+  sample: SCANNING DEVICES INC -> 2020: 4, 2021: 5, 2022: 5, 2023: 4, 2024: 4 (sponsor SCANNING DEVICES)
+  sample: SEDOM, INC -> 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 1 (sponsor SEDOM, INC)
+  sample: SOUTH SHORE FITNESS INC -> 2020: 3, 2021: 3, 2022: 3, 2023: 2, 2024: 2, 2025: 1 (sponsor SOUTH SHORE FITNESS, INC.)
+  sample: LOWELL ANESTHESIOLOGY SERVICE, INC. -> 2020: 36, 2021: 35, 2022: 34, 2023: 35, 2024: 38, 2025: 54 (sponsor LOWELL ANESTHESIOLOGY SERVICE, INC.)
+  sample: FISCHER EYE CARE, PC -> 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1 (sponsor FISCHER EYE CARE PC)
+  sample: HEALTHIER YOU WELLNESS NUTRITION PARTNERS OF GREATER BOSTON -> 2020: 19, 2021: 15, 2022: 18, 2023: 21, 2024: 23, 2025: 48 (sponsor HEALTHIER YOU WELLNESS NUTRITI)
+Form 5500: Schedule H 2026 unavailable (<HTTPError 404: 'Not Found'>)
+Form 5500: Schedule H 2027 unavailable (<HTTPError 404: 'Not Found'>)
+form5500_people: saved records for 25,520 businesses
+Form 5500: Schedule A 2026 unavailable (<HTTPError 404: 'Not Found'>)
+Form 5500: Schedule A 2027 unavailable (<HTTPError 404: 'Not Found'>)
+benefits_insurance: saved records for 1,810 businesses
+benefits_brokers: saved records for 1,583 businesses
+Form 5500: signers for 4,294 businesses, audit firms for 2,266
+form5500: 8,314 unmatched companies saved as record-only listings
+Estimates re-based on recent retirement-plan headcounts: 17,072 updated (75 staffing firms/PEOs skipped)
+Form 5500: headcounts saved
+Wrote 2052 benchmarks from Economic Census 2022 to /home/runner/work/bizestimate/bizestimate/etl/../data/benchmarks.csv (1337 using MA figures)
+CKAN API failed (HTTP Error 404: Not Found); falling back to the dataset page
+Found 13 PPP files
+public_150k_plus_240930.csv: 27,474 MA loans
+public_up_to_150k_10_240930.csv: 0 MA loans
+public_up_to_150k_11_240930.csv: 0 MA loans
+public_up_to_150k_12_240930.csv: 0 MA loans
+public_up_to_150k_1_240930.csv: 1 MA loans
+public_up_to_150k_2_240930.csv: 0 MA loans
+public_up_to_150k_3_240930.csv: 0 MA loans
+public_up_to_150k_4_240930.csv: 0 MA loans
+public_up_to_150k_5_240930.csv: 0 MA loans
+public_up_to_150k_6_240930.csv: 189,747 MA loans
+public_up_to_150k_7_240930.csv: 0 MA loans
+public_up_to_150k_8_240930.csv: 0 MA loans
+public_up_to_150k_9_240930.csv: 0 MA loans
+Wrote 217,222 loans to /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_ma.csv
+NAICS corrections: 12,736
+Merged 7,653 duplicate listings
+Built 165,295 businesses from /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_ma.csv
+106,401 addresses to place, 106,401 already cached
+GEOCODIO_API_KEY not set; using cached rooftop results only
+Overture 2026-12-16.0: downloading MA address points…
+  5,266,030 rows
+Overture 2026-12-16.0: downloading MA building footprints…
+  5,010,219 rows
+Overture 2026-12-16.0: downloading MA places…
+  760,802 rows
+Indexed 1,026,318 Overture address points
+Indexed 704,027 Overture places
+Indexed 1,685,169 building footprints
+Overture 2026-12-16.0 placement: {'exact address point': 90515, 'business name match': 7933, 'street point + building': 4387, 'no building found': 2112, 'neighbours + building': 1454}; websites found: 46,079; phones: 49,620
+Located 165,017/165,295 businesses: {'rooftop': 90515, 'place': 7933, 'building': 5841, 'zip': 60651, 'none': 278, 'address': 77}
+LOOKUP 'TRU SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUE SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUSOLUTION': 0 PPP loan(s)
+LOOKUP 'JK JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J&K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J & K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J.K. JANITORIAL': 0 PPP loan(s)
+LOOKUP 'JK CLEANING': 0 PPP loan(s)
+LOOKUP 'J K CLEANING': 0 PPP loan(s)
+LOOKUP 'CANDY CREEK': 2 PPP loan(s)
+  - CANDY CREEK INC | 3 Osage Rd, Canton 02021-1207 | type=Corporation | jobs=1 | loan=$22500 | LISTED (rooftop)
+  - CANDY CREEK, INC. | 3 OSAGE RD, CANTON 02021-1207 | type=Corporation | jobs=1 | loan=$20832 | LISTED (rooftop)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema: unchanged since last applied; skipped
+skipped (sole proprietors or no location): 59,054
+record-only listings: skipped VIANT MEDICAL, LLC (form5500, 2,699 employees, $1.1B estimated)
+record-only listings: skipped BOSTON SCIENTIFIC CORPORATION (form5500, 23,891 employees, $7.1B estimated)
+record-only listings: skipped AKAMAI TECHNOLOGIES, INC. (form5500, 3,823 employees, $1.1B estimated)
+record-only listings: skipped DEMOULAS SUPER MARKETS, INC. (form5500, 15,419 employees, $4.3B estimated)
+record-only listings: skipped ACUSHNET COMPANY (form5500, 3,296 employees, $1.2B estimated)
+record-only listings: skipped DEVOTED HEALTH INC. (form5500, 2,528 employees, $1.4B estimated)
+record-only listings: skipped STATE STREET CORPORATION (form5500, 11,780 employees, $6.4B estimated)
+record-only listings: skipped IPG PHOTONICS CORPORATION (form5500, 2,075 employees, $1.1B estimated)
+record-only listings: skipped TUFTS MEDICINE, INC. (form5500, 11,196 employees, $2.8B estimated)
+record-only listings: skipped HOUGHTON MIFFLIN HARCOURT PUBLISHING COMPANY (form5500, 2,446 employees, $1.3B estimated)
+record-only listings: skipped UMASS MEMORIAL HEALTH CARE, INC. (form5500, 15,146 employees, $3.7B estimated)
+record-only listings: skipped PAREXEL INTERNATIONAL CORPORATION (form5500, 4,426 employees, $1.8B estimated)
+record-only listings: skipped THE TALBOTS LLC (form5500, 3,855 employees, $1.2B estimated)
+record-only listings: skipped CLEAN HARBORS ENVIROMENTAL SERVICES, INC. (form5500, 18,434 employees, $7.3B estimated)
+record-only listings: skipped TERADYNE, INC. & SUBSIDIARIES (form5500, 2,227 employees, $1.2B estimated)
+record-only listings: skipped SUFFOLK CONSTRUCTION COMPANY, INC. (form5500, 2,559 employees, $1.4B estimated)
+record-only listings: skipped SONESTA INTERNATIONAL HOTELS CORPORATION (form5500, 5,357 employees, $1.0B estimated)
+record-only listings: skipped SKYWORKS SOLUTIONS, INC. (form5500, 2,448 employees, $1.3B estimated)
+record-only listings: skipped TOAST, INC. (form5500, 5,225 employees, $1.6B estimated)
+record-only listings: skipped TMK GLOBAL HOLDINGS, LLC (form5500, 2,624 employees, $1.6B estimated)
+record-only listings: skipped WELLINGTON MANAGEMENT COMPANY LLP (form5500, 2,004 employees, $1.1B estimated)
+record-only listings: skipped SOUTHCOAST HOSPITALS GROUP, INC. (form5500, 8,692 employees, $2.1B estimated)
+record-only listings: skipped ANALOG DEVICES, INC. (form5500, 6,623 employees, $3.6B estimated)
+record-only listings: skipped THE CHILDREN'S HOSPITAL CORPORATION (form5500, 16,600 employees, $4.1B estimated)
+record-only listings: skipped DANA-FARBER CANCER INSTITUTE, INC (form5500, 8,326 employees, $2.0B estimated)
+record-only listings: skipped JOHN HANCOCK LIFE INSURANCE COMPANY U.S.A (form5500, 4,742 employees, $2.6B estimated)
+record-only listings: skipped CHARLES RIVER LABORATORIES, INC. (form5500, 9,180 employees, $2.5B estimated)
+record-only listings: skipped WATERS TECHNOLOGIES CORPORATION (form5500, 2,994 employees, $1.1B estimated)
+record-only listings: skipped HUBSPOT, INC. (form5500, 5,041 employees, $1.2B estimated)
+record-only listings: skipped WATTS WATER TECHNOLOGIES, INC. (form5500, 2,603 employees, $1.2B estimated)
+record-only listings: skipped BLUE CROSS BLUE SHIELD OF MASSACHUSETTS, INC. (form5500, 4,296 employees, $2.3B estimated)
+record-only listings: skipped POLAR CORP. (form5500, 1,929 employees, $1.0B estimated)
+record-only listings: skipped C&W FACILITY SERVICES, INC (form5500, 24,092 employees, $2.6B estimated)
+record-only listings: skipped GRANITE TELECOMMUNICATIONS, LLC (form5500, 1,953 employees, $1.1B estimated)
+record-only listings: skipped COMPUTERSHARE US SERVICES INC. (form5500, 4,358 employees, $2.4B estimated)
+record-only listings: skipped STEPPING STONES HEALTHCARE SERVICES, LLC (form5500, 16,536 employees, $1.8B estimated)
+record-only listings: skipped BAIN AND COMPANY, INC. (form5500, 5,982 employees, $1.9B estimated)
+record-only listings: skipped MEXICHEM USA, INC. (form5500, 2,144 employees, $1.2B estimated)
+record-only listings: skipped SHIELDS HEALTH SOLUTIONS HOLDINGS, LLC (form5500, 3,179 employees, $1.0B estimated)
+record-only listings: skipped UKG INC. (form5500, 8,664 employees, $3.1B estimated)
+record-only listings: skipped BIOGEN INC. (form5500, 4,209 employees, $2.3B estimated)
+record-only listings: skipped AMERICAN RENAL MANAGEMENT LLC (form5500, 4,478 employees, $1.0B estimated)
+record-only listings: skipped THE MATHWORKS, INC. (form5500, 3,722 employees, $1.2B estimated)
+record-only listings: skipped VERALTO CORPORATION (form5500, 5,520 employees, $2.4B estimated)
+record-only listings: skipped ENTEGRIS, INC. (form5500, 4,034 employees, $1.6B estimated)
+record-only listings: skipped ACCESSION RISK MANAGEMENT GROUP, INC. (form5500, 5,063 employees, $1.4B estimated)
+record-only listings: skipped EG RETAIL (AMERICA) LLC (form5500, 16,292 employees, $4.5B estimated)
+record-only listings: skipped VEOLIA NORTH AMERICA, LLC (form5500, 7,227 employees, $2.9B estimated)
+record-only listings: skipped USR PARENT INC. (form5500, 10,634 employees, $3.4B estimated)
+record-only listings: skipped STAPLES, INC. (form5500, 11,173 employees, $3.6B estimated)
+record-only listings: skipped CORP. TAX DEPT. - RT 500 2CS (form5500, 7,898 employees, $2.6B estimated)
+record-only listings: skipped PLYMOUTH ROCK ASSURANCE CORPORATION (form5500, 2,008 employees, $1.1B estimated)
+record-only listings: skipped F.W. WEBB COMPANY (form5500, 3,617 employees, $2.1B estimated)
+record-only listings: skipped CCL LABEL, INC. (form5500, 4,350 employees, $1.1B estimated)
+record-only listings: skipped UNIFIRST CORPORATION (form5500, 12,370 employees, $2.0B estimated)
+record-only listings: skipped DASSAULT SYSTEMES AMERICAS CORP. (form5500, 5,798 employees, $2.1B estimated)
+record-only listings: skipped SUN LIFE FINANCIAL U.S. SERVICES COMPANY, INC. (form5500, 5,944 employees, $3.2B estimated)
+record-only listings: skipped HOLOGIC, INC. (form5500, 4,083 employees, $1.2B estimated)
+record-only listings: skipped BRIGHT HORIZONS CHILDREN'S CENTERS LLC (form5500, 19,248 employees, $2.1B estimated)
+record-only listings: skipped WAYFAIR LLC (form5500, 11,641 employees, $3.2B estimated)
+record-only listings: skipped MAPFRE U.S.A. CORP. (form5500, 1,885 employees, $1.0B estimated)
+record-only listings: skipped PHILIPS NORTH AMERICA LLC (form5500, 16,295 employees, $6.0B estimated)
+record-only listings: skipped SOUTH SHORE HOSPITAL, INC. (form5500, 6,223 employees, $1.5B estimated)
+record-only listings: skipped ZOLL MEDICAL CORPORATION (form5500, 5,475 employees, $1.6B estimated)
+record-only listings: skipped THE BOSTON CONSULTING GROUP, INC. (form5500, 9,683 employees, $3.0B estimated)
+record-only listings: skipped NOURIA ENERGY CORPORATION (form5500, 3,354 employees, $2.0B estimated)
+record-only listings: skipped HP HOOD LLC (form5500, 2,874 employees, $1.6B estimated)
+record-only listings: skipped MEDICAL INFORMATION TECHNOLOGY, INC (form5500, 3,413 employees, $1.2B estimated)
+record-only listings: skipped CONSIGLI BUILDING GROUP, INC. (form5500, 2,031 employees, $1.1B estimated)
+record-only listings: skipped BAYSTATE HEALTH, INC (form5500, 13,153 employees, $3.2B estimated)
+record-only listings: skipped GO FOR SOLAR & ROOFING INC (fmcsa, 59,001 employees, $12.4B estimated)
+record-only listings: skipped DOWNTOWN AUTO RECOVERY LLC (fmcsa, 22,000 employees, $4.6B estimated)
+record-only listings: 15,282 staged (778 already listed or not placeable)
+Simple estimate: 106,240 businesses from their PPP headcount, grown 8% a year
+Growth: 1 PPP-era estimates brought up to date at 8% a year
+Calibration: 0 estimates adjusted; 1 moved 50% of the way up their range
+Pins outside Massachusetts taken off the map: 39
+listed at an approximate (ZIP) location: 17,157
+businesses added or changed: 121,523
+businesses removed: 861
+ppp_loans added or changed: 0
+Estimates re-based on recent retirement-plan headcounts: 10,941 updated (77 staffing firms/PEOs skipped)
+Estimates re-based on current FMCSA fleets: 109 trucking companies
+Counties filled from map pins: 15,002 of 15,256 without one (14 counties in the boundary file)
+Nonprofits flagged from Form 990 filings: 1,208
+Reported financials applied: 3,891 updated
+Verified figures applied: 0
+public_listed: saved records for 127 businesses
+Owners filled from websites and search results: 0
+Owners entered by hand applied: 0
+Lenders: 148,323 business-bank links across 696 lenders
+Sell signals: 23,837 businesses scored, 490 at 40+ (38 changed)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Map tables: stored values changed for 108,409 businesses
+Map tables: 5,307,483 map points, 2,412,550 map squares
+Comparables: nearest similar businesses stored for 120,049 businesses
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Site pages refreshed: {"refreshed":true,"load":"2027-01-02T06:46:16.900353+00:00"}
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+IndexNow: submitted 10,000 new or changed pages (HTTP 200)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Checks: over $2B: GE VERNOVA OPERATIONS LLC (Cambridge) $38,068M via reported, ? PPP jobs
+Checks: over $2B: BILLAWAY GLOBAL PARTNERS, INC. (Newton) $18,561M via reported, 2 PPP jobs
+Checks: over $2B: AMERICAN TOWER CORPORATION (Boston) $10,645M via reported, ? PPP jobs
+Checks: over $2B: SHARKNINJA MANAGEMENT COMPANY (Needham) $6,399M via reported, ? PPP jobs
+Checks: over $2B: CLEAN HARBORS ENERGY AND INDUSTRIAL SERVICES CORP (Norwell) $6,031M via reported, ? PPP jobs
+Checks: over $2B: MKS INSTRUMENTS INC (Andover) $3,931M via reported, ? PPP jobs
+Checks: over $2B: CABOT CORPORATION (Billerica) $3,744M via reported, ? PPP jobs
+Checks: over $2B: ALNYLAM PHARMACEUTICALS, INC. (Cambridge) $3,714M via reported, ? PPP jobs
+Checks: over $2B: DEMOULAS SUPERMARKETS INC (Tewksbury) $3,493M via retirement_plan, ? PPP jobs
+Checks: over $2B: R.P. PROPERTIES, INC. (Boston) $3,482M via reported, 5 PPP jobs
+Checks: over $2B: BRUKER CORPORATION (Billerica) $3,437M via reported, ? PPP jobs
+Checks: over $2B: BRIGHT HORIZONS CORP. (Newton) $2,934M via reported, ? PPP jobs
+Checks: over $2B: PERKINELMER, INC. (Waltham) $2,856M via reported, ? PPP jobs
+Checks: over $2B: SYMBOTIC LLC (Wilmington) $2,805M via reported, ? PPP jobs
+Checks: over $2B: PTC INC. (Boston) $2,733M via reported, ? PPP jobs
+Checks: 121,523 businesses, median revenue $1,756,471, owners 0, websites 46,079, phones 56,849; top-1,000 biggest city Boston 20%
+Checks: estimate methods {'employees': 92517, 'retirement_plan': 17794, 'fleet': 7320, 'reported': 3891, 'payroll': 1}
+Checks: passed
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+/home/runner/work/bizestimate/bizestimate/etl/rotation.py:48: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  (KEY, json.dumps({st: __import__("datetime").datetime.utcnow().isoformat(timespec="minutes")})))
+rotation: MA refreshed
+##### NE: free public records
+=== irs990
+irs990: 3,657 NE exempt organizations with revenue of $50,000+
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  sample: NORFOLK ARTS CENTER <- NORFOLK ARTS CENTER revenue $597,216
+  sample: DOWN SYNDROME ALLIANCE OF THE MIDLANDS <- DOWN SYNDROME ALLIANCE OF THE MIDLANDS revenue $623,040
+  sample: SHELTERING TREE INC. <- SHELTERING TREE INC revenue $2,528,565
+  sample: GESU HOUSING, INC. <- GESU HOUSING INC revenue $753,966
+  sample: PARKVIEW CHRISTIAN SCHOOL <- PARKVIEW CHRISTIAN SCHOOL revenue $3,349,549
+  sample: DOWN SYNDROME ASSOCIATION FOR FAMILIES <- DOWN SYNDROME ASSOCIATION FOR FAMILIES revenue $76,114
+  sample: CENTER FOR PEOPLE IN NEED, INC. <- CENTER FOR PEOPLE IN NEED INC revenue $6,407,046
+  sample: YFC, INC <- YFC INC revenue $1,138,736
+  sample: MOSAIC <- MOSAIC revenue $401,546,990
+  sample: SERVANTS OF THE HEART OF THE FATHER <- SERVANTS OF THE HEART OF THE FATHER INC revenue $54,251
+  sample: HEARTLAND HOPE MISSION <- HEARTLAND HOPE MISSION revenue $22,215,002
+  sample: MIDLANDS LATINO COMMUNITY DEVELOPMENT CO <- MIDLANDS LATINO COMMUNITY DEVELOPMENT CORPORATION revenue $568,932
+irs990: saved records for 982 businesses
+Nonprofits flagged from Form 990 filings: 6
+Reported financials applied: 6 updated
+=== irs990_people
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+irs990_people: 982 matched nonprofits
+irs990_people: index 2027 unavailable (<HTTPError 404: 'Not Found'>)
+irs990_people: e-filed returns found for 978
+irs990_people: batch 2025_TEOS_XML_04A: 1 returns
+irs990_people: batch 2025_TEOS_XML_05A: 5 returns
+irs990_people: batch 2025_TEOS_XML_06A: 3 returns
+irs990_people: batch 2025_TEOS_XML_07A: 1 returns
+irs990_people: batch 2025_TEOS_XML_08A: 3 returns
+irs990_people: batch 2025_TEOS_XML_09A: 10 returns
+irs990_people: batch 2025_TEOS_XML_11A: 19 returns
+irs990_people: batch 2025_TEOS_XML_11B: 27 returns
+irs990_people: batch 2025_TEOS_XML_11C: 18 returns
+irs990_people: batch 2025_TEOS_XML_11D: 21 returns
+irs990_people: batch 2025_TEOS_XML_12A: 32 returns
+irs990_people: batch 2026_TEOS_XML_01A: 25 returns
+irs990_people: batch 2026_TEOS_XML_02A: 51 returns
+irs990_people: batch 2026_TEOS_XML_03A: 56 returns
+irs990_people: batch 2026_TEOS_XML_04A: 27 returns
+irs990_people: batch 2026_TEOS_XML_05A: 175 returns
+irs990_people: batch 2026_TEOS_XML_06A: 45 returns
+irs990_people: batch 2026_TEOS_XML_07A: 46 returns
+irs990_people: batch 2026_TEOS_XML_08A: 79 returns
+irs990_people: batch 2026_TEOS_XML_09A: 51 returns
+irs990_people: batch 2026_TEOS_XML_10A: 58 returns
+irs990_people: batch 2026_TEOS_XML_11A: 65 returns
+irs990_people: batch 2026_TEOS_XML_11B: 91 returns
+irs990_people: batch 2026_TEOS_XML_11C: 69 returns
+irs990_people: leadership for 770 nonprofits (207 unreadable)
+  sample: [('Halley Taylor', 'EXECUTIVE DIRECTOR'), ('Chalis Bristol', 'PRESIDENT'), ('Alex Bauer', 'VICE-PRESIDENT')] preparer=BLAND & ASSOCIATES
+  sample: [('Chris Schukei', 'EXECUTIVE DI'), ('Stephanie Adam', 'DIRECTOR'), ('Sharon Brooks', 'BOE REPRESEN')] preparer=AMGL PC
+  sample: [('Tina Collingham', 'PRESIDENT'), ('Kathy Dyer', 'TREASURER'), ('Brandon Hunnicut', 'SECRETARY')] preparer=DOHMAN AKERLUND & EDDY LLC
+  sample: [('John Wiechmann', 'PRESIDENT AND CEO'), ('Becky Christoffersen', 'CIO'), ('Ann Burge', 'COO')] preparer=DAUBY O'CONNOR & ZALESKI LLC
+  sample: [('Trisha Behrens', 'President'), ('Marlon Brewer', 'Vice President'), ('Daesha Turbo', 'Treasurer')] preparer=MCFARLIN & BROKKE PC
+irs990_people: saved records for 770 businesses
+=== banks
+banks: 137 NE banks; year-end figures for 143 (20251231)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: DUNDEE BANCO, INC. <- Dundee Bank revenue $55,429,000 assets $903,206,000
+  match: UNION BANK & TRUST COMPANY <- Union Bank and Trust Company revenue $663,313,000 assets $9,093,084,000
+  match: EXCHANGE COMPANY <- Exchange Bank revenue $92,369,000 assets $1,573,634,000
+  match: FIRST WESTROADS BANK, INC. <- First Westroads Bank, Inc. revenue $22,162,000 assets $391,246,000
+  match: CITY BANK & TRUST COMPANY <- City Bank & Trust Co. revenue $19,888,000 assets $334,436,000
+  match: FIRST BANK AND TRUST COMPANY <- First Bank and Trust Company revenue $4,989,000 assets $93,573,000
+  match: MINDEN EXCHANGE BANK & TRUST CO. <- Minden Exchange Bank & Trust Company revenue $10,261,000 assets $190,027,000
+  match: CITIZENS BANK AND TRUST COMPANY <- Citizens Bank & Trust Company revenue $13,014,000 assets $251,714,000
+  match: NEBRASKA STATE BANK & TRUST CO. <- Nebraska State Bank and Trust Company revenue $16,640,000 assets $285,470,000
+banks: unmatched: ['Access Bank', 'Adams Bank & Trust', 'Adams County Bank', 'Adams State Bank', 'American Exchange Bank', 'American Interstate Bank', 'Arbor Bank', 'Auburn State Bank', 'Bank of Clarks', 'Bank of Dixon County', 'Bank of Elgin', 'Bank of Hartington', 'Bank of Lindsay', 'Bank of Mead', 'Bank of Prague', 'Bank of the Valley', 'BankFirst', 'Banner Capital Bank', 'Battle Creek State Bank', 'Boelus State Bank', 'Bruning Bank', 'Brunswick State Bank', 'CHARTER WEST BANK', 'Cattle Bank and Trust', 'Cedar Rapids State Bank', 'Cedar Security Bank', 'CerescoBank', 'Chambers State Bank', 'Citizens State Bank', 'Citizens State Bank', 'Clarkson Bank', 'Columbus Bank and Trust Company', 'Commercial Bank', 'Commercial State Bank', 'Commercial State Bank', 'Core Bank', 'Corn Growers State Bank', 'Cornerstone Bank', 'Cornhusker Bank', 'Countryside Bank']
+fdic: saved records for 9 businesses
+Reported financials applied: 0 updated
+=== ncua
+ncua: 2026-12 unavailable (<HTTPError 404: 'Not Found'>)
+ncua: 49 NE credit unions (2026-09)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: HEMINGFORD COMMUNITY CARE CENTER <- Hemingford Community revenue $513,844 assets $10,028,413
+  match: GALLUP, INC. <- Gallup revenue $1,011,876 assets $17,070,574
+  match: ST. MATTHEW LUTHERAN CHURCH OF MEADOW GROVE NEBRASKA <- Meadow Grove revenue $392,795 assets $6,207,362
+ncua: unmatched: ['Archer Cooperative', 'Box Butte Public Employees', 'Central Nebraska', 'Centris', 'Chadron', 'Cobalt', 'Consumers Cooperative', 'Eddyville Cooperative', 'Electrical Workers No 22', 'Family Focus', 'First Lincoln', 'First Nebraska', 'Hastings', 'Kellogg Midwest', 'Liberty First', 'Lincoln Public School Employees', 'Lincoln S.D.A.', 'Lincone', 'Local 265 Ibew', 'Membersown', 'Metro Cu', 'Midwest Liberty', 'Mutual First', 'Nebraska Energy', 'Nebraska Rural Community', 'Nebraska State Employees', 'Neighborhood Community', 'North Platte Union Pacific Employee', 'Northeast Nebraska', 'Omaha', 'Omaha Douglas', 'Omaha Firefighters', 'Omaha Police', 'Omaha Public Power Dist Emp', 'Onenebraska', 'Our Family Social', 'Pioneer Community', 'Roberts Dairy Employees', 'Siouxland', 'Spirit Of America']
+ncua: saved records for 3 businesses
+Reported financials applied: 0 updated
+=== sec
+sec: 1,673 NE filers listed
+sec: 18 with recent annual revenue
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: ACI WORLDWIDE CORP <- ACI WORLDWIDE, INC. ['ACIW'] FY2025 revenue $1,759,782,000
+  match: AMCON DISTRIBUTING COMPANY <- AMCON DISTRIBUTING CO ['DIT'] FY2026 revenue $3,123,380,227
+  match: BUCKLE INC <- BUCKLE INC ['BKE'] FY2026 revenue $1,297,835,000
+  match: FITLIFE BRANDS, INC. <- BOND LABORATORIES, INC. ['FTLF'] FY2025 revenue $81,458,000
+  match: GEORGE RISK INDUSTRIES INC <- GEORGE RISK INDUSTRIES, INC. ['RSKIA'] FY2026 revenue $24,852,000
+  match: GREEN PLAINS INC. <- GREEN PLAINS RENEWABLE ENERGY, INC. ['GPRE'] FY2025 revenue $2,091,680,000
+  match: LINDSAY CORPORATION <- LINDSAY CORP ['LNN'] FY2026 revenue $635,863,000
+  match: OLD MARKET COMPANY INC. <- NICHOLAS FINANCIAL INC ['OMCC'] FY2025 revenue $9,366,000
+  match: VALMONT INDUSTRIES INC <- VALMONT INDUSTRIES INC ['VMI'] FY2025 revenue $4,104,102,000
+sec: unmatched (largest first): [(371444000000, 'BERKSHIRE HATHAWAY INC'), (24510000000, 'UNION PACIFIC CORP'), (2974396000, 'WERNER ENTERPRISES INC'), (137390000, 'NATIONAL RESEARCH CORP'), (121551000, 'Exodus Movement, Inc.'), (114376348, 'BOSTON OMAHA Corp'), (85389766, 'AMERICA FIRST MULTIFAMILY INVESTORS, L.P.'), (27540000, 'Sky Harbour Group Corp'), (3406434, 'CleanCore Solutions, Inc.')]
+sec: saved records for 9 businesses
+Reported financials applied: 2 updated
+=== public_companies
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+public_companies: 7,340 public companies (from 9,390 tickers)
+=== sba_loans
+sba_loans: CKAN API failed (HTTP Error 404: Not Found); reading the dataset page
+sba_loans: files ['https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY2010_Present_asof_260930.csv', 'https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2020_Present_asof_260930.csv']
+sba_loans: 504 columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'cdc_name', 'cdc_street', 'cdc_city', 'cdc_state', 'cdc_zip', 'thirdpartylender_name', 'thirdpartylender_city', 'thirdpartylender_state', 'thirdpartydollars', 'grossapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'jobssupported', 'collateralind']
+sba_loans: 329 NE 504 loans since FY2020 in FOIA_504_FY2010_Present_asof_260930.csv
+sba_loans: 7(a) columns ['asofdate', 'program', 'locationid', 'borrname', 'borrstreet', 'borrcity', 'borrstate', 'borrzip', 'bankname', 'bankfdicnumber', 'bankncuanumber', 'bankstreet', 'bankcity', 'bankstate', 'bankzip', 'grossapproval', 'sbaguaranteedapproval', 'approvaldate', 'approvalfy', 'firstdisbursementdate', 'processingmethod', 'initialinterestrate', 'fixedorvariableinterestind', 'terminmonths', 'naicscode', 'naicsdescription', 'franchisecode', 'franchisename', 'projectcounty', 'projectstate', 'sbadistrictoffice', 'congressionaldistrict', 'businesstype', 'businessage', 'loanstatus', 'paidinfulldate', 'chargeoffdate', 'grosschargeoffamount', 'revolverstatus', 'jobssupported', 'collateralind', 'soldsecmrktind']
+sba_loans: 2,191 NE 7(a) loans since FY2020 in FOIA_7a_FY2020_Present_asof_260930.csv
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+sba_loans: 2,053 borrowers; matched 662 to 623 businesses; 67 with a change of ownership
+  sample: LEISURE LIMOUSINE & SEDAN SERVICE INC: 1 loan(s), latest 504 $211,000 2019-12-02 via West Gate Bank (Existing or more than 2 years old)
+  sample: GILBERT VETERINARY SERVICES, LLC: 1 loan(s), latest 504 $381,000 2020-01-06 via Southern Bancorp Bank (Existing or more than 2 years old)
+  sample: ALLIANCE ANIMAL CLINIC, P.C.: 1 loan(s), latest 504 $594,000 2020-01-27 via First National Bank of Omaha (Existing or more than 2 years old)
+  sample: HARTLEY PAINTING INC.: 1 loan(s), latest 504 $95,000 2020-03-27 via First National Bank of Omaha (Existing or more than 2 years old)
+  sample: METALWORKS, INC.: 2 loan(s), latest 504 $1,216,000 2021-07-20 via First National Bank of Omaha (Existing or more than 2 years old)
+  sample: MIDWEST TOWING AND RECOVERY LLC: 1 loan(s), latest 504 $988,000 2020-04-16 via Cornhusker Bank (Existing or more than 2 years old)
+  sample: R.W. ENGINEERING & SURVEYING, INC.: 1 loan(s), latest 504 $475,000 2020-04-28 via Arbor Bank (Existing or more than 2 years old)
+  sample: HMS TRUCKING LLC: 1 loan(s), latest 504 $1,399,000 2020-05-07 via Central National Bank (Existing or more than 2 years old)
+  sample: CENTER FOR PSYCHOLOGICAL SERVICES PC: 1 loan(s), latest 504 $313,000 2020-07-21 via Exchange Bank (Existing or more than 2 years old)
+  sample: SMITH AND SONS REPAIR, LLC: 1 loan(s), latest 504 $853,000 2020-08-02 via Five Points Bank (Existing or more than 2 years old)
+sba: saved records for 623 businesses
+Lenders: 49,627 business-bank links across 509 lenders
+=== contracts
+contracts: FY2022: 486 recipients
+contracts: FY2023: 474 recipients
+contracts: FY2024: 463 recipients
+contracts: FY2025: 427 recipients
+contracts: FY2026: 413 recipients
+contracts: FY2027: 117 recipients
+contracts: 583 recipients with $25,000+ over 6 fiscal years
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: METGREEN SOLUTIONS, INC <- METGREEN SOLUTIONS INC $1,035,797,474 ['category_business', 'corporate_entity_not_tax_exempt', 'self_certified_small_disadvanted_business', 'service_disabled_veteran_owned_business'] customers ['Department of Veterans Affairs', 'Federal Highway Administration', 'Department of the Navy']
+  match: HCI MANAGEMENT SERVICES COMPANY <- HCI MANAGEMENT SERVICES COMPANY $360,200,688 ['8a_program_participant', 'category_business', 'community_development_corporations', 'corporate_entity_tax_exempt'] customers ['Department of State', 'Defense Information Systems Agency', 'Department of the Army']
+  match: HO-CHUNK SHARED SERVICES COMPANY <- HO-CHUNK SHARED SERVICES COMPANY $135,903,135 ['8a_program_participant', 'category_business', 'community_development_corporations', 'corporate_entity_tax_exempt'] customers ['Department of the Air Force', 'Department of State', 'U.S. Customs and Border Protection']
+  match: FIRE CREEK SERVICES COMPANY <- FIRE CREEK COMPANY $126,418,824 ['8a_program_participant', 'category_business', 'community_development_corporations', 'corporate_entity_tax_exempt'] customers ['Department of State', 'U.S. Citizenship and Immigration Services', 'Department of the Army']
+  match: MIDWEST CONSTRUCTION COMPANY <- MIDWEST CONSTRUCTION CO $116,531,844 ['category_business', 'corporate_entity_not_tax_exempt', 'small_business', 'special_designations'] customers ['Department of the Army']
+  match: SPIRAL SOLUTIONS & TECHNOLOGIES INC <- SPIRAL SOLUTIONS & TECHNOLOGIES, INC $112,351,407 ['category_business', 'corporate_entity_not_tax_exempt', 'service_disabled_veteran_owned_business', 'small_business'] customers ['Department of the Air Force']
+  match: CALVERT SYSTEMS ENGINEERING INC <- CALVERT SYSTEMS ENGINEERING, INC $93,306,917 ['category_business', 'corporate_entity_not_tax_exempt', 'service_disabled_veteran_owned_business', 'small_business'] customers ['Department of the Air Force', 'Department of the Navy', 'Defense Information Systems Agency']
+  match: PEN-LINK LTD <- PEN-LINK, LTD $86,009,943 ['category_business', 'corporate_entity_not_tax_exempt', 'small_business', 'special_designations'] customers ['Drug Enforcement Administration', 'U.S. Immigration and Customs Enforcement', 'U.S. Customs and Border Protection']
+  match: S365 INC <- S365 INC $71,895,349 ['category_business', 'corporate_entity_not_tax_exempt', 'small_business', 'special_designations'] customers ['Department of the Army', 'Department of the Air Force', 'Department of the Navy']
+  match: SOFTWARE ENGINEERING SERVICES INC <- SOFTWARE ENGINEERING SERVICES CORP $59,630,756 ['black_american_owned_business', 'category_business', 'corporate_entity_not_tax_exempt', 'minority_owned_business'] customers ['Department of the Air Force', 'Missile Defense Agency']
+  match: SPECIALIZED ENGINEERING <- SPECIALIZED ENGINEERING SOLUTIONS INC $58,806,798 ['category_business', 'corporate_entity_not_tax_exempt', 'service_disabled_veteran_owned_business', 'small_business'] customers ['Department of Veterans Affairs', 'Department of the Army']
+  match: FLATWATER SOLUTIONS COMPANY <- FLATWATER SOLUTIONS COMPANY $56,120,311 ['8a_program_participant', 'category_business', 'community_development_corporations', 'corporate_entity_tax_exempt'] customers ['Internal Revenue Service', 'Office of the Secretary', 'Defense Logistics Agency']
+contracts: saved records for 306 businesses
+=== fmcsa
+fmcsa: 52,064 NE carriers; fields ['add_date', 'bus_units', 'business_org_desc', 'business_org_id', 'carrier_mailing_city', 'carrier_mailing_cnty', 'carrier_mailing_country', 'carrier_mailing_state', 'carrier_mailing_street', 'carrier_mailing_und_date', 'carrier_mailing_zip', 'carrier_operation', 'carship', 'crgo_cargoothr', 'crgo_cargoothr_desc', 'docket1', 'docket1_status_code', 'docket1prefix', 'dot_number', 'driver_inter_total', 'dun_bradstreet_no', 'fleetsize', 'hm_ind', 'legal_name', 'mcs150_mileage', 'mcs150_mileage_year', 'mcs150_update_code_id', 'phy_city', 'phy_cnty', 'phy_country', 'phy_omc_region', 'phy_state', 'phy_street', 'phy_zip', 'power_units', 'review_type', 'safety_inv_terr', 'safety_rating', 'safety_rating_date', 'status_code', 'total_intrastate_drivers', 'truck_units', 'undeliv_phy']
+fmcsa: 13,065 active carriers with 2+ power units
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+  match: K & B TRANSPORTATION INC <- K & B TRANSPORTATION INC 1458 trucks, 729 drivers
+  match: AMCON DISTRIBUTING COMPANY <- AMCON DISTRIBUTING COMPANY 459 trucks, 163 drivers
+  match: PITNEY BOWES PRESORT SERVICES LLC <- PITNEY BOWES PRESORT SERVICES LLC 388 trucks, 282 drivers
+  match: FREMONT CONTRACT CARRIERS, INC. <- FREMONT CONTRACT CARRIERS INC 386 trucks, 351 drivers
+  match: COOPERATIVE PRODUCERS, INC. <- COOPERATIVE PRODUCERS INC 384 trucks, 229 drivers
+  match: TRANSWOOD LOGISTICS INC <- TRANSWOOD LOGISTICS INC 371 trucks, 170 drivers
+  match: MAIL MANAGEMENT SERVICES, INC. <- MAIL MANAGEMENT SERVICES INC 367 trucks, 481 drivers
+  match: LRT LLC <- LRT LLC 356 trucks, 303 drivers
+  match: SBT INC <- SBT INC 337 trucks, 227 drivers
+  match: TRANSPORTATION SPECIALISTS LTD <- TRANSPORTATION SPECIALISTS LTD 313 trucks, 292 drivers
+  match: T & A EXPRESS <- AA TEMPERATURE CONTROLLED LLC 303 trucks, 303 drivers
+  match: MEAD LUMBER COMPANY INC <- MEAD LUMBER COMPANY INC 292 trucks, 176 drivers
+fmcsa: saved records for 8,616 businesses
+fmcsa: 4,318 unmatched companies saved as record-only listings
+=== state_filings
+state_filings: no free bulk registration file for NE; skipped
+=== founded
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+founded: lookup errors {404: 365, 429: 16, 'TimeoutError': 24}
+founded: looked up 5,871 domains in 1,455s; 239,062 with a registration year cached
+founded: saved records for 19,360 businesses
+=== signals
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Sell signals: 10,519 businesses scored, 130 at 40+ (10,791 changed)
+=== indexable
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+indexable: NE 25,152 of 43,279 pages (30 changed, 6 s)
+##### NE: second load (matches records and headcounts to the new businesses)
+Lean load for NE: free public records only (no paid lookups, no map-only listings)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema unchanged since last applied; skipped
+IRS margins: cache is recent; skipping download
+  562991 at $2,000,000: industry (0.1303, 'Waste management and remediation services') -> margin 16.1%
+  561720 at $1,000,000: industry (0.0952, 'Administrative and support services') -> margin 11.8%
+  238220 at $3,000,000: industry (0.094, 'Specialty trade contractors') -> margin 10.6%
+  722511 at $1,500,000: industry (0.08, 'Food services and drinking places') -> margin 9.9%
+  541330 at $5,000,000: industry (0.1453, 'Professional, scientific, and technical services') -> margin 14.4%
+adjust: cache is recent; skipping download
+  inflation 2019 -> now: 1.259, 2022 -> now: 1.1
+  growth 561730: 1.071
+  growth 562991: 1.029
+  growth 423320: 1.062
+  growth 423430: 0.867
+  growth 238220: 1.132
+  growth 722511: 0.967
+size_factors: cache is recent; skipping download
+  423320 41 employees: benchmark $1,500,000 -> $1,032,535
+  561730 30 employees: benchmark $150,000 -> $135,681
+  423430 9 employees: benchmark $1,200,000 -> $1,071,227
+  562991 52 employees: benchmark $180,000 -> $183,783
+Form 5500: F_5500 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2026: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500 2027: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: F_5500_SF 2027: not available (<HTTPError 404: 'Not Found'>)
+Form 5500: 5,604 NE sponsors with retirement plans
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Form 5500: matched 4,395 of 5,604 sponsors to 4,343 listed businesses
+Form 5500: largest unmatched sponsors: [(24024, 'PETER KIEWIT SONS, INC.', 'OMAHA'), (17095, 'MEDICAL SOLUTIONS L.L.C.', 'OMAHA'), (13126, 'HDR, INC.', 'OMAHA'), (12772, 'BERKSHIRE HATHAWAY CREDIT CORPORATION', 'OMAHA'), (11481, 'WERNER ENTERPRISES, INC.', 'OMAHA'), (11030, 'NEBRASKA MEDICINE', 'OMAHA'), (8865, 'NEBRASKA METHODIST HEALTH SYSTEM', 'OMAHA'), (8442, 'NELNET, INC.', 'LINCOLN'), (8394, 'BRYAN HEALTH', 'LINCOLN'), (6683, 'TRIAGE, LLC', 'OMAHA'), (6269, 'MUTUAL OF OMAHA INSURANCE COMPANY', 'OMAHA'), (6194, 'CRETE CARRIER CORPORATION', 'LINCOLN'), (5470, 'UNION PACIFIC CORPORATION', 'OMAHA'), (5038, 'FIRST NATIONAL OF NEBRASKA, INC.', 'OMAHA'), (4955, 'NEBRASKA FURNITURE MART, INC.', 'OMAHA'), (4102, "CHILDREN'S HOSPITAL & MEDICAL CENTER", 'OMAHA'), (3914, 'VETTER SENIOR LIVING', 'ELKHORN'), (3905, 'C & A INDUSTRIES, LLC', 'OMAHA'), (3765, 'HONOR TECHNOLOGY, INC.', 'OMAHA'), (3611, 'NATIONAL INDEMNITY COMPANY', 'OMAHA'), (3392, 'KAWASAKI MOTORS MANUFACTURING CORP., U.S.A.', 'LINCOLN'), (3033, 'DUNCAN AVIATION, INC.', 'LINCOLN'), (2877, 'LRS HEALTHCARE', 'OMAHA'), (2845, 'BELLEVUE UNIVERSITY', 'BELLEVUE'), (2324, 'CSG SYSTEMS, INC.', 'OMAHA'), (1831, 'ADVANCE SERVICES, INC.', 'LA VISTA'), (1675, 'RITCHIE BROS. AUCTIONEERS AMERICA, INC', 'LINCOLN'), (1634, 'SOUTHERN CARLSON, INC.', 'OMAHA'), (1557, 'HO-CHUCK, INC.', 'WINNEBAGO'), (1452, 'FAITH REGIONAL HEALTH SERVICES', 'NORFOLK'), (1395, 'REGIONAL WEST HEALTH SERVICES', 'SCOTTSBLUFF'), (1369, 'WOODMEN OF THE WORLD INSURANCE SOCIETY', 'OMAHA'), (1228, 'BLUE CROSS AND BLUE SHIELD OF NEBRASKA', 'OMAHA'), (1153, 'WHOLESTONE FARMS COOPERATIVE', 'FREMONT'), (1126, 'MARY LANNING MEMORIAL HOSPITAL ASSOCIATION', 'HASTINGS'), (1034, 'BOSSELMAN ADMINISTRATIVE SERVICES, INC.', 'GRAND ISLAND'), (1023, 'COLUMBUS COMMUNITY HOSPITAL, INC.', 'COLUMBUS'), (999, 'ATLAS MEDSTAFF, LLC', 'OMAHA'), (997, 'CENTRAL VALLEY AG', 'YORK'), (936, 'HERITAGE HR LLC', 'OMAHA')]
+  sample: SEAN ROSS PAINTING INC -> 2020: 7, 2021: 5, 2022: 5, 2023: 5, 2024: 6, 2025: 6 (sponsor SEAN ROSS PAINTING INC)
+  sample: DIAMOND KLAD INC -> 2020: 2, 2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 3 (sponsor DIAMOND KLAD INC)
+  sample: DKC ENTERPRISE, INC -> 2020: 2, 2021: 4, 2022: 2 (sponsor DKC ENTERPRISE, INC.)
+  sample: WHOLE HOG HEALTH CENTER, PC -> 2020: 17, 2021: 18, 2022: 16, 2023: 15, 2024: 19 (sponsor WHOLE HOG HEALTH CENTER, INC.)
+  sample: BRANDY'S TEAM, INC. -> 2020: 1, 2021: 3, 2022: 3, 2023: 2, 2024: 1, 2025: 1 (sponsor BRANDY'S TEAM, INC.)
+  sample: OMAHA FIXTURE MANUFACTURING INC -> 2020: 10, 2021: 7, 2022: 6, 2023: 5 (sponsor OMAHA FIXTURE MANUFACTURING, INC.)
+  sample: STITT INC. -> 2020: 1, 2021: 3, 2022: 3, 2023: 2, 2024: 2, 2025: 2 (sponsor STITT, INC.)
+  sample: LOTTMAN CARPENTER CONSTRUCTION INC. -> 2020: 71, 2021: 79, 2022: 58, 2023: 55, 2024: 65, 2025: 54 (sponsor LOTTMAN CARPENTER CONSTRUCTION, INC.)
+  sample: CHARLES DREW HEALTH CENTER INC -> 2020: 150, 2022: 132, 2023: 165, 2024: 177 (sponsor CHARLES DREW HEALTH CENTER, INC.)
+  sample: BANNER COUNTY BAN CORPORATION -> 2020: 49, 2021: 49, 2022: 49, 2023: 56, 2024: 54, 2025: 59 (sponsor BANNER COUNTY BAN CORPORATION)
+  sample: PRAIRIE HEALTH VENTURES, LLC -> 2020: 14, 2021: 12, 2022: 11, 2023: 13, 2024: 13, 2025: 14 (sponsor PRAIRIE HEALTH VENTURES, LLC)
+  sample: HORIZONTAL BORING & TUNNELING CO -> 2020: 91, 2021: 84, 2022: 93, 2023: 110, 2024: 127, 2025: 140 (sponsor HORIZONTAL BORING & TUNNELING CO.)
+  sample: R &AMP; M AFFAIR, INC. -> 2020: 2, 2021: 5, 2022: 3, 2023: 3, 2024: 3, 2025: 2 (sponsor R & M AFFAIR, INC.)
+  sample: NCI, INC. -> 2020: 38, 2021: 46, 2022: 51, 2023: 64, 2024: 54, 2025: 60 (sponsor NCI, INC.)
+  sample: MILLARD MANAGMENT COMPANY, LLC -> 2020: 41, 2021: 40, 2022: 29, 2023: 35, 2024: 34 (sponsor MILLARD MANAGMENT COMPANY, LLC)
+Form 5500: Schedule H 2020: audit firms for 536 25,504-filing plans
+Form 5500: Schedule H 2021: audit firms for 547 25,504-filing plans
+Form 5500: Schedule H 2022: audit firms for 553 25,504-filing plans
+Form 5500: Schedule H 2023: audit firms for 501 25,504-filing plans
+Form 5500: Schedule H 2024: audit firms for 494 25,504-filing plans
+Form 5500: Schedule H 2025: audit firms for 442 25,504-filing plans
+Form 5500: Schedule H 2026 unavailable (<HTTPError 404: 'Not Found'>)
+Form 5500: Schedule H 2027 unavailable (<HTTPError 404: 'Not Found'>)
+form5500_people: saved records for 4,343 businesses
+Form 5500: Schedule A 2024: insurance contracts for 479 NE employers, brokers for 429
+Form 5500: Schedule A 2025: insurance contracts for 444 NE employers, brokers for 402
+Form 5500: Schedule A 2026 unavailable (<HTTPError 404: 'Not Found'>)
+Form 5500: Schedule A 2027 unavailable (<HTTPError 404: 'Not Found'>)
+benefits_insurance: saved records for 390 businesses
+benefits_brokers: saved records for 360 businesses
+Form 5500: signers for 994 businesses, audit firms for 475
+form5500: 1,358 unmatched companies saved as record-only listings
+Estimates re-based on recent retirement-plan headcounts: 3,039 updated (19 staffing firms/PEOs skipped)
+Form 5500: headcounts saved
+Wrote 2052 benchmarks from Economic Census 2022 to /home/runner/work/bizestimate/bizestimate/etl/../data/benchmarks.csv (785 using NE figures)
+CKAN API failed (HTTP Error 404: Not Found); falling back to the dataset page
+Found 13 PPP files
+public_150k_plus_240930.csv: 5,804 NE loans
+public_up_to_150k_10_240930.csv: 0 NE loans
+public_up_to_150k_11_240930.csv: 0 NE loans
+public_up_to_150k_12_240930.csv: 0 NE loans
+public_up_to_150k_1_240930.csv: 0 NE loans
+public_up_to_150k_2_240930.csv: 0 NE loans
+public_up_to_150k_3_240930.csv: 0 NE loans
+public_up_to_150k_4_240930.csv: 0 NE loans
+public_up_to_150k_5_240930.csv: 0 NE loans
+public_up_to_150k_6_240930.csv: 0 NE loans
+public_up_to_150k_7_240930.csv: 0 NE loans
+public_up_to_150k_8_240930.csv: 108,379 NE loans
+public_up_to_150k_9_240930.csv: 0 NE loans
+Wrote 114,183 loans to /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_ne.csv
+NAICS corrections: 12,736
+Merged 3,351 duplicate listings
+Built 87,937 businesses from /home/runner/work/bizestimate/bizestimate/etl/../data/ppp_ne.csv
+37,868 addresses to place, 37,868 already cached
+GEOCODIO_API_KEY not set; using cached rooftop results only
+Overture 2026-12-16.0: downloading NE address points…
+  1,050,557 rows
+Overture 2026-12-16.0: downloading NE building footprints…
+  1,813,704 rows
+Overture 2026-12-16.0: downloading NE places…
+  156,493 rows
+Indexed 248,451 Overture address points
+Indexed 143,637 Overture places
+Indexed 673,411 building footprints
+Overture 2026-12-16.0 placement: {'exact address point': 13627, 'business name match': 9207, 'street point + building': 9488, 'no building found': 5100, 'neighbours + building': 446}; websites found: 11,712; phones: 13,433
+Located 87,804/87,937 businesses: {'rooftop': 13627, 'place': 9207, 'building': 9934, 'zip': 52251, 'address': 2785, 'none': 133}
+LOOKUP 'TRU SOLUTION': 1 PPP loan(s)
+  - TRU SOLUTIONS LLC | 2008 Platte River Dr, Bellevue 68123-4230 | type=Subchapter S Corporation | jobs=1 | loan=$13300 | LISTED (building)
+LOOKUP 'TRUE SOLUTION': 0 PPP loan(s)
+LOOKUP 'TRUSOLUTION': 0 PPP loan(s)
+LOOKUP 'JK JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J&K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J & K JANITORIAL': 0 PPP loan(s)
+LOOKUP 'J.K. JANITORIAL': 0 PPP loan(s)
+LOOKUP 'JK CLEANING': 0 PPP loan(s)
+LOOKUP 'J K CLEANING': 0 PPP loan(s)
+LOOKUP 'CANDY CREEK': 0 PPP loan(s)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Schema: unchanged since last applied; skipped
+skipped (sole proprietors or no location): 50,171
+record-only listings: skipped CRETE CARRIER CORPORATION (form5500, 5,903 employees, $3.2B estimated)
+record-only listings: skipped HDR, INC. (form5500, 13,126 employees, $3.1B estimated)
+record-only listings: skipped NEBRASKA FURNITURE MART, INC. (form5500, 4,566 employees, $1.5B estimated)
+record-only listings: skipped NATIONAL INDEMNITY COMPANY (form5500, 3,611 employees, $2.0B estimated)
+record-only listings: skipped NELNET, INC. (form5500, 7,195 employees, $2.8B estimated)
+record-only listings: skipped PETER KIEWIT SONS, INC. (form5500, 24,024 employees, $12.6B estimated)
+record-only listings: skipped AMERITAS HOLDING COMPANY (form5500, 2,447 employees, $1.3B estimated)
+record-only listings: skipped VALMONT INDUSTRIES, INC. (form5500, 6,259 employees, $2.5B estimated)
+record-only listings: skipped WERNER ENTERPRISES, INC. (form5500, 9,115 employees, $4.9B estimated)
+record-only listings: skipped BERKSHIRE HATHAWAY CREDIT CORPORATION (form5500, 6,785 employees, $3.7B estimated)
+record-only listings: skipped KAWASAKI MOTORS MANUFACTURING CORP., U.S.A. (form5500, 3,104 employees, $1.7B estimated)
+record-only listings: skipped YUFONYOUY TATAH LLC (fmcsa, 25,014 employees, $12.0B estimated)
+record-only listings: 5,414 staged (261 already listed or not placeable)
+Simple estimate: 37,765 businesses from their PPP headcount, grown 8% a year
+Growth: 1 PPP-era estimates brought up to date at 8% a year
+Calibration: 0 estimates adjusted; 1 moved 50% of the way up their range
+Pins outside Nebraska taken off the map: 6
+listed at an approximate (ZIP) location: 7,627
+businesses added or changed: 43,180
+businesses removed: 139
+ppp_loans added or changed: 0
+Estimates re-based on recent retirement-plan headcounts: 2,036 updated (19 staffing firms/PEOs skipped)
+Estimates re-based on current FMCSA fleets: 268 trucking companies
+Counties filled from map pins: 5,409 of 5,410 without one (93 counties in the boundary file)
+Nonprofits flagged from Form 990 filings: 242
+Reported financials applied: 999 updated
+Verified figures applied: 0
+public_listed: saved records for 21 businesses
+Owners filled from websites and search results: 0
+Owners entered by hand applied: 0
+Lenders: 49,634 business-bank links across 509 lenders
+Sell signals: 10,459 businesses scored, 129 at 40+ (4 changed)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Map tables: stored values changed for 36,300 businesses
+Map tables: 5,307,378 map points, 2,412,495 map squares
+Comparables: nearest similar businesses stored for 43,070 businesses
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Site pages refreshed: {"refreshed":true,"load":"2027-01-02T07:30:06.188837+00:00"}
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+IndexNow: submitted 10,000 new or changed pages (HTTP 200)
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+Checks: over $2B: VALMONT INDUSTRIES INC (Valley) $4,104M via reported, ? PPP jobs
+Checks: over $2B: AMCON DISTRIBUTING COMPANY (Omaha) $3,123M via reported, ? PPP jobs
+Checks: over $2B: GREEN PLAINS INC. (Omaha) $2,092M via reported, ? PPP jobs
+Checks: 43,180 businesses, median revenue $1,439,703, owners 0, websites 11,712, phones 17,545; top-1,000 biggest city Omaha 39%
+Checks: estimate methods {'employees': 34660, 'fleet': 4363, 'retirement_plan': 3158, 'reported': 999}
+Checks: passed
+Note: removed [ ] around the password in DATABASE_URL
+DB: user=postgres.mjibgcvxviejgxywhrcf host=aws-0-us-east-2.pooler.supabase.com port=5432 db=postgres password_length=22 issues=none
+/home/runner/work/bizestimate/bizestimate/etl/rotation.py:48: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  (KEY, json.dumps({st: __import__("datetime").datetime.utcnow().isoformat(timespec="minutes")})))
+rotation: NE refreshed
